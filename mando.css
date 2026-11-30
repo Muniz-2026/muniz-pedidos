@@ -2120,3 +2120,156 @@ html[data-theme] .ds-asks .ds-list{padding-top:8px}
 
 /* phones: the mode and world switches wrap instead of scrolling sideways (the shared .segs scrolls under 640 px) */
 @media (max-width:640px){html[data-theme] .segs.ds-segs{overflow:visible;flex-wrap:wrap;display:flex;width:auto;max-width:100%;box-sizing:border-box}html[data-theme] .segs .ds-seg{white-space:normal;text-align:left;flex:1 1 auto;min-width:0}}
+/* ===== ROUTES (v285) ===== */
+/* Haul → DISPATCH opens on one table of routes (Tito, Nov 30: Samsara's Routes list). Tokens only (light + dark from the theme
+   blocks). The boxes of a route: light = a stop made, dark with ▼ = where the truck is now, empty = planned next, dashed = on the
+   road with no next stop known, orange = look at it (a long stop at a place the system does not know, a planned stop running late). */
+/* the routes panel sits above the truck's day and the panels after it: the room's rise-in animation gives each of them a layer of
+   its own, and MORE ACTIONS opens down over them (a map inside them keeps its own layers) */
+html[data-theme] .ds-routes{position:relative;z-index:3;padding:0;overflow:visible;min-width:0}
+html[data-theme] .ds-room .hl-map{isolation:isolate}
+html[data-theme] .ds-rhead{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start;justify-content:space-between;padding:18px 20px 8px}
+html[data-theme] .ds-rhl{min-width:0}
+html[data-theme] .ds-rtitle{margin:0;font:700 24px/1.15 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+html[data-theme] .ds-rsub{margin-top:4px;font:500 13px/1.4 var(--sans);color:var(--dim)}
+html[data-theme] .ds-rbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html[data-theme] .ds-rbtns .btn.on{border-color:var(--btn-line-hover);background:var(--btn-hover)}
+html[data-theme] .ds-more{position:relative}
+html[data-theme] .ds-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:300px;max-width:min(360px,calc(100vw - 32px));display:grid;gap:1px;padding:6px;
+  border-radius:12px;border:1px solid var(--line2);background:var(--panel);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+html[data-theme] .ds-mi{appearance:none;background:none;border:0;border-radius:8px;min-height:40px;padding:9px 12px;text-align:left;font:500 14px/1.3 var(--sans);color:var(--ink);
+  cursor:pointer;display:flex;gap:12px;justify-content:space-between;align-items:center}
+html[data-theme] .ds-mi:hover,html[data-theme] .ds-mi:focus-visible{background:var(--hover-fill);outline:none}
+html[data-theme] .ds-mi[aria-disabled="true"]{color:var(--dim);cursor:help}
+html[data-theme] .ds-msep{height:1px;margin:5px 6px;background:var(--line)}
+html[data-theme] .ds-mhead{padding:7px 12px 3px;font:650 12px/1.2 var(--sans);letter-spacing:.12em;color:var(--dim)}
+html[data-theme] .ds-tabs{display:flex;gap:24px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+html[data-theme] .ds-tabs::-webkit-scrollbar{display:none}
+html[data-theme] .ds-tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:12px 0 11px;font:600 14px/1 var(--sans);
+  color:var(--dim);cursor:pointer;display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
+html[data-theme] .ds-tab:hover{color:var(--ink)}
+html[data-theme] .ds-tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+html[data-theme] .ds-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+html[data-theme] .ds-tc{min-width:22px;padding:3px 7px;border-radius:6px;background:var(--fill-ctl);font:600 12px/1 var(--sans);color:var(--ink2);font-variant-numeric:tabular-nums;text-align:center}
+html[data-theme] .ds-tool{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--hair)}
+html[data-theme] .ds-daynav{display:flex;align-items:center;gap:6px}
+html[data-theme] .btn.sm.ds-dn{min-width:36px;min-height:32px;padding:0 10px;font-size:18px;line-height:1}
+html[data-theme] .ds-day{min-width:130px;text-align:center;font:600 14px/1.2 var(--sans);color:var(--ink)}
+html[data-theme] .ds-stat{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 13px/1.4 var(--sans);color:var(--dim)}
+html[data-theme] .ds-stat b{color:var(--ink2);font-weight:650;margin-right:6px}
+html[data-theme] .ds-stat .amber{color:var(--amber-t)}
+html[data-theme] .ds-stat .red{color:var(--red-t)}
+html[data-theme] .ds-sbtn{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:4px}
+html[data-theme] .ds-sbtn:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+html[data-theme] .ds-sbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] .ds-sbtn.red,html[data-theme] .ds-sbtn.red b{color:var(--red-t)}
+html[data-theme] .ds-alerts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--amber-f) 8%,transparent);font:500 13.5px/1.4 var(--sans);color:var(--ink)}
+html[data-theme] .ds-alerts.red{background:color-mix(in srgb,var(--red-f) 8%,transparent)}
+html[data-theme] .ds-abad{color:var(--red-t);font-weight:600}
+html[data-theme] .ds-rnote{padding:10px 20px;border-bottom:1px solid var(--hair);font:500 13px/1.45 var(--sans);color:var(--dim)}
+html[data-theme] .ds-rwrap{border-radius:0 0 14px 14px}
+html[data-theme] .tbl.ds-rt{width:100%;border-collapse:collapse}
+html[data-theme] .ds-rt tbody tr{cursor:pointer}
+html[data-theme] .ds-rt tbody tr.on{background:var(--sel-fill)}
+html[data-theme] .ds-rt tbody tr:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+html[data-theme] .ds-rt tbody tr.ds-none{cursor:default}
+html[data-theme] .ds-rt td{vertical-align:middle}
+html[data-theme] .ds-rt .nowrap,html[data-theme] .ds-st .nowrap{white-space:nowrap}
+html[data-theme] .ds-rname{display:inline-flex;gap:9px;align-items:center;font-weight:650;color:var(--ink)}
+html[data-theme] .ds-rdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dc,var(--faint));flex:none}
+html[data-theme] .ds-rdot.ds-c0{--dc:var(--blue)}
+html[data-theme] .ds-rdot.ds-c1{--dc:var(--orange)}
+html[data-theme] .ds-rdot.ds-c2{--dc:var(--green)}
+html[data-theme] .ds-rdot.ds-c3{--dc:var(--violet)}
+html[data-theme] .ds-rdot.ds-c4{--dc:var(--cyan)}
+html[data-theme] .ds-rdot.ds-c5{--dc:var(--red)}
+html[data-theme] .ds-rt td.c-bar{min-width:190px}
+html[data-theme] .ds-bar{display:flex;gap:3px;align-items:center;width:min(300px,100%);padding-top:8px}
+html[data-theme] .ds-sg{position:relative;flex:1 1 0;min-width:6px;max-width:34px;height:12px;border-radius:3px;border:1.5px solid color-mix(in srgb,var(--accent) 60%,var(--panel));background:transparent;box-sizing:border-box}
+html[data-theme] .ds-sg.done{background:color-mix(in srgb,var(--accent) 34%,var(--panel));border-color:transparent}
+html[data-theme="dark"] .ds-sg.done{background:color-mix(in srgb,var(--accent) 52%,var(--panel))}
+html[data-theme] .ds-sg.cur{background:var(--accent);border-color:var(--accent)}
+html[data-theme] .ds-sg.warn{background:var(--orange-f);border-color:var(--orange-f)}
+html[data-theme] .ds-sg.cur.warn{box-shadow:inset 0 0 0 2px var(--panel)}
+html[data-theme] .ds-sg.plan.late{border-color:var(--orange-f);background:color-mix(in srgb,var(--orange-f) 16%,transparent)}
+html[data-theme] .ds-sg.next{border-style:dashed;border-color:var(--dim)}
+html[data-theme] .ds-mk{position:absolute;left:50%;top:-9px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--ink)}
+html[data-theme] .ds-nobar{font:500 13px/1.3 var(--sans);color:var(--dim)}
+html[data-theme] .ds-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font:600 12.5px/1.25 var(--sans);background:var(--fill-ctl);color:var(--ink2);white-space:nowrap}
+html[data-theme] .ds-pill.on{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent-ink)}
+html[data-theme] .ds-pill.ok{background:color-mix(in srgb,var(--green-f) 15%,transparent);color:var(--green-t)}
+html[data-theme] .ds-pill.warn{background:color-mix(in srgb,var(--orange-f) 17%,transparent);color:var(--orange-t)}
+html[data-theme] .ds-pill.dim{color:var(--dim)}
+html[data-theme] .ds-cs{font:550 13.5px/1.35 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+html[data-theme] .ds-csub{margin-top:3px;font:500 12.5px/1.35 var(--sans);color:var(--dim);overflow-wrap:anywhere}
+html[data-theme] .ds-dev{font-weight:650;font-variant-numeric:tabular-nums;color:var(--ink2)}
+html[data-theme] .ds-dev.amber{color:var(--amber-t)}
+html[data-theme] .ds-dev.red{color:var(--red-t)}
+html[data-theme] .ds-dev.ok{color:var(--green-t)}
+html[data-theme] .ds-rhired{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:12px 20px 14px;border-top:1px solid var(--hair);font:500 13px/1.45 var(--sans);color:var(--dim)}
+html[data-theme] .ds-rhk{font:650 12px/1.2 var(--sans);letter-spacing:.12em;color:var(--dim)}
+html[data-theme] .ds-rh1{display:inline-flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
+html[data-theme] .ds-rh1 b{color:var(--ink);font-weight:650}
+html[data-theme] .ds-rh1 .amber{color:var(--amber-t)}
+html[data-theme] .ds-rlast{display:grid;gap:4px;padding:10px 16px;border-bottom:1px solid var(--hair);font:500 13.5px/1.45 var(--sans);color:var(--ink2)}
+html[data-theme] .ds-rlast b{font-weight:650;color:var(--ink);margin-right:6px}
+html[data-theme] .ds-rlast .red,html[data-theme] .ds-rlast .red b{color:var(--red-t)}
+html[data-theme] .ds-rlast .ds-notes{padding-top:2px}
+html[data-theme] .ds-rbox{display:grid;gap:12px;padding:16px 20px 18px;margin:0;min-width:0}
+html[data-theme] .ds-rbh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+html[data-theme] .ds-rbt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:600 17px/1.25 var(--sans);color:var(--ink)}
+html[data-theme] .ds-rbt .dim{font-weight:500;font-size:14px}
+html[data-theme] .ds-rsum{font:500 13.5px/1.45 var(--sans);color:var(--ink2)}
+html[data-theme] .ds-rgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+html[data-theme] .hl-map.ds-rmap{height:440px;min-height:0;border-radius:12px}
+html[data-theme] .ds-stt{margin:0 0 6px}
+html[data-theme] .ds-st td{vertical-align:top}
+html[data-theme] .ds-st tbody tr[role=button]{cursor:pointer}
+html[data-theme] .ds-st tbody tr.now td{background:var(--sel-fill)}
+html[data-theme] .ds-st tbody tr.warn td:nth-child(2)>div:first-child{color:var(--orange-t);font-weight:600}
+html[data-theme] .ds-st tbody tr.plan td{color:var(--dim)}
+html[data-theme] .ds-st td.amber{color:var(--amber-t);font-weight:600}
+html[data-theme] .ds-rplan{display:grid;gap:8px;padding-top:6px;border-top:1px dashed var(--line2)}
+html[data-theme] .ds-panes{display:grid;gap:14px;min-width:0}
+html[data-theme] .ds-reqp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;min-width:0}
+html[data-theme] .ds-reqp>.panel,html[data-theme] .ds-panes>.panel{margin:0;min-width:0}
+html[data-theme] .ds-flags>.ph{padding-left:4px;padding-right:4px}
+html[data-theme] .ds-flagl{display:grid;gap:6px}
+html[data-theme] .ph .ds-close{margin-left:10px}
+@media (max-width:1100px){html[data-theme] .ds-rgrid,html[data-theme] .ds-reqp{grid-template-columns:minmax(0,1fr)}}
+/* phones: each route is a card (the truck and its driver; its boxes across the width; its status and where it is now), the start
+   time steps aside, the deviation shows only when there is one; the tabs wrap; a truck's stops are lines of two rows; every tap is
+   44 px high; nothing scrolls sideways */
+@media (max-width:760px){
+  html[data-theme] .ds-rhead,html[data-theme] .ds-tool,html[data-theme] .ds-rbox,html[data-theme] .ds-rhired{padding-left:16px;padding-right:16px}
+  html[data-theme] .ds-tabs{padding:0 16px;gap:0 18px;flex-wrap:wrap;overflow:visible}html[data-theme] .ds-tab{min-height:44px;padding:0}
+  html[data-theme] .ds-rbtns .btn.sm,html[data-theme] .ds-rbh .btn.sm,html[data-theme] .ds-tool .btn.sm{min-height:44px}
+  html[data-theme] .btn.sm.ds-dn{min-width:44px;min-height:44px}
+  html[data-theme] .ds-mi{min-height:44px}
+  html[data-theme] .ds-sbtn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+  html[data-theme] .ds-st thead{display:none}
+  html[data-theme] .tbl.ds-st,html[data-theme] .ds-st tbody{display:block;width:100%}
+  html[data-theme] .ds-st tbody tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto auto;gap:2px 10px;padding:9px 2px;border-bottom:1px solid var(--hair)}
+  html[data-theme] .ds-st tbody td{display:block;padding:0!important;border:0!important;min-width:0}
+  html[data-theme] .ds-st tbody td:nth-child(1){grid-row:1/3}
+  html[data-theme] .ds-st tbody td:nth-child(2){grid-column:2/-1}
+  html[data-theme] .ds-st tbody td:nth-child(3){grid-column:2;color:var(--dim)}
+  html[data-theme] .ds-st tbody td:nth-child(5):not(:empty)::before{content:"– "}
+  html[data-theme] .ds-st tbody td:nth-child(6):not(:empty)::before{content:"· "}
+  html[data-theme] .ds-st tbody tr td[colspan]{grid-column:1/-1}
+  html[data-theme] .ds-st tbody tr.now{background:var(--sel-fill);border-radius:8px}
+  html[data-theme] .ds-st tbody tr.now td{background:none}
+  html[data-theme] .ds-rbox .btn.sm{min-height:44px}
+  html[data-theme] .ds-rt thead{display:none}
+  html[data-theme] .tbl.ds-rt,html[data-theme] .ds-rt tbody{display:block;width:100%}
+  html[data-theme] .ds-rt tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--hair)}
+  html[data-theme] .ds-rt tbody tr:last-child{border-bottom:0}
+  html[data-theme] .ds-rt tbody td{display:block;padding:0!important;border:0!important;min-width:0}
+  html[data-theme] .ds-rt tbody td:nth-child(2){color:var(--dim)}
+  html[data-theme] .ds-rt tbody td.c-start{display:none}
+  html[data-theme] .ds-rt tbody td.c-bar{grid-column:1/-1;min-width:0}
+  html[data-theme] .ds-rt tbody td.c-dev{grid-column:1/-1}
+  html[data-theme] .ds-rt tbody td.c-dev:empty{display:none}
+  html[data-theme] .ds-rt tbody tr.ds-none td{grid-column:1/-1}
+  html[data-theme] .ds-bar{width:100%;max-width:none}
+  html[data-theme] .hl-map.ds-rmap{height:340px}html[data-theme] .ds-menu{right:auto;left:0}}
