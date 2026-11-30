@@ -1,4 +1,5 @@
-/* MUÑIZ Pedidos - service worker  ·  v285
+/* MUÑIZ Pedidos - service worker  ·  v286
+     · v286: Command Center Haul → DISPATCH: on a phone the toolbar's "Rule ran …" lines up with the mode and the GPS age.
      · v285: Command Center Haul → DISPATCH opens on ROUTES: one table of the four big dump trucks (route, driver, start time, its stops as boxes, deviation, stop status, current stop), every stop from the truck's own GPS in every mode (parche231); a row opens the truck's day with its map; the rest of the board one click away.
      · v284: Pedidos: a truck driver whose phone reloads the page (the phone bringing it back, or a new version arriving while he chooses the station) comes back on fuel, not on the material stores; if fuel cannot open he goes back to the names with a message instead of a blank screen; the menu's three "no abrió" messages now show (pedidos_menu.js 2.16).
      · v283: Pedidos: CAMIÓN — a big-truck driver sees his next stop and a foreman can ask for a truck (dispatch); while the dispatch mode is off nothing changes on any phone.
@@ -117,7 +118,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v285";
+const CACHE = "muniz-pedidos-v286";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"

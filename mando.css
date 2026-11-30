@@ -2155,7 +2155,7 @@ html[data-theme] .ds-tool{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:
 html[data-theme] .ds-daynav{display:flex;align-items:center;gap:6px}
 html[data-theme] .btn.sm.ds-dn{min-width:36px;min-height:32px;padding:0 10px;font-size:18px;line-height:1}
 html[data-theme] .ds-day{min-width:130px;text-align:center;font:600 14px/1.2 var(--sans);color:var(--ink)}
-html[data-theme] .ds-stat{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 13px/1.4 var(--sans);color:var(--dim)}
+html[data-theme] .ds-stat{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font:500 13px/1.4 var(--sans);color:var(--dim)}
 html[data-theme] .ds-stat b{color:var(--ink2);font-weight:650;margin-right:6px}
 html[data-theme] .ds-stat .amber{color:var(--amber-t)}
 html[data-theme] .ds-stat .red{color:var(--red-t)}
