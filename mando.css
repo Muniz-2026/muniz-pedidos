@@ -2174,7 +2174,7 @@ html[data-theme] .ds-rt tbody tr.on{background:var(--sel-fill)}
 html[data-theme] .ds-rt tbody tr:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 html[data-theme] .ds-rt tbody tr.ds-none{cursor:default}
 html[data-theme] .ds-rt td{vertical-align:middle}
-html[data-theme] .ds-rt .nowrap,html[data-theme] .ds-st .nowrap{white-space:nowrap}
+html[data-theme] .ds-rt .nowrap{white-space:nowrap}
 html[data-theme] .ds-rname{display:inline-flex;gap:9px;align-items:center;font-weight:650;color:var(--ink)}
 html[data-theme] .ds-rdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dc,var(--faint));flex:none}
 html[data-theme] .ds-rdot.ds-c0{--dc:var(--blue)}
@@ -2215,51 +2215,22 @@ html[data-theme] .ds-rlast{display:grid;gap:4px;padding:10px 16px;border-bottom:
 html[data-theme] .ds-rlast b{font-weight:650;color:var(--ink);margin-right:6px}
 html[data-theme] .ds-rlast .red,html[data-theme] .ds-rlast .red b{color:var(--red-t)}
 html[data-theme] .ds-rlast .ds-notes{padding-top:2px}
-html[data-theme] .ds-rbox{display:grid;gap:12px;padding:16px 20px 18px;margin:0;min-width:0}
-html[data-theme] .ds-rbh{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
-html[data-theme] .ds-rbt{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:600 17px/1.25 var(--sans);color:var(--ink)}
-html[data-theme] .ds-rbt .dim{font-weight:500;font-size:14px}
-html[data-theme] .ds-rsum{font:500 13.5px/1.45 var(--sans);color:var(--ink2)}
-html[data-theme] .ds-rgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
-html[data-theme] .hl-map.ds-rmap{height:440px;min-height:0;border-radius:12px}
-html[data-theme] .ds-stt{margin:0 0 6px}
-html[data-theme] .ds-st td{vertical-align:top}
-html[data-theme] .ds-st tbody tr[role=button]{cursor:pointer}
-html[data-theme] .ds-st tbody tr.now td{background:var(--sel-fill)}
-html[data-theme] .ds-st tbody tr.warn td:nth-child(2)>div:first-child{color:var(--orange-t);font-weight:600}
-html[data-theme] .ds-st tbody tr.plan td{color:var(--dim)}
-html[data-theme] .ds-st td.amber{color:var(--amber-t);font-weight:600}
-html[data-theme] .ds-rplan{display:grid;gap:8px;padding-top:6px;border-top:1px dashed var(--line2)}
 html[data-theme] .ds-panes{display:grid;gap:14px;min-width:0}
 html[data-theme] .ds-reqp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;min-width:0}
 html[data-theme] .ds-reqp>.panel,html[data-theme] .ds-panes>.panel{margin:0;min-width:0}
 html[data-theme] .ds-flags>.ph{padding-left:4px;padding-right:4px}
 html[data-theme] .ds-flagl{display:grid;gap:6px}
 html[data-theme] .ph .ds-close{margin-left:10px}
-@media (max-width:1100px){html[data-theme] .ds-rgrid,html[data-theme] .ds-reqp{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){html[data-theme] .ds-reqp{grid-template-columns:minmax(0,1fr)}}
 /* phones: each route is a card (the truck and its driver; its boxes across the width; its status and where it is now), the start
-   time steps aside, the deviation shows only when there is one; the tabs wrap; a truck's stops are lines of two rows; every tap is
-   44 px high; nothing scrolls sideways */
+   time steps aside, the deviation shows only when there is one; the tabs wrap; every tap is 44 px high; nothing scrolls sideways */
 @media (max-width:760px){
-  html[data-theme] .ds-rhead,html[data-theme] .ds-tool,html[data-theme] .ds-rbox,html[data-theme] .ds-rhired{padding-left:16px;padding-right:16px}
+  html[data-theme] .ds-rhead,html[data-theme] .ds-tool,html[data-theme] .ds-rhired{padding-left:16px;padding-right:16px}
   html[data-theme] .ds-tabs{padding:0 16px;gap:0 18px;flex-wrap:wrap;overflow:visible}html[data-theme] .ds-tab{min-height:44px;padding:0}
-  html[data-theme] .ds-rbtns .btn.sm,html[data-theme] .ds-rbh .btn.sm,html[data-theme] .ds-tool .btn.sm{min-height:44px}
+  html[data-theme] .ds-rbtns .btn.sm,html[data-theme] .ds-tool .btn.sm{min-height:44px}
   html[data-theme] .btn.sm.ds-dn{min-width:44px;min-height:44px}
   html[data-theme] .ds-mi{min-height:44px}
   html[data-theme] .ds-sbtn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
-  html[data-theme] .ds-st thead{display:none}
-  html[data-theme] .tbl.ds-st,html[data-theme] .ds-st tbody{display:block;width:100%}
-  html[data-theme] .ds-st tbody tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto auto;gap:2px 10px;padding:9px 2px;border-bottom:1px solid var(--hair)}
-  html[data-theme] .ds-st tbody td{display:block;padding:0!important;border:0!important;min-width:0}
-  html[data-theme] .ds-st tbody td:nth-child(1){grid-row:1/3}
-  html[data-theme] .ds-st tbody td:nth-child(2){grid-column:2/-1}
-  html[data-theme] .ds-st tbody td:nth-child(3){grid-column:2;color:var(--dim)}
-  html[data-theme] .ds-st tbody td:nth-child(5):not(:empty)::before{content:"– "}
-  html[data-theme] .ds-st tbody td:nth-child(6):not(:empty)::before{content:"· "}
-  html[data-theme] .ds-st tbody tr td[colspan]{grid-column:1/-1}
-  html[data-theme] .ds-st tbody tr.now{background:var(--sel-fill);border-radius:8px}
-  html[data-theme] .ds-st tbody tr.now td{background:none}
-  html[data-theme] .ds-rbox .btn.sm{min-height:44px}
   html[data-theme] .ds-rt thead{display:none}
   html[data-theme] .tbl.ds-rt,html[data-theme] .ds-rt tbody{display:block;width:100%}
   html[data-theme] .ds-rt tbody tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--hair)}
@@ -2272,4 +2243,129 @@ html[data-theme] .ph .ds-close{margin-left:10px}
   html[data-theme] .ds-rt tbody td.c-dev:empty{display:none}
   html[data-theme] .ds-rt tbody tr.ds-none td{grid-column:1/-1}
   html[data-theme] .ds-bar{width:100%;max-width:none}
-  html[data-theme] .hl-map.ds-rmap{height:340px}html[data-theme] .ds-menu{right:auto;left:0}}
+  html[data-theme] .ds-menu{right:auto;left:0}}
+
+/* ===== A ROUTE'S PAGE (v287) ===== */
+/* A row opens the truck's route page: header (← ROUTES, the truck, its day and shift, where it stands, the day before / after, the
+   office's buttons), the route's summary and its day as a timeline on the left, the map of its road on the right (driven: solid,
+   still planned: dotted; START / END and the planned stops' numbers: .hl-lab), Planned vs Actual below. Tokens only. */
+html[data-theme] .ds-rp{display:grid;gap:16px;min-width:0}
+html[data-theme] .ds-rph{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-start;padding:4px 2px 0}
+html[data-theme] .btn.sm.ds-back{min-height:34px;padding:0 12px;letter-spacing:.06em}
+html[data-theme] .ds-rpt{flex:1 1 320px;min-width:0;display:grid;gap:5px}
+html[data-theme] .ds-rptitle{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:700 26px/1.15 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+html[data-theme] .ds-rptitle .ds-rdot{width:12px;height:12px}
+html[data-theme] .ds-rpdrv{font:500 16px/1.3 var(--sans);color:var(--ink2);letter-spacing:0}
+html[data-theme] .ds-rpsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:500 13.5px/1.4 var(--sans);color:var(--dim)}
+html[data-theme] .ds-rpstat{font:600 14.5px/1.4 var(--sans);color:var(--ink)}
+html[data-theme] .ds-rpday{gap:6px}
+html[data-theme] .ds-rpacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+html[data-theme] .ds-rpgrid{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+html[data-theme] .ds-rpleft{display:grid;gap:12px;min-width:0;padding:16px 18px 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+html[data-theme] .ds-rpmapw{position:sticky;top:76px;min-width:0}
+html[data-theme] .hl-map.ds-rpmap{height:calc(100vh - 110px);min-height:460px;max-height:860px;border-radius:16px;border:1px solid var(--line)}
+html[data-theme] .ds-rpsum{display:grid;gap:0;padding-bottom:6px;border-bottom:1px solid var(--hair)}
+html[data-theme] .ds-rpsum .ds-sub{margin-bottom:6px}
+html[data-theme] .ds-rprow{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--hair);font:500 13.5px/1.35 var(--sans);color:var(--dim)}
+html[data-theme] .ds-rprow:first-of-type{border-top:0}
+html[data-theme] .ds-rprow b{font-weight:600;color:var(--ink);text-align:right}
+html[data-theme] .ds-rprow b.amber{color:var(--amber-t)}
+html[data-theme] .ds-rprow b.dim{color:var(--dim)}
+html[data-theme] .ds-rprow.go{cursor:pointer}
+html[data-theme] .ds-rprow.go:hover b{text-decoration:underline;text-underline-offset:3px}
+html[data-theme] .ds-rprow.go:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] .ds-tli .ds-tlb{transition:background-color .25s var(--ease-out)}
+html[data-theme] .ds-tli.flash .ds-tlb{background:var(--hover-fill);border-radius:8px}
+html[data-theme] .ds-rpst{margin-top:2px}
+/* the timeline: a line down the left, a marker per stop (START, numbers; white = still planned), each stop's badge on its right */
+html[data-theme] .ds-tl{list-style:none;margin:0;padding:0;display:grid}
+html[data-theme] .ds-tli{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 10px;padding:0 0 16px;border-radius:10px}
+html[data-theme] .ds-tli::before{content:"";position:absolute;left:25px;top:20px;bottom:-2px;width:2px;background:var(--ink2);opacity:.85}
+html[data-theme] .ds-tli.plan::before{background:none;border-left:2px dotted var(--dim);width:0;opacity:1}
+html[data-theme] .ds-tli.last::before{display:none}
+html[data-theme] .ds-tli[role=button]{cursor:pointer}
+html[data-theme] .ds-tli[role=button]:hover .ds-tlt b,html[data-theme] .ds-tli.on .ds-tlt b{text-decoration:underline;text-underline-offset:3px}
+html[data-theme] .ds-tli:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] .ds-tlk{position:relative;z-index:1;justify-self:center;display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;
+  border-radius:999px;background:var(--ink);color:var(--panel);font:700 11.5px/1 var(--sans);letter-spacing:.06em}
+html[data-theme] .ds-tlk.n{width:24px;padding:0;letter-spacing:0;font-size:12px}
+html[data-theme] .ds-tli.here .ds-tlk{background:var(--accent);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+html[data-theme] .ds-tlk.plan{background:var(--panel);color:var(--ink);border:2px solid var(--ink2)}
+html[data-theme] .ds-tlb{min-width:0;display:grid;gap:2px;padding-top:2px}
+html[data-theme] .ds-tlt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+html[data-theme] .ds-tlt b{font:650 14.5px/1.3 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+html[data-theme] .ds-tlbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:600 12px/1.25 var(--sans);white-space:nowrap}
+html[data-theme] .ds-tlbadge.done{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-ink)}
+html[data-theme] .ds-tlbadge.late{background:var(--orange-f);color:#fff}
+html[data-theme] .ds-tlbadge.on{background:var(--accent);color:#fff}
+html[data-theme] .ds-tlbadge.warn{background:color-mix(in srgb,var(--orange-f) 18%,transparent);color:var(--orange-t)}
+html[data-theme] .ds-tlbadge.plan{border:1px solid var(--line2);color:var(--ink2)}
+html[data-theme] .ds-tlbadge.told{border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme] .ds-tlbadge.dim{background:var(--fill-ctl);color:var(--dim)}
+html[data-theme] .ds-tll{font:500 13px/1.45 var(--sans);color:var(--ink2);overflow-wrap:anywhere}
+html[data-theme] .ds-tll.dim,html[data-theme] .ds-tll .dim{color:var(--dim)}
+html[data-theme] .ds-tll .late,html[data-theme] .ds-tll.late{color:var(--orange-t);font-weight:600}
+html[data-theme] .ds-tlacts{margin-top:6px}
+html[data-theme] .ds-rpprops{display:grid;gap:6px;padding-top:10px;border-top:1px dashed var(--line2)}
+html[data-theme] .ds-rpprop{font:500 13px/1.45 var(--sans);color:var(--dim)}
+html[data-theme] .ds-rpprop b{font-weight:600;color:var(--ink2)}
+html[data-theme] .ds-rpprop.dropped s{color:var(--dim)}
+/* the map's pills: START / END (dark), a planned stop's number (white), a practice stop done */
+html[data-theme] .hl-lab{width:0!important;height:0!important;overflow:visible;background:none;border:0}
+html[data-theme] .hl-lab span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  font:700 11px/1 var(--sans);letter-spacing:.08em;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+html[data-theme] .hl-lab.se span{padding:7px 12px;border-radius:999px;background:var(--ink);color:var(--panel);transform:translate(-50%,calc(-100% - 16px))}
+html[data-theme] .hl-lab.plan span,html[data-theme] .hl-lab.done span{width:24px;height:24px;border-radius:50%;letter-spacing:0;font-size:12px}
+html[data-theme] .hl-lab.plan span{background:var(--panel);color:var(--ink);border:2px solid var(--ink)}
+html[data-theme] .hl-lab.plan.miss span{border-style:dashed;border-color:var(--orange-t);color:var(--orange-t)}
+html[data-theme] .hl-lab.done span{background:var(--ink);color:var(--panel)}
+/* PLANNED VS ACTUAL */
+html[data-theme] .ds-pva{display:grid;gap:12px;padding:16px 18px 18px;margin:0;min-width:0}
+html[data-theme] .ds-pvah{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;justify-content:space-between}
+html[data-theme] .ds-pvasub{margin-top:4px;font:500 13px/1.4 var(--sans);color:var(--dim)}
+html[data-theme] .ds-seg2{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--fill-ctl)}
+html[data-theme] .ds-seg2b{appearance:none;border:0;background:none;border-radius:8px;min-height:30px;padding:0 12px;font:650 12px/1 var(--sans);letter-spacing:.08em;color:var(--dim);cursor:pointer}
+html[data-theme] .ds-seg2b.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+html[data-theme] .ds-seg2b:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+html[data-theme] .ds-pvaw{position:relative;min-width:0}
+html[data-theme] .ds-pvasvg{display:block;width:100%;height:auto;overflow:visible}
+html[data-theme] .pva-grid{stroke:var(--hair);stroke-width:1}
+html[data-theme] .pva-ax{fill:var(--dim);font:500 11.5px var(--sans)}
+html[data-theme] .pva-p{fill:var(--line2)}
+html[data-theme] .pva-a{fill:var(--accent)}
+html[data-theme] .pva-line{fill:none;stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:4 4}
+html[data-theme] .pva-dot{fill:var(--panel);stroke:var(--ink2);stroke-width:1.5}
+html[data-theme] .pva-hov{fill:var(--hover-fill)}
+html[data-theme] .pva-hit{fill:transparent;cursor:default;outline:none}
+html[data-theme] .pva-hit:focus-visible{stroke:var(--focus);stroke-width:2}
+html[data-theme] .ds-pvatip{position:absolute;top:8px;transform:translateX(-50%);pointer-events:none;min-width:200px;max-width:min(280px,calc(100% - 8px));padding:10px 12px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.22);font:500 12.5px/1.5 var(--sans);color:var(--ink2)}
+html[data-theme] .ds-pvatip div:first-child{font-weight:650;color:var(--ink)}
+html[data-theme] .ds-pvalg{display:flex;flex-wrap:wrap;gap:6px 20px;font:500 13px/1.3 var(--sans);color:var(--ink2)}
+html[data-theme] .ds-pvalg span{display:inline-flex;align-items:center;gap:8px}
+html[data-theme] .ds-pvalg .lg{display:inline-block;width:14px;height:14px;border-radius:3px}
+html[data-theme] .ds-pvalg .lg.p{background:var(--line2)}
+html[data-theme] .ds-pvalg .lg.a{background:var(--accent)}
+html[data-theme] .ds-pvalg .lg.l{width:22px;height:0;border-top:2px dashed var(--ink2);border-radius:0}
+html[data-theme] .ds-pvak{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+html[data-theme] .ds-kpi{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--fill-ctl)}
+html[data-theme] .ds-kk{font:600 12px/1.2 var(--sans);letter-spacing:.06em;color:var(--dim)}
+html[data-theme] .ds-kpi b{font:700 22px/1.15 var(--sans);color:var(--ink);font-variant-numeric:tabular-nums}
+html[data-theme] .ds-ks{font:500 12.5px/1.35 var(--sans);color:var(--dim)}
+html[data-theme] .ds-empty.red{color:var(--red-t)}
+/* smooth: the page rises in with the room; its stops come in one after another (reduced motion: none, the room's mz-motion) */
+@keyframes dsTlIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.mz-motion .ds-tli{animation:dsTlIn .38s var(--ease-out) both}
+html.mz-motion .ds-tli:nth-child(2){animation-delay:.04s}html.mz-motion .ds-tli:nth-child(3){animation-delay:.08s}html.mz-motion .ds-tli:nth-child(4){animation-delay:.12s}
+html.mz-motion .ds-tli:nth-child(5){animation-delay:.16s}html.mz-motion .ds-tli:nth-child(6){animation-delay:.2s}html.mz-motion .ds-tli:nth-child(n+7){animation-delay:.24s}
+@media (max-width:1100px){html[data-theme] .ds-rpgrid{grid-template-columns:minmax(0,1fr)}html[data-theme] .ds-rpmapw{position:static}
+  html[data-theme] .hl-map.ds-rpmap{height:440px;min-height:0}}
+@media (max-width:760px){
+  html[data-theme] .ds-rptitle{font-size:22px}
+  html[data-theme] .ds-rp .btn.sm,html[data-theme] .btn.sm.ds-back{min-height:44px}
+  html[data-theme] .ds-rpacts{margin-left:0}
+  html[data-theme] .ds-rpleft{padding:14px 14px 16px}
+  html[data-theme] .hl-map.ds-rpmap{height:340px}
+  html[data-theme] .ds-seg2b{min-height:44px}
+  html[data-theme] .ds-rprow.go{min-height:44px;align-items:center}
+  html[data-theme] .ds-pva{padding:14px}}

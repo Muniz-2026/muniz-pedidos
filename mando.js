@@ -1714,7 +1714,7 @@ function HLmap(p){var box=(0,M.useRef)(null),map=(0,M.useRef)(null),lay=(0,M.use
     L.control.zoom({position:"bottomright"}).addTo(map.current);lay.current=L.layerGroup().addTo(map.current);
     setTimeout(function(){try{map.current.invalidateSize()}catch(x){}},90);
     var ro=window.ResizeObserver?new ResizeObserver(function(){try{map.current&&map.current.invalidateSize()}catch(x){}}):null;ro&&ro.observe(box.current);
-    return function(){ro&&ro.disconnect();window.removeEventListener("mz-theme",th);ly.off();Object.keys(HLREG).forEach(function(k){if(HLREG[k]===map.current)delete HLREG[k]});try{map.current.remove()}catch(x){}map.current=null}},[]);
+    return function(){ro&&ro.disconnect();window.removeEventListener("mz-theme",th);ly.off();Object.keys(HLREG).forEach(function(k){if(HLREG[k]===map.current)delete HLREG[k]});/* v287 · closed while it zooms: Leaflet's zoom timer would run on the removed map */try{map.current._animatingZoom=!1;map.current.remove()}catch(x){}map.current=null}},[]);
   (0,M.useEffect)(function(){var L=window.L;if(!L||!map.current)return;var g=lay.current;g.clearLayers();var pts=[],mk={};map.current._mzStops=mk;if(p.view!==void 0)HLREG[p.view]=map.current;
     /* v268 · areas: polygons (an 811 work area) */(p.areas||[]).forEach(function(a){(a.rings||[]).forEach(function(r){if(!r||r.length<3)return;var pg=L.polygon(r,{color:a.color||"var(--accent)",weight:a.weight||2,fillColor:a.color||"var(--accent)",fillOpacity:a.fill!=null?a.fill:.12,dashArray:a.dash||null}).addTo(g);if(a.tip)pg.bindTooltip(a.tip,{className:"tip"});r.forEach(function(q){pts.push(q)})})});
     (p.places||[]).forEach(function(pl){if(!pl.lat)return;var c=HLcol(pl.kind);L.circleMarker([pl.lat,pl.lon],{radius:pl.kind==="jobsite"?4:5,color:c,weight:1.5,fillColor:c,fillOpacity:.35}).addTo(g).bindTooltip("<b>"+pl.name+"</b><br>"+HLlab(pl.kind),{className:"tip"})});
@@ -1723,6 +1723,7 @@ function HLmap(p){var box=(0,M.useRef)(null),map=(0,M.useRef)(null),lay=(0,M.use
       L.marker([r.lat,r.lon],{icon:L.divIcon({className:"hl-num route",html:"<span>"+(i===0?"S":i)+"</span>",iconSize:[26,26],iconAnchor:[13,13]})}).addTo(g).bindTooltip(r.label||"",{className:"tip"});pts.push([r.lat,r.lon])});
     (p.stops||[]).forEach(function(s,i){if(!s.lat)return;mk[s.seq]=L.marker([s.lat,s.lon],{icon:L.divIcon({className:"hl-num"+(map.current._mzOn===s.seq?" on":""),html:"<span style='background:"+HLcol(s.kind)+"'>"+s.seq+"</span>",iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:map.current._mzOn===s.seq?1e3:0}).addTo(g)
       .bindTooltip("<b>"+s.seq+". "+HLplace(s)+"</b><br>"+HLlab(s.kind)+" · "+HLt(s.arrive)+"–"+HLt(s.depart)+" · "+HLmin(s.minutes),{className:"tip"});pts.push([s.lat,s.lon])});
+    /* v287 · labels: small pills on the map (a route's START / END, its planned stops by number: .hl-lab, the routes CSS block) */(p.labels||[]).forEach(function(lb){if(lb.lat==null)return;var lm=L.marker([lb.lat,lb.lon],{icon:L.divIcon({className:"hl-lab "+(lb.cls||""),html:"<span>"+lb.text+"</span>",iconSize:null}),zIndexOffset:lb.z||0,interactive:!!lb.tip,keyboard:!1}).addTo(g);if(lb.tip)lm.bindTooltip(lb.tip,{className:"tip"});pts.push([lb.lat,lb.lon])});
     (p.trucks||[]).forEach(function(tk){if(!tk.lat)return;L.marker([tk.lat,tk.lon],{icon:L.divIcon({className:"hl-truck"+(tk.live?" live":""),html:(tk.live?MZtri(tk.color,14,"#fff",tk.hd):"<i style='background:"+tk.color+"'></i>")+(tk.rc?"<b class='rc' style='--rc:"+tk.rc+"'>":"<b>")+tk.label+"</b>",iconSize:[120,26],iconAnchor:[10,13]})}).addTo(g)
       .bindTooltip(tk.tip||tk.label,{className:"tip"});pts.push([tk.lat,tk.lon])});
     var mc=map.current,fresh=p.view!==void 0&&p.view!==mc._mzView;if(fresh)mc._mzOn=null;
@@ -1979,6 +1980,7 @@ function SDswitch(p){return PJh("div",{className:"sd-switch",role:"tablist"},
 /* ===== DISPATCH · the four big dump trucks: the board (spec2 §10, §12.2, §12.4h–j, §12.5) ==============================
    v285 (Nov 30): the side opens on ROUTES, one table of the trucks' days (the ROUTES block below); the board's other parts
    open from its buttons, one at a time. The text below describes those parts.
+   v287 (Nov 30): a row opens the truck's route page (timeline, map, Planned vs Actual: the A ROUTE'S PAGE block).
    A fourth side of Haul (TRUCKERS · SMALL DUMPS · FOREMEN · DISPATCH). It reads rpc/dsp_board(p_world) every 20 s while this
    side is open, the tab visible and the office not idle (MZidleMin), and on mz-force "dispatch"; a read that brings the same
    data keeps the same object (nothing redraws: ages and minutes late are worked out from the board's own times and the 15-s
@@ -2256,9 +2258,9 @@ function DSguardOf(){if(DSguardC)return DSguardC;
    through the days. The stops come from the truck's own GPS by the tracker's rule (rpc/dsp_routes, parche231), in every mode, OFF
    included; before parche231, in SHADOW / LIVE, from the tracker's visits on the board. The planned stops that follow as empty
    boxes are the truck's real plan only: in SHADOW the office's own (Tacho's calls entered), never the rule's proposals (nobody was
-   told them: they stay in the truck's day, "THE RULE'S NEXT", and in The rule and the day); in LIVE every planned or told stop. A
-   row opens the truck's day below the table: every stop with its times, the map of its trail and stops, and (SHADOW / LIVE) its
-   plan with the office's buttons. The hired trucks follow the table (seen, never planned). Everything else the board did is one
+   told them: they stay apart on the truck's page as the rule's proposal, and in The rule and the day); in LIVE every planned or
+   told stop. A row opens the truck's route page (v287, part_route_page.js: its timeline, its map, Planned vs Actual). The hired
+   trucks follow the table (seen, never planned). Everything else the board did is one
    click away: + NEW REQUEST, REQUESTS, the rule's line in the toolbar, MORE ACTIONS (things to look at, phones asking for
    notifications, the rule and the day, work nobody asked for, places and settings, the mode, the practice board). The routes are
    read every 60 s while open (today only); the table shows them even when the board cannot be read. */
@@ -2368,6 +2370,9 @@ function DSroute(t,g,b,isToday,world,now,day,todayD){
   else if(!stops.length){R.st={t:last?(isToday?"No stop yet":"No stop that day"):(isToday?"No GPS today":"No GPS that day"),tone:"dim"};
     R.cur=plan[0]?{t:"→ "+DSstopWhere(plan[0]),sub:(DSACT[plan[0].action]||plan[0].action)+(plan[0].planned_arrive?" · planned "+DSt(plan[0].planned_arrive):"")}:{t:"—"}}
   else if(notOut){var sp=start||s0;R.st={t:isToday?"Not out yet":"Did not run",tone:"dim"};R.cur={t:DSsName(sp),sub:isToday?"has not left today":"stood there all day"}}
+  /* v287 · a past day that left its start spot and made no other stop (its tracker went dark, or still driving at 3 AM): it read
+     "Ended 3:00 AM", the start spot's arrival (verify S1) */
+  else if(done&&!work.length){R.st={t:"Left "+DSt(start.depart),tone:"dim"};R.cur={t:DSsName(start),sub:"no stop after"}}
   else if(done){R.st={t:(isToday?"Back ":"Ended ")+DSt(lastS.arrive),tone:"ok"};R.cur={t:DSsName(lastS),sub:DSRK[lastS.kind]||lastS.kind}}
   else if(open){var m=Math.max(0,(now-DSms(open.arrive))/6e4),w=DSunk(open)&&m>=DSLONG;R.st={t:(w?"Stopped ":"Arrived ")+DSt(open.arrive),sub:DSdur(m),tone:w?"warn":"on"};R.cur={t:DSsName(open),sub:DSunk(open)?"":DSRK[open.kind]||open.kind}}
   else{var lv=work.length?work[work.length-1]:start,nx=plan[0];R.st={t:"En route",sub:lv&&lv.depart?"since "+DSt(lv.depart):"",tone:"on"};
@@ -2489,35 +2494,263 @@ function DSruleLine(lr){if(!lr)return PJh("div",{className:"ds-rlast"},PJh("div"
   return PJh("div",{className:"ds-rlast"},
     PJh("div",{className:lr.ok===!1?"red":void 0},PJh("b",null,"Last run"),DSwhenRun(lr.at)+(lr.ok===!1?" · failed"+(DSCODE[lr.code]?": "+DSCODE[lr.code]:""):" · ok"+(lr.ms!=null?" · "+lr.ms+" ms":""))),
     lr.ok!==!1&&nn.length?PJh("div",{className:"ds-notes"},PJh("b",null,"The rule says"),PJh("ul",null,nn.slice(0,8).map(function(n,i){return PJh("li",{key:i},String(n))}))):null)}
-/* a truck's day, below the table: its stops with their times, the map of its trail, and (SHADOW / LIVE) its plan with the office's
-   buttons (the board's own lane: give to another, take back, park this truck, settle) */
-function DSrbox(p){var r=p.r,g=r.g,b=p.b,now=p.now,real=p.world==="real",isToday=p.isToday,view="dsp-route-"+r.id+"-"+p.day;
+
+/* ===== v287 · A ROUTE'S PAGE (Tito, Nov 30, after a Samsara clip: "look at how the logistics operate behind this and how clean and
+   smooth it is. This is exactly what we need" — "Build it") ======================================================================
+   A row of the Routes table opens that truck's day as a page of its own (← ROUTES goes back; Esc too): who drives it, its shift and
+   where it stands now; the route's summary (stops, start, end, duration, distance, the day against its shift, the planned stops
+   kept); the day as a timeline, stop by stop (START, each stop with its badge: Completed, Completed late with the minutes, There
+   now, a long stop at a place the system does not know; then the stops still planned, with their hour and the office's buttons);
+   the map of its road (driven: solid, still planned: dotted; START / END and the planned stops' numbers); and PLANNED VS ACTUAL,
+   by week or month, from the daily summary (dsp_days, parche234). The plan is the truck's real one only (DSisPlan): the office's
+   stops, a told stop, and in LIVE every planned one; in SHADOW the rule's untold proposals show apart, as proposals. ===== */
+/* a stop the nightly clean closed (dsp_clean, its day over: status skipped, note "closed by the nightly clean …"): it was the plan
+   and it was not reached — dsp_days (parche234) counts it planned, not reached; a stop the office or the rule took out is "dropped" */
+function DSnightly(s){return s.status==="skipped"&&/closed by the nightly clean/.test(s.note||"")}
+/* a planned stop that is the truck's plan (the board's DSmine, for any day: told or the office's; in LIVE, today, every one) —
+   the rule of dsp_days' planned (parche234) for a past day */
+function DSisPlan(s,mode){return(s.status!=="skipped"||DSnightly(s))&&(s.source==="dispatcher"||!!s.announced_at||mode==="live")}
+/* a stop that counts in "planned stops" (dsp_days: never a wait or the way home) */
+function DScounts(s){return s.action!=="wait"&&s.action!=="home"}
+/* miles of a trail ([[lat, lon], …]) */
+function DSmiles(pts){var m=0;for(var i=1;i<(pts||[]).length;i++){var a=pts[i-1],b=pts[i],r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2),y=Math.sin((b[1]-a[1])*r/2);
+  m+=2*6371000*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y))}return m/1609.344}
+function DSmi(n){return n==null||!isFinite(n)?"—":(n<10?n.toFixed(1):Math.round(n))+" mi"}
+function DShrs(min){return min==null||!isFinite(min)?"—":DSdur(min)}
+/* the route of one truck and day: its timeline, its plan, what the header and the summary say */
+function DSrpModel(r,g,t,day,isToday,now,mode,world){
+  var M0={nodes:[],left:null,end:null,ran:!1,done:!1,plan:[],missed:[],props:[],dropped:[],kept:{n:0,reached:0,late:0,lateMin:0,missed:0},status:"",next:null};
+  if(world==="practice"){var ps=(t&&t.stops||[]).filter(function(s){return s.status!=="skipped"});
+    ps.forEach(function(s,k){M0.nodes.push({k:"plan",n:k+1,p:s,done:s.status==="done",here:s.status==="arrived"})});M0.plan=ps;
+    M0.status=r.st.t;return M0}
+  var start=r.start0,work=r.work||[],open=r.open,P=isToday&&t&&Array.isArray(t.stops)?t.stops:g&&Array.isArray(g.plan)?g.plan:[];
+  /* a past day's plan is dsp_days' rule (the office's stops and the told ones, whatever the mode is now) */
+  var pm=isToday?mode:"",mine=P.filter(function(s){return DSisPlan(s,pm)});
+  M0.dropped=P.filter(function(s){return s.status==="skipped"&&!DSnightly(s)&&(s.source==="dispatcher"||!!s.announced_at||pm==="live")});
+  M0.props=isToday&&mode==="shadow"?P.filter(function(s){return s.status!=="skipped"&&s.source==="rule"&&!s.announced_at&&(s.status==="planned")}):[];
+  /* planned stops: as dsp_days counts them — the office's stops and the told ones, in LIVE too (a stop the rule has told nobody
+     can still change, dsp_days never counts it, and the same day must read the same today and tomorrow: verify S2), never a wait
+     or the way home; reached = an arrival; late = more than 2 minutes after the planned arrival */
+  P.filter(function(s){return DSisPlan(s,"")&&DScounts(s)}).forEach(function(s){var k=M0.kept;k.n++;if(s.arrived_at){k.reached++;var lt=DSlate(s,now);if(lt!=null&&lt>2){k.late++;k.lateMin+=lt}}else if(!isToday||DSnightly(s))k.missed++});
+  /* a reached planned stop belongs to the visit that reached it: the tracker gives the stop the visit's arrive, so the closest
+     arrive within 4 minutes wins, a visit at the stop's own place first (5 minutes ahead); one visit, one stop. (Taking the first
+     visit within 4 minutes put a stop on the visit before the one that reached it: a 2-minute stop, then the right one.) */
+  var used={},pair={},cand=[];
+  work.forEach(function(w,i){var wa=DSms(w.arrive);if(wa==null)return;mine.forEach(function(s){var aa=DSms(s.arrived_at);if(aa==null)return;var d=Math.abs(aa-wa);if(d>4*6e4)return;
+    var same=!!(s.place&&s.place.id!=null&&w.place_id!=null&&String(s.place.id)===String(w.place_id));cand.push({i:i,s:s,d:d+(same?0:3e5)})})});
+  cand.sort(function(a,b){return a.d-b.d||a.i-b.i}).forEach(function(c){if(pair[c.i]||used[c.s.id])return;pair[c.i]=c.s;used[c.s.id]=1});
+  /* a stop reached by the driver's tap (dsp_stop_tap: arrived_at = the tap, not the visit's arrival) goes on the visit it was
+     tapped in (4 minutes either side), a visit at the stop's own place first */
+  mine.forEach(function(s){var aa=DSms(s.arrived_at);if(aa==null||used[s.id])return;var best=-1,bs=1/0;
+    work.forEach(function(w,i){if(pair[i])return;var wa=DSms(w.arrive),wd=w.depart?DSms(w.depart):now;if(wa==null||aa<wa-4*6e4||aa>wd+4*6e4)return;
+      var same=!!(s.place&&s.place.id!=null&&w.place_id!=null&&String(s.place.id)===String(w.place_id)),sc=(same?0:3e5)+Math.abs(aa-wa);if(sc<bs){bs=sc;best=i}});
+    if(best>=0){pair[best]=s;used[s.id]=1}});
+  /* when it left: the start spot's depart, else the day's first position (the row's "Start time" and dsp_days' left_at) */
+  M0.left=start?DSms(start.depart):work.length?(g&&g.first_at?DSms(g.first_at):DSms(work[0].arrive)):null;M0.ran=M0.left!=null;
+  if(start)M0.nodes.push({k:"start",s:start});
+  work.forEach(function(w,i){var p=pair[i]||null,lt=p?DSlate(p,now):null;
+    M0.nodes.push({k:"stop",n:i+1,w:w,p:p,late:lt,here:isToday&&w===open&&r.tab!=="done"})});
+  /* the stops not reached: today, the road still planned (a wait and the way home too); a past day, the planned stops it never
+     reached, as dsp_days counts them (never a wait or the way home) */
+  var rest=mine.filter(function(s){return!used[s.id]&&!s.arrived_at&&(s.status==="planned"||s.status==="announced"||DSnightly(s))&&(isToday||DScounts(s))}).sort(function(a,b){return(a.seq||0)-(b.seq||0)});
+  rest.forEach(function(s,j){M0.nodes.push({k:"plan",n:work.length+j+1,p:s,late:isToday?DSlate(s,now):null,miss:!isToday})});
+  if(isToday)M0.plan=rest;else M0.missed=rest;M0.next=M0.plan[0]||null;M0.done=r.tab==="done";
+  var lastS=work.length?work[work.length-1]:null;
+  M0.end=M0.done&&lastS?DSms(lastS.arrive):!isToday&&lastS?DSms(lastS.arrive):null;
+  var made=work.length,all=made+M0.plan.length;
+  /* the row's words (DSroute) where it has them: no visit at all = no GPS, or no stop; a past day that left its start spot and
+     made no other stop (its tracker went dark, or still driving at 3 AM: verify S1) */
+  M0.status=!(start||made)?(!g?"—":g.last?(isToday?"No stop yet":"No stop that day"):(isToday?"No GPS today":"No GPS that day")):
+    !M0.ran?(isToday?"Not out yet":"Did not run")+(start?" · at "+DSsName(start):""):
+    !made&&!isToday?"Left "+DSsName(start)+" "+DSt(start.depart)+" · no stop after":
+    M0.done&&lastS?(isToday?"Back at ":"Ended at ")+DSsName(lastS)+" "+DSt(lastS.arrive)+" · "+DSpl(made,"stop","stops"):
+    open?DSpl(made,"stop","stops")+(M0.plan.length?" of "+all:"")+" · at "+DSsName(open)+" since "+DSt(open.arrive):
+    M0.next?DSpl(made,"stop","stops")+" of "+all+" · en route to stop "+(made+1)+" ("+DSstopWhere(M0.next)+")":
+    DSpl(made,"stop","stops")+" · driving"+(lastS&&lastS.depart?" since "+DSt(lastS.depart):"");
+  return M0}
+
+/* the page */
+function DSroutePage(p){var r=p.r,g=r.g,b=p.b,now=p.now,real=p.world==="real",isToday=p.isToday,t=r.t&&DStruck(b,r.t.id)||r.t,col=r.ci<0?DSHIRED:DSCOL[r.ci];
   var trail=DSuseTrail(real&&g?g.id:null,p.day,p.tok,isToday);
-  var work=r.work||[],start=r.start0,last=g&&g.last,col=r.ci<0?DSHIRED:DSCOL[r.ci];
+  var m=(0,M.useMemo)(function(){return DSrpModel(r,g,t,p.day,isToday,now,p.mode,p.world)},[r,g,t,p.day,isToday,now,p.mode,p.world]);
+  (0,M.useEffect)(function(){try{window.scrollTo({top:0,behavior:"instant"})}catch(x){window.scrollTo(0,0)}},[r.id]);
+  /* Esc goes back — not while typing (the search box clears itself on Esc) nor over a dialog, a menu or a drawer (verify nit 1) */
+  (0,M.useEffect)(function(){var k=function(ev){var tg=ev.target,tn=tg&&tg.tagName||"";if(ev.key!=="Escape"||ev.defaultPrevented||tn==="INPUT"||tn==="TEXTAREA"||tn==="SELECT"||tg&&tg.isContentEditable||document.querySelector(".mz-modal:not(.out),.ds-menu,.drawer-bg"))return;p.onBack()};
+    document.addEventListener("keydown",k);return function(){document.removeEventListener("keydown",k)}},[p.onBack]);
+  var view="dsp-rp-"+r.id+"-"+p.day,s0=t&&t.state,live=real&&isToday&&p.mode!=="off"&&!b.noBoard;
+  var miles=g&&g.miles!=null?+g.miles:trail&&trail.length>1?DSmiles(trail):null;
+  var shiftMin=(function(){var a=/^(\d+):(\d+)/.exec(String(g&&g.shift_start||t&&t.shift_start||"")),z=/^(\d+):(\d+)/.exec(String(g&&g.shift_end||t&&t.shift_end||""));if(!a||!z)return null;var d=(+z[1]*60+ +z[2])-(+a[1]*60+ +a[2]);/* a shift past midnight (dsp_days adds a day too) */return d<0?d+1440:d})();
+  var endMs=m.end!=null?m.end:isToday&&m.ran?now:null,dur=m.left!=null&&endMs!=null?(endMs-m.left)/6e4:null;
+  /* the map: the road driven (solid), the road still planned (dotted), the stops made (numbered), the planned ones (white numbers),
+     START / END */
+  var work=r.work||[],last=g&&g.last;
   var mstops=work.map(function(s,k){return s.lat!=null?{seq:k+1,lat:+s.lat,lon:+s.lon,kind:DSmapKind(s.kind),place:DSesc(DSsFull(s)),name:DSesc(DSsFull(s)),arrive:s.arrive,depart:s.depart||(isToday?new Date(now).toISOString():null),minutes:DSsMin(s,now)}:null}).filter(Boolean);
-  var rows=[];
-  if(real&&start)rows.push(PJh("tr",{key:"s"},PJh("td",{className:"mono"},"S"),PJh("td",null,DSsName(start)),PJh("td",{className:"dim"},"where the day began"),PJh("td",null,""),
-    PJh("td",{className:"nowrap"},start.depart?DSt(start.depart):PJh("span",{className:"dim"},isToday?"not yet":"—")),PJh("td",null,"")));
-  work.forEach(function(s,k){var isOpen=!s.depart&&isToday,unk=DSunk(s),long=unk&&DSsMin(s,now)>=DSLONG,ms=mstops.filter(function(x){return x.seq===k+1})[0];
-    rows.push(PJh("tr",Object.assign({key:"w"+k,className:((isOpen?"now":"")+(long?" warn":"")).trim()||void 0},ms?HLgoP(view,ms):{}),PJh("td",{className:"mono"},k+1),
-      PJh("td",{title:DSsFull(s)},PJh("div",null,DSsName(s)),unk&&long?PJh("div",{className:"ds-csub"},"a long stop at a place the system does not know"):null),
-      PJh("td",null,DSRK[s.kind]||s.kind),PJh("td",{className:"nowrap"},DSt(s.arrive)),
-      PJh("td",{className:"nowrap"},s.depart?DSt(s.depart):isToday?PJh("b",null,"there now"):"—"),PJh("td",{className:"nowrap"},DSdur(DSsMin(s,now)))))});
-  /* the stops still planned are the lane's, below, with their buttons: not listed twice */
-  var mp={className:"ds-rmap",view:view,sig:view+"|"+(trail?trail.length:0)+"|"+work.length+"|"+(last?last.at:""),maxZoom:15,fitTrails:!0,
-    trails:trail&&trail.length>1?[{pts:trail,color:col,weight:3,opacity:.85,tip:DSesc(r.label+" · "+DSdayLab(p.day,p.todayD))}]:[],
-    stops:mstops,trucks:isToday&&last&&last.lat!=null?[{lat:+last.lat,lon:+last.lon,color:col,label:DSesc(r.label),live:!!r.moving,tip:DSesc(r.label+" · "+r.st.t)}]:[]};
-  var lane=!b.noBoard&&(p.world==="practice"||(isToday&&p.mode!=="off"))?DStruck(b,r.t.id):null;
-  return PJh("section",{id:"ds-rbox",className:"panel ds-rbox","aria-label":r.label+"'s day"},
-    PJh("div",{className:"ds-rbh"},
-      PJh("div",{className:"ds-rbt"},PJh("i",{className:"ds-rdot ds-c"+(r.ci<0?"h":r.ci),"aria-hidden":"true"}),PJh("b",null,r.label),r.driver?PJh("span",{className:"dim"},r.driver):null,PJh("span",{className:"dim"},"· "+DSdayLab(p.day,p.todayD))),
-      PJh("button",{className:"btn sm",onClick:p.onClose,"aria-label":"Close "+r.label+"'s day"},"CLOSE")),
-    real?PJh("div",{className:"ds-rsum"},(r.start?"Left "+DSt(start?start.depart:g&&g.first_at)+" · ":"")+DSrsum(r)+(g&&g.fromBoard?" · from the tracker (parche231 not run yet)":"")):null,
-    real?PJh("div",{className:"ds-rgrid"},
-      PJh("div",{className:"lc-scroll"},PJh("div",{className:"ds-sub ds-stt"},isToday?"WHAT IT DID TODAY":"WHAT IT DID"),PJh("table",{className:"tbl ds-st"},PJh("thead",null,PJh("tr",null,PJh("th",null,"#"),PJh("th",null,"Stop"),PJh("th",null,"Type"),PJh("th",null,"Arrived"),PJh("th",null,"Left"),PJh("th",null,"Time there"))),
-        PJh("tbody",null,rows.length?rows:PJh("tr",null,PJh("td",{colSpan:6,className:"dim"},g?"No stop that day.":"The trucks' stops are not read yet."))))),
-      PJh(DSmemo("map"),mp)):null,
-    lane?PJh("div",{className:"ds-rplan"},PJh("div",{className:"ds-sub"},p.world==="practice"?"THE PRACTICE TRUCK'S STOPS":"WHAT IS PLANNED · THE OFFICE'S BUTTONS"),PJh(DSlane,{t:lane,b:b,ctx:p.ctx,now:now})):null)}
+  var planPts=m.plan.map(function(s){return s.place&&s.place.lat!=null?[+s.place.lat,+s.place.lon]:s.lat!=null?[+s.lat,+s.lon]:null}).filter(Boolean);
+  var from=isToday&&last&&last.lat!=null?[+last.lat,+last.lon]:mstops.length?[mstops[mstops.length-1].lat,mstops[mstops.length-1].lon]:null;
+  var labels=[];
+  var st0=r.start0&&r.start0.lat!=null?[+r.start0.lat,+r.start0.lon]:trail&&trail.length?trail[0]:null;
+  var endPt=m.done&&mstops.length?[mstops[mstops.length-1].lat,mstops[mstops.length-1].lon]:planPts.length?planPts[planPts.length-1]:null;
+  if(!(m.done||m.plan.length))endPt=null;
+  /* a round trip (the day ends at the place where it began, or within 300 m of it) gets one pill */
+  var lastW=work.length?work[work.length-1]:null;
+  var same=!!(st0&&endPt&&(m.done&&r.start0&&lastW&&r.start0.place_id&&r.start0.place_id===lastW.place_id||DSmiles([st0,endPt])*1609.344<300));
+  if(real&&st0)labels.push({lat:st0[0],lon:st0[1],text:same?"START · END":"START",cls:"se",z:500});
+  m.plan.concat(m.missed).forEach(function(s,j){var q=s.place&&s.place.lat!=null?s.place:s,miss=j>=m.plan.length;if(q.lat!=null)labels.push({lat:+q.lat,lon:+q.lon,text:String(work.length+j+1),cls:miss?"plan miss":"plan",tip:DSesc((work.length+j+1)+" · "+(DSACT[s.action]||s.action)+" · "+DSstopWhere(s)+(s.planned_arrive?" · planned "+DSt(s.planned_arrive):"")+(miss?" · not reached":"")),z:400})});
+  if(endPt&&!same)labels.push({lat:endPt[0],lon:endPt[1],text:"END",cls:"se end",z:600});
+  if(p.world==="practice")m.nodes.forEach(function(nd){var q=nd.p&&nd.p.place;if(q&&q.lat!=null)labels.push({lat:+q.lat,lon:+q.lon,text:String(nd.n),cls:nd.done?"done":"plan",z:400})});
+  var trails=[];if(trail&&trail.length>1)trails.push({pts:trail,color:col,weight:4,opacity:.9,tip:DSesc(r.label+" · the road driven")});
+  if(from&&planPts.length)trails.push({pts:[from].concat(planPts),color:col,weight:3,opacity:.95,dash:"1 8",tip:DSesc(r.label+" · the road still planned")});
+  var mp={className:"ds-rpmap",view:view,sig:view+"|"+(trail?trail.length:0)+"|"+work.length+"|"+m.plan.map(function(s){return s.id+":"+s.status}).join(",")+"|"+(last?last.at:""),maxZoom:15,fitTrails:!0,
+    trails:trails,stops:mstops,labels:labels,trucks:isToday&&last&&last.lat!=null?[{lat:+last.lat,lon:+last.lon,color:col,label:DSesc(r.label),live:!!r.moving,tip:DSesc(r.label+" · "+r.st.t)}]:[]};
+  var loads=s0&&s0.bed_loads||[];
+  return PJh("div",{className:"ds-rp"},
+    PJh("div",{className:"ds-rph"},
+      PJh("button",{className:"btn sm ds-back",onClick:p.onBack,"aria-label":"Back to the routes"},"← ROUTES"),
+      PJh("div",{className:"ds-rpt"},
+        PJh("h2",{className:"ds-rptitle"},PJh("i",{className:"ds-rdot ds-c"+(r.ci<0?"h":r.ci),"aria-hidden":"true"}),r.label,r.driver?PJh("span",{className:"ds-rpdrv"},r.driver):null),
+        PJh("div",{className:"ds-rpsub"},DSdayLab(p.day,p.todayD)+(r.shift?" · "+r.shift+(shiftMin?" – "+DShm(g&&g.shift_end||t&&t.shift_end):""):"")),
+        PJh("div",{className:"ds-rpstat"},m.status)),
+      p.world==="real"?PJh("div",{className:"ds-daynav ds-rpday",role:"group","aria-label":"Which day"},
+        PJh("button",{className:"btn sm ds-dn","aria-label":"The day before",disabled:p.day<=DSdayAdd(p.todayD,-62),onClick:function(){p.setDay(DSdayAdd(p.day,-1))}},"‹"),
+        PJh("button",{className:"btn sm ds-dn","aria-label":"The next day",disabled:p.day>=p.todayD,onClick:function(){p.setDay(DSdayAdd(p.day,1)>=p.todayD?null:DSdayAdd(p.day,1))}},"›")):null,
+      live&&t&&t.in_pool?PJh("div",{className:"ds-rpacts"},loads.map(function(id){return PJh("button",{key:id,className:"btn sm",onClick:function(){DSsettle(p.ctx,id,t.label)}},"SETTLE LOAD "+id)}),
+        PJh("button",{className:"btn sm",onClick:function(){DSpark(p.ctx,t)}},"PARK THIS TRUCK")):null),
+    /* the day's read failed (nothing read before it): say so, never "No GPS" (verify, second pass) */
+    p.rerr?PJh("div",{className:"ds-line red",role:"alert"},"Couldn't read the routes: "+p.rerr):null,
+    PJh("div",{className:"ds-rpgrid"},
+      PJh("div",{className:"ds-rpleft"},
+        real?PJh(DSrpSum,{m:m,dur:dur,miles:miles,shiftMin:shiftMin,isToday:isToday,s0:s0,live:live}):null,
+        PJh("div",{className:"ds-sub ds-rpst"},"THE DAY, STOP BY STOP"),
+        PJh(DSrpTimeline,{m:m,r:r,t:t,ctx:p.ctx,now:now,view:view,mstops:mstops,isToday:isToday,live:live,world:p.world}),
+        m.props.length?PJh("div",{className:"ds-rpprops"},PJh("div",{className:"ds-sub"},"THE RULE'S PROPOSAL · SHADOW: NOBODY IS TOLD"),
+          m.props.map(function(s){return PJh("div",{key:s.id,className:"ds-rpprop"},PJh("b",null,(DSACT[s.action]||s.action)+" · "+DSstopWhere(s)),s.planned_arrive?" · "+DSt(s.planned_arrive):"",s.req_no?" · "+s.req_no:"")})):null,
+        m.dropped.length?PJh("div",{className:"ds-rpprops"},PJh("div",{className:"ds-sub"},"DROPPED"),
+          m.dropped.map(function(s){return PJh("div",{key:s.id,className:"ds-rpprop dropped"},PJh("s",null,(DSACT[s.action]||s.action)+" · "+DSstopWhere(s)),s.note?" · "+DSnote(s.note):"")})):null),
+      PJh("div",{className:"ds-rpmapw"},PJh(DSmemo("map"),mp))),
+    real?PJh(DSmemo("pva"),{id:r.id,label:r.label,tok:p.tok,todayD:p.todayD,shiftMin:shiftMin}):null)}
+
+/* the route's summary */
+function DSrpSum(p){var m=p.m,k=m.kept,rows=[];
+  /* a count opens what it counts (house rule 7): a click (Enter, Space) takes the day below to those stops */
+  var row=function(a,b,c,sel){var go=sel?function(){DSrpJump(sel)}:null;rows.push(PJh("div",Object.assign({key:a,className:"ds-rprow"+(go?" go":"")},go?{role:"button",tabIndex:0,title:"Show them in the day below",onClick:go,
+    onKeyDown:function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go()}}}:{}),PJh("span",null,a),PJh("b",{className:c||void 0},b)))};
+  var made=m.nodes.filter(function(n){return n.k==="stop"}).length;
+  row("Stops",made+(m.plan.length?" made · "+m.plan.length+" planned":""),"",made||m.plan.length?".ds-tli.stop,.ds-tli.plan":null);
+  row("Start",m.left!=null?DSt(new Date(m.left).toISOString()):p.isToday?"not out yet":"—");
+  row("End",m.end!=null?DSt(new Date(m.end).toISOString()):m.ran&&p.isToday?"still out":"—");
+  row("Duration",p.dur!=null?DShrs(p.dur):"—");
+  row("Distance",m.ran?DSmi(p.miles):"—");
+  if(p.shiftMin)row("Against its shift",p.dur!=null?DShrs(p.dur)+" of "+DShrs(p.shiftMin)+" · "+Math.round(p.dur/p.shiftMin*100)+"%":DShrs(p.shiftMin)+" shift");
+  /* dsp_days' numbers for this day (parche234): reached of planned, the late ones, the ones never reached */
+  if(k.n)row("Planned stops",k.reached+" of "+k.n+" reached"+(k.late?" · "+k.late+" late ("+DShrs(k.lateMin)+" in all)":"")+(k.missed?" · "+k.missed+" not reached":""),k.late||k.missed?"amber":"",
+    k.late||k.missed?".ds-tli.stop .ds-tlbadge.late,.ds-tli.plan.miss":".ds-tli.stop .ds-tll .dim,.ds-tli.plan");
+  if(p.live&&p.s0){var bed=DSbedTxt(p.s0);row("Bed",bed[0],bed[1]==="dim"?"dim":"")}
+  return PJh("section",{className:"ds-rpsum","aria-label":"Route summary"},PJh("div",{className:"ds-sub"},"ROUTE SUMMARY"),rows)}
+
+/* to the first stop of the day below that a selector finds (its row, centered, marked for a moment) */
+function DSrpJump(sel){var tl=document.querySelector(".ds-rp .ds-tl"),el=tl&&tl.querySelector(sel);if(!el)return;
+  var li=el.closest(".ds-tli")||el;try{li.scrollIntoView({block:"center",behavior:"smooth"})}catch(x){li.scrollIntoView()}
+  li.classList.add("flash");setTimeout(function(){li.classList.remove("flash")},1400);if(li.getAttribute("tabindex")!=null)try{li.focus({preventScroll:!0})}catch(x){}}
+
+/* the day as a timeline */
+function DSrpTimeline(p){var m=p.m,now=p.now;
+  if(!m.nodes.length)return PJh("div",{className:"ds-empty"},p.world==="practice"?"No practice stop planned.":p.isToday?"No stop yet today.":"No stop that day.");
+  return PJh("ol",{className:"ds-tl"},m.nodes.map(function(nd,i){var key=nd.k+(nd.n||0)+"-"+i,last=i===m.nodes.length-1;
+    if(nd.k==="start"){var s=nd.s;return PJh("li",{key:key,className:"ds-tli start"+(last?" last":"")},PJh("span",{className:"ds-tlk"},"START"),
+      PJh("div",{className:"ds-tlb"},PJh("div",{className:"ds-tlt"},PJh("b",null,DSsName(s)),PJh("span",{className:"ds-tlbadge "+(s.depart?"done":"dim")},s.depart?"Left":"Not out")),
+        PJh("div",{className:"ds-tll"},s.depart?"Left "+DSt(s.depart):p.isToday?"Has not left yet":"Did not leave"),PJh("div",{className:"ds-tll dim"},"where the day began")))}
+    if(nd.k==="stop"){var w=nd.w,pl=nd.p,unk=DSunk(w),long=unk&&DSsMin(w,now)>=DSLONG,late=nd.late!=null&&nd.late>2,ms=p.mstops.filter(function(x){return x.seq===nd.n})[0];
+      var badge=nd.here?{t:long?"Long stop · unknown place":"There now",c:long?"warn":"on"}:long?{t:"Long stop · unknown place",c:"warn"}:pl&&late?{t:"Completed late",c:"late"}:{t:"Completed",c:"done"};
+      return PJh("li",Object.assign({key:key,className:"ds-tli stop"+(nd.here?" here":"")+(last?" last":"")},ms?HLgoP(p.view,ms):{}),PJh("span",{className:"ds-tlk n"},nd.n),
+        PJh("div",{className:"ds-tlb"},PJh("div",{className:"ds-tlt"},PJh("b",{title:DSsFull(w)},DSsName(w)),PJh("span",{className:"ds-tlbadge "+badge.c},badge.t)),
+          PJh("div",{className:"ds-tll"},(DSRK[w.kind]||w.kind)+(pl?" · "+(DSACT[pl.action]||pl.action)+(pl.what?" "+DSword(pl.what):"")+(pl.req_no?" · "+pl.req_no:""):"")),
+          PJh("div",{className:"ds-tll"},"Arrived "+DSt(w.arrive),pl&&pl.planned_arrive?PJh("span",{className:late?"late":"dim"}," · planned "+DSt(pl.planned_arrive)+(late?" ("+nd.late+" min late)":nd.late!=null&&nd.late<-2?" ("+(-nd.late)+" min early)":" (on time)")):null),
+          PJh("div",{className:"ds-tll"},w.depart?"Left "+DSt(w.depart):p.isToday?PJh("b",null,"there now"):"—"),
+          PJh("div",{className:"ds-tll dim"},DSdur(DSsMin(w,now))+" at stop"+(unk?" · "+(w.near?"near "+String(w.near).replace(/,\s*Austin\s*$/i,""):"not a known place"):""))))}
+    var s=nd.p,lt=nd.late,run=lt!=null&&lt>2&&!s.arrived_at,lid=s.load_id,t=p.t,acts=[];
+    if(p.live&&t&&!t.hired&&lid!=null&&(s.status==="planned"||s.status==="announced")){
+      acts.push(PJh("button",{key:"g",className:"btn sm",onClick:function(){DSgive(p.ctx,lid,(p.ctx.b.requests||[]).filter(function(q){return q.id===s.request_id})[0]||{req_no:s.req_no,kind:s.action==="pick"||s.action==="dump"?"haul":"deliver"},t.id)}},"GIVE TO ANOTHER"));
+      acts.push(PJh("button",{key:"t",className:"btn sm",onClick:function(){DStake(p.ctx,lid,t)}},"TAKE BACK"))}
+    var pb=p.world==="practice"?(nd.done?{t:"Done",c:"done"}:nd.here?{t:"There now",c:"on"}:{t:"Planned",c:"plan"}):nd.miss?{t:"Not reached",c:"warn"}:s.status==="announced"?{t:"Told "+(s.announced_at?DSt(s.announced_at):""),c:"plan told"}:{t:"Planned",c:"plan"};
+    return PJh("li",{key:key,className:"ds-tli plan"+(nd.miss?" miss":"")+(last?" last":"")},PJh("span",{className:"ds-tlk n plan"},s.action==="home"&&last&&!nd.miss?"END":nd.n),
+      PJh("div",{className:"ds-tlb"},PJh("div",{className:"ds-tlt"},PJh("b",null,DSstopWhere(s)),PJh("span",{className:"ds-tlbadge "+pb.c},pb.t)),
+        PJh("div",{className:"ds-tll"},(DSACT[s.action]||s.action)+(s.what?" · "+DSword(s.what):"")+(s.amount&&s.action!=="wait"&&s.action!=="home"?" · "+DSamt(s.amount):"")+(s.for_who?" · for "+DSname(s.for_who):"")+(s.req_no?" · "+s.req_no:"")+(s.source==="dispatcher"?" · the office's":"")),
+        s.planned_arrive?PJh("div",{className:"ds-tll"},"Planned arrival "+DSt(s.planned_arrive),run?PJh("span",{className:"late"}," · running "+lt+" min late"):null):null,
+        s.note&&/PROBLEM /.test(s.note)?PJh("div",{className:"ds-tll late"},DSnote(s.note)):null,
+        acts.length?PJh("div",{className:"ds-fa ds-tlacts"},acts):null))}))}
+
+/* ---------- PLANNED VS ACTUAL (dsp_days, parche234): a truck's days against its shift, by week or month ---------- */
+var DSDAYS={};
+function DSuseDays(id,tok,todayD){var key=id+"|"+todayD;
+  var a=(0,M.useState)(function(){return DSDAYS[key]||{rows:null,miss:!1,err:null}}),s=a[0],set=a[1];
+  /* read once per truck and day, again after 10 minutes (the history fills in by itself, a week every 10 minutes) */
+  (0,M.useEffect)(function(){if(!id)return;var dead=!1,from=DSdayAdd(todayD,-400),c=DSDAYS[key];if(c&&c.rows&&Date.now()-c.at<6e5){set(c);return}
+    MZpages("dsp_days?select=day,ran,left_at,back_at,road_min,stops,unknown_stops,miles,shift_start,shift_min,planned,reached,late,late_min&truck=eq."+id+"&day=gte."+from+"&order=day.asc",tok&&tok.access_token,6)
+      .then(function(r){if(dead)return;if(!Array.isArray(r)){var q=String(r&&r.message||r||"");var v={rows:null,miss:/dsp_days|42P01|PGRST205|does not exist|schema cache/i.test(q),err:q||"no answer"};set(v);return}var v2={rows:r,miss:!1,err:null,at:Date.now()};DSDAYS[key]=v2;set(v2)})
+      .catch(function(x){if(dead)return;var q=String(x&&x.message||x);set({rows:null,miss:/dsp_days|42P01|PGRST205|does not exist|schema cache/i.test(q),err:DSerr(x)})});
+    return function(){dead=!0}},[key]);
+  return s}
+/* the buckets: the last 12 weeks (Monday to Sunday) or the months of the last year that have days */
+function DSpvaBuckets(rows,unit,todayD){var B=[],idx={};
+  var keyOf=function(d){if(unit==="months")return d.slice(0,7);var t=new Date(d+"T12:00:00Z"),wd=(t.getUTCDay()+6)%7;return DSdayAdd(d,-wd)};
+  if(unit==="weeks"){var k0=keyOf(todayD);for(var i=11;i>=0;i--){var k=DSdayAdd(k0,-7*i);idx[k]=B.length;B.push({k:k})}}
+  (rows||[]).forEach(function(x){if(x.day>=todayD)return;var k=keyOf(x.day);if(unit==="weeks"&&idx[k]==null)return;if(idx[k]==null){idx[k]=B.length;B.push({k:k})}var b=B[idx[k]];
+    b.days=(b.days||0)+(x.ran?1:0);if(!x.ran)return;b.plan=(b.plan||0)+(+x.shift_min||0);b.act=(b.act||0)+(+x.road_min||0);b.stops=(b.stops||0)+(+x.stops||0);b.miles=(b.miles||0)+(+x.miles||0);
+    var on=x.left_at&&x.shift_start?DSonTime(x.left_at,x.shift_start):null;if(on!=null){b.starts=(b.starts||0)+1;b.startsOk=(b.startsOk||0)+(on?1:0)}
+    b.planned=(b.planned||0)+(+x.planned||0);b.reached=(b.reached||0)+(+x.reached||0);b.late=(b.late||0)+(+x.late||0);b.lateMin=(b.lateMin||0)+(+x.late_min||0)});
+  if(unit==="months")B.sort(function(a,b){return a.k<b.k?-1:1}).splice(0,Math.max(0,B.length-12));
+  return B}
+/* left within 15 minutes of its shift's start */
+function DSonTime(leftAt,shiftStart){var t=DSms(leftAt),mm=/^(\d+):(\d+)/.exec(String(shiftStart));if(t==null||!mm)return null;var o={};DSpf.formatToParts(new Date(t)).forEach(function(x){o[x.type]=x.value});
+  return(+o.hour%24)*60+ +o.minute<=+mm[1]*60+ +mm[2]+15}
+/* cached formatters (never toLocale…String with a timeZone per row: CLAUDE.md, v218) */
+var DSpvaMf=new Intl.DateTimeFormat("en-US",{month:"short",timeZone:"UTC"}),DSpvaDf=new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"UTC"}),
+  DSpvaLf=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"});
+function DSpvaLab(k,unit){return unit==="months"?DSpvaMf.format(new Date(k+"-15T12:00:00Z")):DSpvaDf.format(new Date(k+"T12:00:00Z"))}
+function DSpvaCard(p){var a=(0,M.useState)("weeks"),unit=a[0],setUnit=a[1],h=(0,M.useState)(null),hov=h[0],setHov=h[1];
+  var d=DSuseDays(p.id,p.tok,p.todayD);
+  /* the chart is drawn at its box's own width (its text stays its size on a wide screen and on a phone) */
+  var wr=(0,M.useRef)(null),ws=(0,M.useState)(720),cw=ws[0],setCw=ws[1];
+  (0,M.useEffect)(function(){var el=wr.current;if(!el)return;var w0=Math.round(el.getBoundingClientRect().width);if(w0>0)setCw(w0);if(!window.ResizeObserver)return;
+    var ro=new ResizeObserver(function(es){var w=Math.round(es[0].contentRect.width);if(w>0)setCw(function(o){return Math.abs(o-w)>4?w:o})});ro.observe(el);return function(){ro.disconnect()}},[d.rows]);
+  var B=(0,M.useMemo)(function(){return d.rows?DSpvaBuckets(d.rows,unit,p.todayD):[]},[d.rows,unit,p.todayD]);
+  var tot=B.reduce(function(o,b){["days","plan","act","stops","miles","starts","startsOk","planned","reached","late","lateMin"].forEach(function(k){o[k]=(o[k]||0)+(b[k]||0)});return o},{});
+  var head=PJh("div",{className:"ds-pvah"},PJh("div",null,PJh("div",{className:"ds-sub"},"PLANNED VS ACTUAL · "+p.label),PJh("div",{className:"ds-pvasub"},"Its shift (planned) against the hours on the road (actual), the days it ran")),
+    PJh("div",{className:"ds-seg2",role:"group","aria-label":"Weeks or months"},[["weeks","WEEKS"],["months","MONTHS"]].map(function(x){return PJh("button",{key:x[0],className:"ds-seg2b"+(unit===x[0]?" on":""),"aria-pressed":unit===x[0],onClick:function(){setUnit(x[0]);setHov(null)}},x[1])})));
+  if(d.miss)return PJh("section",{className:"panel ds-pva"},head,PJh("div",{className:"ds-empty"},"Planned vs Actual comes with parche234 (not run yet): a summary of every truck's day, kept by itself."));
+  if(d.err)return PJh("section",{className:"panel ds-pva"},head,PJh("div",{className:"ds-empty red"},"Couldn't read the days: "+d.err));
+  if(!d.rows)return PJh("section",{className:"panel ds-pva"},head,PJh("div",{className:"ds-empty"},"Reading the days…"));
+  if(!tot.days)return PJh("section",{className:"panel ds-pva"},head,PJh("div",{className:"ds-empty"},"No day yet in this view: the history fills in by itself, a week every 10 minutes."));
+  /* the chart: bars in hours (left axis), the line in % of the shift (right axis) */
+  var W=Math.max(300,Math.min(1400,cw)),H=250,L0=44,R0=50,T0=16,B0=34,iw=W-L0-R0,ih=H-T0-B0,n=B.length,gw=iw/Math.max(1,n),bw=Math.min(26,gw*.3),lstep=Math.max(1,Math.ceil(48/gw));
+  var maxH=Math.max(10,Math.ceil(B.reduce(function(m,b){return Math.max(m,(b.plan||0)/60,(b.act||0)/60)},0)/10)*10);
+  var y=function(hh){return T0+ih-(hh/maxH)*ih},yp=function(pc){return T0+ih-((Math.max(50,Math.min(150,pc))-50)/100)*ih};
+  var pts=[],els=[];
+  for(var gi=0;gi<=4;gi++){var gv=maxH*gi/4;els.push(PJh("line",{key:"g"+gi,className:"pva-grid",x1:L0,x2:W-R0,y1:y(gv),y2:y(gv)}),PJh("text",{key:"t"+gi,className:"pva-ax",x:L0-6,y:y(gv)+4,textAnchor:"end"},Math.round(gv)+" h"))}
+  [50,100,150].forEach(function(pc){els.push(PJh("text",{key:"p"+pc,className:"pva-ax",x:W-R0+6,y:yp(pc)+4},pc+"%"))});
+  B.forEach(function(b,i){var cx=L0+gw*i+gw/2,ph=(b.plan||0)/60,ah=(b.act||0)/60,pc=b.plan?ah/ph*100:null;
+    if(hov===i)els.push(PJh("rect",{key:"hv"+i,className:"pva-hov",x:L0+gw*i+2,y:T0,width:gw-4,height:ih}));
+    if(b.days){els.push(PJh("rect",{key:"bp"+i,className:"pva-p",x:cx-bw-2,y:y(ph),width:bw,height:Math.max(0,T0+ih-y(ph)),rx:2}),PJh("rect",{key:"ba"+i,className:"pva-a",x:cx+2,y:y(ah),width:bw,height:Math.max(0,T0+ih-y(ah)),rx:2}));if(pc!=null)pts.push([cx,yp(pc)])}
+    /* a narrow chart (a phone) names every 2nd or 3rd bar, the latest first; each bar still says its own in its tip */if((n-1-i)%lstep===0)els.push(PJh("text",{key:"x"+i,className:"pva-ax",x:cx,y:H-12,textAnchor:"middle"},DSpvaLab(b.k,unit)));
+    els.push(PJh("rect",{key:"hit"+i,className:"pva-hit",x:L0+gw*i,y:T0,width:gw,height:ih+B0-6,tabIndex:0,role:"img","aria-label":DSpvaTip(b,unit).replace(/\n/g,". "),
+      onMouseEnter:function(){setHov(i)},onFocus:function(){setHov(i)},onMouseLeave:function(){setHov(null)},onBlur:function(){setHov(null)}}))});
+  if(pts.length>1)els.push(PJh("polyline",{key:"ln",className:"pva-line",points:pts.map(function(q){return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")}));
+  pts.forEach(function(q,i){els.push(PJh("circle",{key:"c"+i,className:"pva-dot",cx:q[0],cy:q[1],r:4}))});
+  var hb=hov!=null?B[hov]:null;
+  var pct=tot.plan?Math.round((tot.act/tot.plan-1)*100):null;
+  return PJh("section",{className:"panel ds-pva"},head,
+    PJh("div",{className:"ds-pvaw",ref:wr},PJh("svg",{className:"ds-pvasvg",viewBox:"0 0 "+W+" "+H,role:"group","aria-label":"Planned vs actual hours, by "+(unit==="weeks"?"week":"month")},els),
+      hb&&hb.days?PJh("div",{className:"ds-pvatip",/* inside the card at any width (it is at most 280 px wide: verify nit 3) */style:{left:Math.max(Math.min(140,cw/2),Math.min(cw-Math.min(140,cw/2),(L0+gw*hov+gw/2)/W*cw))+"px"}},DSpvaTip(hb,unit).split("\n").map(function(l,i){return PJh("div",{key:i},l)})):null),
+    PJh("div",{className:"ds-pvalg"},PJh("span",null,PJh("i",{className:"lg p"}),"Planned (its shift)"),PJh("span",null,PJh("i",{className:"lg a"}),"Actual (on the road)"),PJh("span",null,PJh("i",{className:"lg l"}),"Actual as % of planned")),
+    PJh("div",{className:"ds-pvak"},
+      PJh(DSkpi,{k:"Days it ran",v:tot.days}),
+      PJh(DSkpi,{k:"On the road",v:DShrs(tot.act/Math.max(1,tot.days)),s:"a day · shift "+DShrs(tot.plan/Math.max(1,tot.days))+(pct!=null?" · "+(pct>0?"+":"")+pct+"%":"")}),
+      PJh(DSkpi,{k:"Left on time",v:tot.starts?Math.round(tot.startsOk/tot.starts*100)+"%":"—",s:tot.starts?tot.startsOk+" of "+tot.starts+" days within 15 min of its shift":""}),
+      PJh(DSkpi,{k:"Stops a day",v:(tot.stops/Math.max(1,tot.days)).toFixed(1),s:DSmi(tot.miles/Math.max(1,tot.days))+" a day"}),
+      tot.planned?PJh(DSkpi,{k:"Planned stops kept",v:Math.round((tot.reached-tot.late)/Math.max(1,tot.planned)*100)+"%",s:(tot.reached-tot.late)+" on time · "+tot.late+" late of "+tot.planned}):null))}
+function DSpvaTip(b,unit){var ph=(b.plan||0)/60,ah=(b.act||0)/60;return(unit==="weeks"?"Week of "+DSpvaLab(b.k,unit):DSpvaLf.format(new Date(b.k+"-15T12:00:00Z")))+"\n"+
+  (b.days?DSpl(b.days,"day","days")+" it ran\nPlanned "+ph.toFixed(1)+" h · Actual "+ah.toFixed(1)+" h\nActual vs planned "+(ph?(ah>=ph?"+":"")+Math.round((ah/ph-1)*100)+"%":"—"):"It did not run")}
+function DSkpi(p){return PJh("div",{className:"ds-kpi"},PJh("span",{className:"ds-kk"},p.k),PJh("b",null,p.v),p.s?PJh("span",{className:"ds-ks"},p.s):null)}
 
 /* ---------- the room (v285: the routes table first; the rest one click away) ---------- */
 function DSroom(p){
@@ -2531,18 +2764,19 @@ function DSroom(p){
   var ta=(0,M.useState)("all"),tab=ta[0],setTab=ta[1],sa=(0,M.useState)(null),sel=sa[0],setSel=sa[1],qa=(0,M.useState)(null),pane=qa[0],setPane0=qa[1];
   var ctx=(0,M.useMemo)(function(){return{t:p.t,b:b,e:p.d,world:world,reread:reread}},[p.t,b,p.d,world,reread]);
   var setWorld=(0,M.useCallback)(function(w){try{localStorage.setItem("muniz_dsp_world",w)}catch(x){}setWorld0(w);setSel(null)},[]);
-  var setPane=(0,M.useCallback)(function(k){setPane0(k);if(k)setTimeout(function(){var el=document.getElementById("ds-pane");el&&el.scrollIntoView({block:"start",behavior:"smooth"})},80)},[]);
+  var setPane=(0,M.useCallback)(function(k){setPane0(k);if(k){setSel(null);setTimeout(function(){var el=document.getElementById("ds-pane");el&&el.scrollIntoView({block:"start",behavior:"smooth"})},80)}},[]);
   var openRule=(0,M.useCallback)(function(){setPane("rule")},[setPane]);
   var closePane=(0,M.useCallback)(function(){setPane0(null)},[]),closeBox=(0,M.useCallback)(function(){setSel(null)},[]);
-  var onOpen=(0,M.useCallback)(function(id){setSel(function(s){var n=s===id?null:id;if(n)setTimeout(function(){var el=document.getElementById("ds-rbox");el&&el.scrollIntoView({block:"nearest",behavior:"smooth"})},80);return n})},[]);
-  var onFocusTruck=(0,M.useCallback)(function(f){if(!f||f.truck==null)return;setSel(String(f.truck));setTimeout(function(){var el=document.getElementById("ds-rbox");el&&el.scrollIntoView({block:"start",behavior:"smooth"})},80)},[]);
+  /* a row opens that truck's route page (v287); the page scrolls itself to the top */
+  var onOpen=(0,M.useCallback)(function(id){setSel(id)},[]);
+  var onFocusTruck=(0,M.useCallback)(function(f){if(!f||f.truck==null)return;setPane0(null);setSel(String(f.truck))},[]);
   var onPlaceReq=(0,M.useCallback)(function(r){setPane("reqs");setPlacing(r)},[setPane]);
   /* search → a request by its H number (MZseekW), once the board has it: the requests open with its card marked */
   (0,M.useEffect)(function(){var w=MZseekGet("dispatch")||(DSpendSeek&&Date.now()-DSpendSeek.at<6e4?DSpendSeek:null);if(!w||!b||b.noBoard)return;DSpendSeek=null;
     if(w.world&&w.world!==world){setWorld(w.world);return}
     var r=(b.requests||[]).filter(function(x){return String(x.req_no).toUpperCase()===String(w.req).toUpperCase()})[0];MZseekW=null;
     if(!r){MZtoast(w.req+" is not an open request on the "+(world==="practice"?"practice ":"")+"board (done, cancelled or another day)","info",7000);return}
-    setPane0("reqs");setFocus({req:r.id,at:Date.now()});setTimeout(function(){var el=document.getElementById("ds-req-"+r.id);el&&el.scrollIntoView({block:"center",behavior:"smooth"})},150)},[b,world,seekTick]);
+    setSel(null);setPane0("reqs");setFocus({req:r.id,at:Date.now()});setTimeout(function(){var el=document.getElementById("ds-req-"+r.id);el&&el.scrollIntoView({block:"center",behavior:"smooth"})},150)},[b,world,seekTick]);
   /* a search or an address that asks for a request while the board is already open (mz-haul-side "dispatch") looks again */
   (0,M.useEffect)(function(){var f=function(ev){if(ev&&ev.detail==="dispatch")setSeekTick(function(x){return x+1})};window.addEventListener("mz-haul-side",f);return function(){window.removeEventListener("mz-haul-side",f)}},[]);
   /* place it on the map (the requests' map): the next click on the map is the point; the map may still be opening */
@@ -2574,6 +2808,12 @@ function DSroom(p){
     :pane==="rule"?PJh(DSmemo("shadow"),{b:b,ctx:ctx,live:mode==="live",onClose:closePane})
     :pane==="work"?PJh(DSmemo("work"),{b:b,V:V,ctx:ctx,onClose:closePane})
     :pane==="places"?PJh(DSmemo("places"),{b:b,ctx:ctx,onClose:closePane}):null;
+  /* a truck's route page (v287) in place of the table; while its day is read, its header and one line */
+  if(selR)return PJh("div",{className:"room room-haul ds-room ds-room-rp"},sw,
+    PJh(DSmemo("rpage"),{r:selR,b:b,ctx:ctx,day:day,todayD:todayD,isToday:isToday,now:nowM,tok:p.t,world:world,mode:mode,onBack:closeBox,setDay:setDay,rerr:world==="real"&&!R?rr.err||null:null}));
+  if(sel&&world==="real"&&rr.loading&&!R)return PJh("div",{className:"room room-haul ds-room ds-room-rp"},sw,
+    PJh("div",{className:"ds-rp"},PJh("div",{className:"ds-rph"},PJh("button",{className:"btn sm ds-back",onClick:closeBox,"aria-label":"Back to the routes"},"← ROUTES"),
+      PJh("div",{className:"ds-rpt"},PJh("div",{className:"ds-rpstat"},"Reading "+DSdayLab(day,todayD)+"…")))));
   return PJh("div",{className:"room room-haul ds-room"},sw,
     PJh("section",{className:"panel ds-routes"},
       PJh(DSmemo("rhead"),{b:b,ctx:ctx,world:world,mode:mode,pane:pane,setPane:setPane,setWorld:setWorld,nreq:(b.requests||[]).length}),
@@ -2583,13 +2823,12 @@ function DSroom(p){
       note?PJh("div",{className:"ds-rnote"},note):null,
       PJh(DSmemo("table"),{rows:shown,sel:sel,onOpen:onOpen,empty:empty}),
       world==="real"&&hired.length?PJh(DSmemo("hired"),{H:hired,now:nowM,e:p.d}):null),
-    selR?PJh(DSmemo("rbox"),{r:selR,b:b,ctx:ctx,day:day,todayD:todayD,isToday:isToday,now:nowM,tok:p.t,world:world,mode:mode,onClose:closeBox}):null,
     placing?PJh("div",{className:"ds-line amber",role:"status"},"Click the map where ",PJh("b",null,placing.req_no)," is. ",PJh("button",{className:"btn sm",onClick:function(){setPlacing(null)}},"CANCEL")):null,
     paneEl?PJh("div",{id:"ds-pane",className:"ds-panes"},paneEl):null)}
 
 /* the memo'd parts, made once (top level, never inside a render) */
 var DSM={};
-function DSmemo(k){return DSM[k]||(DSM[k]=M.memo({rhead:DSrhead,tabs:DSRtabs,tool:DStool,alerts:DSalerts,table:DSrtable,rbox:DSrbox,hired:DSRhired,flags:DSflags,asks:DSasks,reqs:DSreqs,map:HLmap,shadow:DSshadowP,work:DSwork,places:DSplaces}[k]))}
+function DSmemo(k){return DSM[k]||(DSM[k]=M.memo({rhead:DSrhead,tabs:DSRtabs,tool:DStool,alerts:DSalerts,table:DSrtable,rpage:DSroutePage,pva:DSpvaCard,hired:DSRhired,flags:DSflags,asks:DSasks,reqs:DSreqs,map:HLmap,shadow:DSshadowP,work:DSwork,places:DSplaces}[k]))}
 /* everything worked out once per board (useMemo on the board object): lanes, the map's props */
 function DSview(b){var id=DSid(b),ours=(b.trucks||[]).filter(function(t){return!t.hired}),hired=(b.trucks||[]).filter(function(t){return t.hired});
   var pl=[],seen={},want={};
