@@ -1981,6 +1981,8 @@ function SDswitch(p){return PJh("div",{className:"sd-switch",role:"tablist"},
    v285 (Nov 30): the side opens on ROUTES, one table of the trucks' days (the ROUTES block below); the board's other parts
    open from its buttons, one at a time. The text below describes those parts.
    v287 (Nov 30): a row opens the truck's route page (timeline, map, Planned vs Actual: the A ROUTE'S PAGE block).
+   v288 (Nov 30): REQUESTS opens a page of its own: one table of the open requests, the map, the trucks' routes (the REQUESTS
+   block); the old requests panel of cards is gone.
    A fourth side of Haul (TRUCKERS · SMALL DUMPS · FOREMEN · DISPATCH). It reads rpc/dsp_board(p_world) every 20 s while this
    side is open, the tab visible and the office not idle (MZidleMin), and on mz-force "dispatch"; a read that brings the same
    data keeps the same object (nothing redraws: ages and minutes late are worked out from the board's own times and the 15-s
@@ -2771,12 +2773,14 @@ function DSroom(p){
   var onOpen=(0,M.useCallback)(function(id){setSel(id)},[]);
   var onFocusTruck=(0,M.useCallback)(function(f){if(!f||f.truck==null)return;setPane0(null);setSel(String(f.truck))},[]);
   var onPlaceReq=(0,M.useCallback)(function(r){setPane("reqs");setPlacing(r)},[setPane]);
+  /* v288 · the requests page: CANCEL a placing; a truck in its routes opens that truck's page */
+  var unPlace=(0,M.useCallback)(function(){setPlacing(null)},[]),onReqTruck=(0,M.useCallback)(function(id){setPane0(null);setSel(String(id))},[]);
   /* search → a request by its H number (MZseekW), once the board has it: the requests open with its card marked */
   (0,M.useEffect)(function(){var w=MZseekGet("dispatch")||(DSpendSeek&&Date.now()-DSpendSeek.at<6e4?DSpendSeek:null);if(!w||!b||b.noBoard)return;DSpendSeek=null;
     if(w.world&&w.world!==world){setWorld(w.world);return}
     var r=(b.requests||[]).filter(function(x){return String(x.req_no).toUpperCase()===String(w.req).toUpperCase()})[0];MZseekW=null;
     if(!r){MZtoast(w.req+" is not an open request on the "+(world==="practice"?"practice ":"")+"board (done, cancelled or another day)","info",7000);return}
-    setSel(null);setPane0("reqs");setFocus({req:r.id,at:Date.now()});setTimeout(function(){var el=document.getElementById("ds-req-"+r.id);el&&el.scrollIntoView({block:"center",behavior:"smooth"})},150)},[b,world,seekTick]);
+    setSel(null);setPane0("reqs");setFocus({req:r.id,at:Date.now()});setTimeout(function(){var el=document.getElementById("dsq-r-"+r.id);el&&el.scrollIntoView({block:"center",behavior:"smooth"})},150)},[b,world,seekTick]);
   /* a search or an address that asks for a request while the board is already open (mz-haul-side "dispatch") looks again */
   (0,M.useEffect)(function(){var f=function(ev){if(ev&&ev.detail==="dispatch")setSeekTick(function(x){return x+1})};window.addEventListener("mz-haul-side",f);return function(){window.removeEventListener("mz-haul-side",f)}},[]);
   /* place it on the map (the requests' map): the next click on the map is the point; the map may still be opening */
@@ -2801,8 +2805,7 @@ function DSroom(p){
   var empty=world==="practice"?"No practice truck.":rr.loading&&!R?"Reading the routes…":tab==="all"?"No truck in the pool.":"No route here "+(isToday?"right now":"that day")+".";
   var note=world==="real"&&rr.miss?(mode!=="off"&&isToday?"The stops below come from the tracker's visits. Every mode and every past day come with parche231 (not run yet).":
     "The trucks' stops from their GPS come with parche231 (not run yet)."):null;
-  var paneEl=!pane||b.noBoard?null:pane==="reqs"?PJh("div",{className:"ds-reqp"},PJh(DSmemo("reqs"),{b:b,V:V,ctx:ctx,now:nowM,focus:focus,onPlace:onPlaceReq,onClose:closePane}),
-      PJh("section",{className:"panel ds-mapp"},PJh("header",{className:"ph"},PJh("span",{className:"pt"},"MAP"),PJh("span",{className:"pr"},PJh("span",{className:"dim xs"},"the open requests · the trucks · their planned stops"))),PJh(DSmemo("map"),V.map)))
+  var paneEl=!pane||b.noBoard||pane==="reqs"?null
     :pane==="flags"?PJh(DSmemo("flags"),{b:b,ctx:ctx,onFocus:onFocusTruck,onPlace:onPlaceReq,onAsks:setPane,onClose:closePane})
     :pane==="asks"?PJh(DSmemo("asks"),{b:b,ctx:ctx,onClose:closePane})
     :pane==="rule"?PJh(DSmemo("shadow"),{b:b,ctx:ctx,live:mode==="live",onClose:closePane})
@@ -2814,6 +2817,9 @@ function DSroom(p){
   if(sel&&world==="real"&&rr.loading&&!R)return PJh("div",{className:"room room-haul ds-room ds-room-rp"},sw,
     PJh("div",{className:"ds-rp"},PJh("div",{className:"ds-rph"},PJh("button",{className:"btn sm ds-back",onClick:closeBox,"aria-label":"Back to the routes"},"← ROUTES"),
       PJh("div",{className:"ds-rpt"},PJh("div",{className:"ds-rpstat"},"Reading "+DSdayLab(day,todayD)+"…")))));
+  /* v288 · REQUESTS: a page of its own in place of the routes table (← ROUTES or Esc goes back) */
+  if(pane==="reqs"&&!b.noBoard)return PJh("div",{className:"room room-haul ds-room ds-room-q"},sw,
+    PJh(DSmemo("qpage"),{b:b,st:st,ctx:ctx,now:nowM,todayD:todayD,world:world,mode:mode,focus:focus,placing:placing,onPlace:onPlaceReq,onUnplace:unPlace,onBack:closePane,onTruck:onReqTruck}));
   return PJh("div",{className:"room room-haul ds-room"},sw,
     PJh("section",{className:"panel ds-routes"},
       PJh(DSmemo("rhead"),{b:b,ctx:ctx,world:world,mode:mode,pane:pane,setPane:setPane,setWorld:setWorld,nreq:(b.requests||[]).length}),
@@ -2828,7 +2834,7 @@ function DSroom(p){
 
 /* the memo'd parts, made once (top level, never inside a render) */
 var DSM={};
-function DSmemo(k){return DSM[k]||(DSM[k]=M.memo({rhead:DSrhead,tabs:DSRtabs,tool:DStool,alerts:DSalerts,table:DSrtable,rpage:DSroutePage,pva:DSpvaCard,hired:DSRhired,flags:DSflags,asks:DSasks,reqs:DSreqs,map:HLmap,shadow:DSshadowP,work:DSwork,places:DSplaces}[k]))}
+function DSmemo(k){return DSM[k]||(DSM[k]=M.memo({rhead:DSrhead,tabs:DSRtabs,tool:DStool,alerts:DSalerts,table:DSrtable,rpage:DSroutePage,pva:DSpvaCard,hired:DSRhired,flags:DSflags,asks:DSasks,qpage:DSqPage,map:HLmap,shadow:DSshadowP,work:DSwork,places:DSplaces}[k]))}
 /* everything worked out once per board (useMemo on the board object): lanes, the map's props */
 function DSview(b){var id=DSid(b),ours=(b.trucks||[]).filter(function(t){return!t.hired}),hired=(b.trucks||[]).filter(function(t){return t.hired});
   var pl=[],seen={},want={};
@@ -2857,33 +2863,293 @@ function DSflags(p){var b=p.b,ctx=p.ctx;
         f.kind==="push_ask"&&(b.push_asks||[]).length?PJh("button",{className:"btn sm",onClick:function(){p.onAsks?p.onAsks("asks"):(function(){var el=document.getElementById("ds-asks");el&&el.scrollIntoView({block:"center",behavior:"smooth"})})()}},"REVIEW"):null,
         t&&f.kind!=="bed_mismatch"?PJh("button",{className:"btn sm",onClick:function(){p.onFocus({truck:t.id,at:Date.now()})}},"SHOW "+t.label):null))})))}
 
-function DSreqs(p){var b=p.b,rs=b.requests||[];
-  return PJh("section",{className:"panel ds-reqs"},PJh("header",{className:"ph"},PJh("span",{className:"pt"},"OPEN REQUESTS · "+rs.length),PJh("span",{className:"pr"},PJh("span",{className:"dim xs"},"first = planned first"),p.onClose?PJh("button",{className:"btn sm ds-close",onClick:p.onClose},"CLOSE"):null)),
-    rs.length?PJh("div",{className:"ds-list"},rs.map(function(r){return PJh(DSreq,{key:r.id,r:r,b:b,ctx:p.ctx,now:p.now,on:p.focus&&p.focus.req===r.id,onPlace:p.onPlace})})):PJh("div",{className:"ds-empty"},"No open requests."))}
-function DSreq(p){var r=p.r,ctx=p.ctx,now=p.now,noPlace=(r.flags||[]).indexOf("no_place")>=0,since=r.heard_at||r.created_at,wait=DSago(since,now);
-  var pl=r.place,bare=pl&&!pl.id&&pl.lat!=null,own=pl&&pl.id?DSplaceRow(ctx.b,pl.id):null,made=own&&own.source==="request";
-  return PJh("article",{id:"ds-req-"+r.id,className:"ds-card"+(p.on?" on":"")+(noPlace?" amber":"")},
-    PJh("div",{className:"ds-c1"},PJh("span",{className:"mono"},r.req_no),PJh("span",{className:"ds-prio p"+(r.priority||3),title:"Priority "+r.priority+" (1 goes first)"},"P"+(r.priority||"?")),
-      PJh("b",null,DSreqWhat(r)),r.crew_stopped?PJh("span",{className:"lc-chip red"},"crew stopped"):null,PJh("span",{className:"lc-chip"},r.status)),
-    PJh("div",{className:"ds-c2"},r.requested_by&&r.requested_by!==r.requested_for?"asked by "+DSname(r.requested_by)+" for ":"for ",PJh("b",null,DSname(r.requested_for)||"?"),
-      " · "+(r.via==="shadow"?"entered from Tacho's call":r.via==="office"?"entered by the office":"from the phone")),
-    PJh("div",{className:"ds-c2"+(noPlace?" amber":"")},noPlace?"No place yet: "+(r.jobsite?"“"+r.jobsite+"”":"nothing given"):DSreqWhere(r),made?PJh("span",{className:"dim"}," · a site made by this request"+(own.priority?"":" (no priority yet)")):null),
-    PJh("div",{className:"ds-c2"},"ready "+(DSms(r.ready_at)>now?DSt(r.ready_at):"now")+" · waiting "+(wait==null?"—":DSdur(wait))+(r.heard_at?" · the call came "+DSt(r.heard_at):"")+(r.loader===!0?" · machine on site":r.loader===!1?" · no machine to load":"")),
-    PJh("div",{className:"ds-c2"},r.planned_truck?PJh("span",null,"planned: ",PJh("b",null,r.planned_truck),r.planned_arrive?" · about "+DSt(r.planned_arrive):""):PJh("span",{className:"dim"},"no truck planned yet",r.why?PJh("span",{className:"ds-why1"}," · "+r.why):null)),
-    r.note?PJh("div",{className:"ds-c2 dim"},"“"+r.note+"”"):null,
-    PJh("div",{className:"ds-loads"},(r.loads_list||[]).map(function(l){var t=l.truck!=null?DStruck(ctx.b,l.truck):null;
-      return PJh("div",{key:l.id,className:"ds-load"},PJh("span",null,"Load "+l.seq+(l.amount!==1?" · "+DSamt(l.amount):"")+" · "+l.status+(t?" · "+t.label:""),l.why&&l.why!==r.why?PJh("span",{className:"ds-why1"}," · "+l.why):null),
-        PJh("span",{className:"ds-fa"},l.status==="open"?PJh("button",{className:"btn sm",onClick:function(){DSgive(ctx,l.id,r,null)}},"GIVE TO A TRUCK"):null,
-          l.status==="assigned"?PJh("button",{className:"btn sm",onClick:function(){DStake(ctx,l.id,t)}},"TAKE BACK"):null,
-          l.status!=="done"&&l.status!=="cancelled"?PJh("button",{className:"btn sm",onClick:function(){DSsettle(ctx,l.id,r.req_no)}},"SETTLE"):null))})),
-    PJh("div",{className:"ds-acts"},
-      PJh("button",{className:"btn sm",disabled:(r.priority||3)<=1,"aria-label":"Move "+r.req_no+" up (priority "+Math.max(1,(r.priority||3)-1)+")",title:"Move up",onClick:function(){DSprio(ctx,r,-1)}},"▲ UP"),
-      PJh("button",{className:"btn sm",disabled:(r.priority||3)>=4,"aria-label":"Move "+r.req_no+" down (priority "+Math.min(4,(r.priority||3)+1)+")",title:"Move down",onClick:function(){DSprio(ctx,r,1)}},"▼ DOWN"),
-      PJh("button",{className:"btn sm",onClick:function(){DSreqForm(ctx,r)}},"CHANGE"),
-      noPlace?PJh("button",{className:"btn sm amber",onClick:function(){p.onPlace(r)}},"PLACE IT ON THE MAP"):null,
-      bare?PJh("button",{className:"btn sm",onClick:function(){DSsite(ctx,r)}},"MAKE IT A KNOWN SITE"):null,
-      made?PJh("button",{className:"btn sm",onClick:function(){DSplaceEdit(ctx,own)}},"NAME THIS SITE"):null,
-      PJh("button",{className:"btn sm red",onClick:function(){DScancel(ctx,r)}},"CANCEL")))}
+/* ===== v288 · REQUESTS: one table of the open requests, the map and the trucks' routes (Tito, Nov 30, after a Samsara
+   route-planning clip: "this is how the requests and orders should look as they come in … the way you set it up is way too
+   complicated. this needs to optimize operations, not make it more complicated to make a decision") ===========================
+   REQUESTS opens a page of its own (← ROUTES or Esc goes back). Every open request is ONE row: its number and priority, the truck
+   it goes on as a pill in that truck's color (solid = the office gave it, the driver was told, or LIVE; dashed = the system's plan
+   that nobody was told, SHADOW; grey UNASSIGNED with the reason under it), the site and the foreman, what, how many loads, how long
+   it has waited. Tabs All / Unassigned / Assigned and a search. A click marks the row, flies the map to its pin and opens its
+   details under it; what the office can do to a request is in the row's ⋯ menu, by the request, never load by load (a truck's
+   page still moves a single stop). Beside the table: the map (each request a pin in its truck's color, each truck's route a line
+   in its color: solid = told or the office's, dashed = the system's proposal; the pits and dumps on the way named) and the trucks'
+   routes (loads, stops, planned end; a click opens the truck's page). The system plans each request the moment it comes in (every
+   change runs the rule): nothing has to be pressed to plan. In LIVE each driver is told his next stop by the system. */
+var DSQ_TABS=[["all","All"],["un","Unassigned"],["as","Assigned"]];
+function DSqHas(s,id){var k=String(id);return String(s.load_id)===k||(s.load_ids||[]).some(function(x){return String(x)===k})}
+function DSqLive(s){return s.status==="planned"||s.status==="announced"||s.status==="arrived"}
+/* ¼ ½ ¾ or the number (the Loads column) */
+function DSqAmt(n){n=Number(n);return n===.25?"¼":n===.5?"½":n===.75?"¾":isFinite(n)?String(n):"?"}
+/* a moment as the office says it: "6:00 AM", "tomorrow 6:00 AM", "Tue, Dec 1 6:00 AM" (the dispatch day: 3 AM to 3 AM) */
+function DSqWhen(ms,todayD){var d=DSdayOf(ms),t=DSt(ms);return d===todayD?t:d===DSdayAdd(todayD,1)?"tomorrow "+t:DSdayLab(d,todayD)+" "+t}
+/* who made a load's plan: in the truck's bed (bed: it is real, whoever planned the rest), the driver was told (told), the office gave
+   it (office), practice, the system in LIVE (live: the driver is told when it is his next stop), the system's proposal nobody is told
+   (prop: SHADOW), the system's last plan from before dispatch was switched off (off). Only the stops on the load's own truck count: a
+   stale stop of another truck never gives it an hour or a "there now". "there now" = the truck stands at the request's site (not at
+   the pit or the dump); busy = any stop of the load is being served (the database then refuses to move it) */
+function DSqLoad(b,r,l,mode,world){var all=[],on=null;
+  (b.trucks||[]).forEach(function(t){(t.stops||[]).forEach(function(s){if(DSqLive(s)&&DSqHas(s,l.id)){all.push({s:s,t:t});on=on||t}})});
+  var tk=l.truck!=null?DStruck(b,l.truck)||on:on,mine=(l.status==="assigned"||l.status==="picked")&&tk?tk:null;
+  var ss=all.filter(function(x){return!mine||String(x.t.id)===String(mine.id)}).map(function(x){return x.s});
+  var told=ss.some(function(s){return s.status==="announced"||s.status==="arrived"}),office=ss.some(function(s){return s.source==="dispatcher"});
+  var how=!mine?null:l.status==="picked"?"bed":told?"told":office?"office":world==="practice"?"practice":mode==="live"?"live":mode==="off"?"off":"prop";
+  var act=r.kind==="haul"?"pick":"unload",site=l.status==="picked"&&r.kind==="haul"?null:ss.filter(function(s){return s.action===act})[0]||null;
+  return{id:l.id,seq:l.seq,amount:l.amount,status:l.status,why:l.why,t:mine,how:how,sure:how!=null&&how!=="prop"&&how!=="off",
+    eta:site?DSms(site.arrived_at||site.planned_arrive):null,at:!!(site&&site.status==="arrived"),busy:all.some(function(x){return x.s.status==="arrived"}),stops:ss}}
+/* the words for who made a plan (a pill's title, a load's line) */
+var DSQHOW={bed:"Loaded: in the truck's bed",told:"Told to the driver",office:"Given by the office",practice:"Practice",live:"Planned by the system · the driver is told when it is his next stop",
+  prop:"The system's plan · SHADOW: nobody is told",off:"The system's last plan · dispatch is OFF"};
+var DSQHOWL={bed:"in its bed",told:"told to the driver",office:"given by the office",practice:"practice",live:"planned by the system",prop:"the system's plan, nobody is told",off:"the system's last plan (dispatch is OFF)"};
+/* one request as a row: its loads, the trucks they are on, whether it waits for a truck (Unassigned: a load still without one) */
+function DSqRow(b,r,mode,world){var L=(r.loads_list||[]).map(function(l){return DSqLoad(b,r,l,mode,world)});
+  var left=L.filter(function(l){return l.status!=="done"&&l.status!=="cancelled"}),onT=left.filter(function(l){return l.t}),open=left.filter(function(l){return!l.t});
+  /* a pill per truck: dashed when any of its loads here is only the system's plan; its title names each kind of plan it holds */
+  var by=[];onT.forEach(function(l){var x=by.filter(function(y){return String(y.id)===String(l.t.id)})[0];
+    if(!x){x={id:l.t.id,label:l.t.label,ci:DScix(b,l.t.id),n:0,sure:!0,hows:[],eta:null};by.push(x)}
+    x.n++;if(!l.sure)x.sure=!1;if(x.hows.indexOf(l.how)<0)x.hows.push(l.how);if(l.eta!=null&&(x.eta==null||l.eta<x.eta))x.eta=l.eta});
+  var pl=r.place,noPlace=(r.flags||[]).indexOf("no_place")>=0,pin=!noPlace&&pl&&pl.lat!=null?{lat:+pl.lat,lon:+pl.lon}:null;
+  var why=!open.length?"":noPlace?"no place yet":r.why||(mode==="off"?"dispatch is off":"not planned yet");
+  var txt=[r.req_no,DSreqWhat(r),noPlace?"no place":DSreqWhere(r),r.jobsite||"",DSname(r.requested_for),DSname(r.requested_by)].concat(by.map(function(x){return x.label})).join(" ").toLowerCase();
+  /* how long the crew has waited: from the call (heard_at) or from when it was sent, as the old card; a request made for a later day
+     (the evening before for 6 AM) waits from its ready time, never from the evening before ("ready 6:00 AM · waiting 4 h" on the old
+     card). Not from ready_at in general: the database sets it to the moment a request is entered and moves it to the moment of every
+     change (dsp_req_check, dsp_request_office), so it would restart the clock (verify 2) */
+  var s0=DSms(r.heard_at||r.created_at),rd=DSms(r.ready_at),since=rd!=null&&s0!=null&&rd>s0&&DSdayOf(rd)!==DSdayOf(s0)?rd:s0!=null?s0:rd;
+  return{id:r.id,r:r,L:L,by:by,open:open.length,left:left.length,done:L.filter(function(l){return l.status==="done"}).length,tab:left.length&&!open.length?"as":"un",
+    pin:pin,noPlace:noPlace,since:since,ready:rd,why:why,txt:txt}}
+function DSqModel(b,mode,world){var rows=(b.requests||[]).map(function(r){return DSqRow(b,r,mode,world)}),c={all:rows.length,un:0,as:0};
+  rows.forEach(function(q){c[q.tab]++});return{rows:rows,counts:c}}
+/* each pool truck's route today as the board has it: every planned, told or reached stop (in SHADOW the system's proposals too: they
+   are what the system would send it to do), its loads, its stops (a wait or the way home is not a stop), when its plan ends */
+function DSqRoutes(b,mode,world){return(b.trucks||[]).filter(function(t){return!t.hired&&(t.in_pool||world==="practice")}).map(function(t){
+  var ss=(t.stops||[]).filter(DSqLive),ld={},n=0,sure=!0,firm=function(s){return mode==="live"||world==="practice"||s.status==="announced"||s.status==="arrived"||s.source==="dispatcher"};
+  /* its line is solid when its real stops are (the way home and a wait are always the system's: they never make a route dashed) */
+  var work=ss.filter(function(s){return s.action!=="home"&&s.action!=="wait"});
+  (work.length?work:ss).forEach(function(s){if(!firm(s))sure=!1});
+  ss.forEach(function(s){if(s.action!=="home"&&s.action!=="wait")n++;(s.load_ids&&s.load_ids.length?s.load_ids:s.load_id!=null?[s.load_id]:[]).forEach(function(id){ld[id]=1})});
+  var last=ss[ss.length-1];
+  return{id:String(t.id),t:t,label:t.label,ci:DScix(b,t.id),driver:DSname(t.driver),loads:Object.keys(ld).length,stops:n,ss:ss,sure:sure,
+    end:last?DSms(last.planned_depart||last.planned_arrive):null}})}
+/* the map: the requests as pins in their truck's color, each truck's route as a line in its color from where it is through its stops
+   (solid = told or the office's or LIVE; dashed = the system's proposal), the pits and dumps on the way named, the trucks */
+function DSqMap(b,rows,routes,sel){var trails=[],labels=[],seen={},trucks=[];
+  routes.forEach(function(x){var t=x.t,s0=t.state,c=DScolOf(b,t.id);
+    var pts=(s0&&s0.lat!=null?[[+s0.lat,+s0.lon]]:[]).concat(x.ss.map(function(s){var q=s.place&&s.place.lat!=null?s.place:s.lat!=null?s:null;return q?[+q.lat,+q.lon]:null}).filter(Boolean));
+    if(pts.length>1)trails.push({pts:pts,color:c,weight:4,opacity:.9,dash:x.sure?null:"9 7",tip:DSesc(t.label+" · "+(x.sure?"its route":"the system's route · nobody is told")+" · "+DSpl(x.stops,"stop","stops"))});
+    x.ss.forEach(function(s){if(s.action==="unload"||s.action==="pick")return;var q=s.place;if(!q||q.lat==null)return;var k=q.id||(+q.lat).toFixed(4)+","+(+q.lon).toFixed(4);if(seen[k])return;seen[k]=1;
+      labels.push({lat:+q.lat,lon:+q.lon,text:DSesc(q.name||"a stop"),cls:"dsq-plc",z:100,tip:DSesc((DSACT[s.action]||s.action)+" · "+(q.full_name||q.name||"a point on the map"))})});
+    if(s0&&s0.lat!=null)trucks.push({lat:+s0.lat,lon:+s0.lon,color:c,label:DSesc(t.label),live:!!s0.moving,tip:DSesc(t.label+(t.driver?" · "+DSname(t.driver):"")+" · "+(s0.moving?"moving":"standing"+(s0.place_name?" at "+s0.place_name:"")))})});
+  /* requests at the same spot (within about 10 m: the same site) share one pin, "H1 · H6". Its color: their one truck when every
+     request there is on that same truck (dashed if any of it is only the system's plan); dark = none of them has a truck; neutral
+     with a dark edge = a mix (a truck and an unassigned one, two trucks, a request split over two) — its tip names each */
+  var spots=[],at={};rows.forEach(function(q){if(!q.pin)return;var k=q.pin.lat.toFixed(4)+","+q.pin.lon.toFixed(4);if(!at[k]){at[k]={pin:q.pin,qs:[]};spots.push(at[k])}at[k].qs.push(q)});
+  spots.forEach(function(g){var qs=g.qs,on=qs.some(function(q){return String(sel)===String(q.id)}),ids={},none=!0,open=!1,sure=!0;
+    qs.forEach(function(q){if(q.open)open=!0;q.by.forEach(function(y){ids[String(y.id)]=y;none=!1;if(!y.sure)sure=!1})});
+    var k=Object.keys(ids),x=k.length===1&&!open?ids[k[0]]:null;
+    var txt=qs.slice(0,3).map(function(q){return q.r.req_no}).join(" · ")+(qs.length>3?" +"+(qs.length-3):"");
+    labels.push({lat:g.pin.lat,lon:g.pin.lon,text:DSesc(txt),cls:"dsq-pin "+(x?"dsq-c"+(x.ci<0?"h":x.ci)+(sure?"":" prop"):none?"dsq-un":"dsq-mix")+(on?" on":""),z:on?900:300,
+      tip:qs.map(function(q){var r=q.r;return DSesc(r.req_no+" · "+DSreqWhat(r)+" · "+DSreqWhere(r)+" · for "+(DSname(r.requested_for)||"?")+" · "+(q.by.length?q.by.map(function(y){return y.label+(y.eta!=null?" about "+DSt(y.eta):"")}).join(", ")+(q.open?" · "+DSpl(q.open,"load","loads")+" unassigned":""):"unassigned"))}).join("<br>")})});
+  return{trails:trails,labels:labels,trucks:trucks}}
+
+/* ---------- the page and its parts (top level, memo'd where the room memoizes them; never made inside a render) ---------- */
+function DSqPage(p){var b=p.b,ctx=p.ctx,now=p.now,mode=p.mode,world=p.world,view="dsp-"+world;
+  var ta=(0,M.useState)("all"),tab=ta[0],setTab=ta[1],qa=(0,M.useState)(""),q=qa[0],setQ=qa[1],sa=(0,M.useState)(null),sel=sa[0],setSel0=sa[1],ma=(0,M.useState)(null),menu=ma[0],setMenu=ma[1];
+  var Q=(0,M.useMemo)(function(){return DSqModel(b,mode,world)},[b,mode,world]);
+  var routes=(0,M.useMemo)(function(){return DSqRoutes(b,mode,world)},[b,mode,world]);
+  /* a click marks a row (again: unmarks it); the map flies to its pin. A live refresh does not fit the map back for 3 minutes (HLgo's
+     rule, MZrefit): set before the redraw, so the map does not jump out and back */
+  var hold=function(){var mp=HLREG[view],ly=mp&&mp._mzLy;if(ly)ly.touched=Date.now()};
+  var setSel=(0,M.useCallback)(function(id){hold();setSel0(function(s){return String(s)===String(id)?null:id})},[view]);
+  (0,M.useEffect)(function(){if(sel==null)return;var row=Q.rows.filter(function(x){return String(x.id)===String(sel)})[0],mp=HLREG[view];if(!row||!row.pin||!mp)return;
+    try{hold();mp.setView([row.pin.lat,row.pin.lon],Math.max(mp.getZoom(),14),{animate:!0})}catch(x){}},[sel]);
+  /* while a row is marked, a new read of the board does not fit the map back (a layout effect runs before the map's own effect) */
+  (0,M.useLayoutEffect)(function(){if(sel!=null)hold()},[b]);
+  /* a request asked for by the search (DSroom's focus): all requests, that row marked and in view */
+  (0,M.useEffect)(function(){var f=p.focus;if(!f||f.req==null)return;setTab("all");setQ("");hold();setSel0(f.req);
+    setTimeout(function(){var el=document.getElementById("dsq-r-"+f.req);el&&el.scrollIntoView({block:"center",behavior:"smooth"})},150)},[p.focus&&p.focus.at]);
+  /* Esc goes back to the routes — not while typing, nor over a menu, a dialog or a drawer, nor while a request is being placed on the
+     map (Esc there stops the placing: the room's own key) */
+  var placingR=(0,M.useRef)(null);placingR.current=p.placing;
+  (0,M.useEffect)(function(){var k=function(ev){var tg=ev.target,tn=tg&&tg.tagName||"";if(ev.key!=="Escape"||ev.defaultPrevented||placingR.current||tn==="INPUT"||tn==="TEXTAREA"||tn==="SELECT"||tg&&tg.isContentEditable||document.querySelector(".mz-modal:not(.out),.ds-menu,.drawer-bg"))return;p.onBack()};
+    document.addEventListener("keydown",k);return function(){document.removeEventListener("keydown",k)}},[p.onBack]);
+  (0,M.useEffect)(function(){try{window.scrollTo({top:0,behavior:"instant"})}catch(x){window.scrollTo(0,0)}},[]);
+  var qs=q.trim().toLowerCase(),shown=Q.rows.filter(function(x){return(tab==="all"||x.tab===tab)&&(!qs||x.txt.indexOf(qs)>=0)});
+  var mp=(0,M.useMemo)(function(){var m=DSqMap(b,Q.rows,routes,sel);return{className:"dsq-mapc",view:view,sig:"dsq|"+DSid(b)+"|"+(sel==null?"":sel),maxZoom:14,fitTrails:!0,trails:m.trails,labels:m.labels,trucks:m.trucks}},[b,Q,routes,sel,view]);
+  var empty=qs?"Nothing matches “"+q.trim()+"”.":tab==="un"?"Every open request is on a truck.":tab==="as"?"No request is on a truck yet.":
+    "No open request. A foreman's request from his phone shows here the moment he sends it; + NEW REQUEST enters a call.";
+  var props=mode==="shadow"&&world==="real"&&shown.some(function(x){return x.by.some(function(y){return!y.sure})});
+  return PJh("div",{className:"dsq-page"},
+    PJh("div",{className:"dsq-head"},
+      PJh("button",{className:"btn sm ds-back",onClick:p.onBack,"aria-label":"Back to the routes"},"← ROUTES"),
+      PJh("div",{className:"dsq-ht"},PJh("h2",{className:"ds-rtitle"},"Requests"),PJh("div",{className:"ds-rsub"},DSqSum(Q,world))),
+      PJh("div",{className:"dsq-hr"},PJh(DSqPlan,{lr:b.last_run,mode:mode,world:world,todayD:p.todayD}),
+        mode!=="off"?PJh("button",{className:"btn sm primary",onClick:function(){DSreqForm(ctx,null)}},"+ NEW REQUEST"):null)),
+    /* the board's last read failed: say so with the hour of what is shown (the routes toolbar's words) */
+    p.st&&p.st.err?PJh("div",{className:"ds-line red",role:"alert"},"Couldn't read the board"+(p.st.errAt?" at "+DSt(p.st.errAt):"")+": "+p.st.err+(p.st.okAt?" · showing the read of "+DSt(p.st.okAt):" · trying again every 20 seconds")):null,
+    p.placing?PJh("div",{className:"ds-line amber",role:"status"},"Click the map where ",PJh("b",null,p.placing.req_no)," is. ",PJh("button",{className:"btn sm",onClick:p.onUnplace},"CANCEL")):null,
+    PJh("div",{className:"dsq-grid"},
+      PJh("section",{className:"panel dsq-list","aria-label":"Open requests"},
+        PJh(DSqBar,{tab:tab,setTab:setTab,counts:Q.counts,q:q,setQ:setQ}),
+        PJh(DSqTable,{rows:shown,sel:sel,onSel:setSel,menu:menu,setMenu:setMenu,ctx:ctx,now:now,todayD:p.todayD,onPlace:p.onPlace,empty:empty}),
+        props?PJh("div",{className:"dsq-key"},"Dashed = the system's plan: in SHADOW nobody is told, Tacho still calls the drivers. Solid = given by the office or told to the driver."):null),
+      PJh("div",{className:"dsq-side"},
+        PJh("section",{className:"panel dsq-mapp"},PJh("header",{className:"ph"},PJh("span",{className:"pt"},"MAP"),PJh("span",{className:"pr"},PJh("span",{className:"dim xs"},"pins = requests · lines = the trucks' routes"))),PJh(DSmemo("map"),mp)),
+        PJh(DSqRoutesP,{routes:routes,mode:mode,world:world,onTruck:p.onTruck}))))}
+/* the line under the title: how many, how many on a truck, how many wait for one */
+function DSqSum(Q,world){var c=Q.counts;if(!c.all)return world==="practice"?"The practice board · no open request":"No open request";
+  return DSpl(c.all,"open request","open requests")+" · "+c.as+" assigned · "+c.un+" unassigned"+(world==="practice"?" · practice, nothing is real":"")}
+/* where the plan stands: when the system last planned, and who is told (instead of the clip's GENERATE / PUBLISH buttons: both
+   happen by themselves here) */
+function DSqPlan(p){var lr=p.lr,mode=p.mode,a=[];
+  if(mode==="off")a.push(PJh("span",{key:"m",className:"ds-pill dim"},"Dispatch is OFF: nothing is planned"));
+  else{a.push(!lr?PJh("span",{key:"r",className:"ds-pill dim"},"The system has not planned yet"):lr.ok===!1?PJh("span",{key:"r",className:"ds-pill warn",title:lr.error||""},"The system could not plan · "+DSwhenRun(lr.at,p.todayD)):
+      PJh("span",{key:"r",className:"ds-pill ok",title:"The system plans every request as it comes in, and again after every change"},"Planned by the system · "+DSwhenRun(lr.at,p.todayD)));
+    a.push(PJh("span",{key:"m",className:"ds-pill"+(mode==="live"&&p.world!=="practice"?" on":" dim")},p.world==="practice"?"PRACTICE":mode==="live"?"LIVE · drivers are told":"SHADOW · nobody is told"))}
+  return PJh("div",{className:"dsq-plan"},a)}
+function DSqBar(p){var c=p.counts;
+  return PJh("div",{className:"dsq-bar"},
+    PJh("div",{className:"ds-tabs dsq-tabs",role:"tablist","aria-label":"Which requests"},DSQ_TABS.map(function(x){
+      return PJh("button",{key:x[0],"data-tab":x[0],role:"tab","aria-selected":p.tab===x[0],className:"ds-tab"+(p.tab===x[0]?" on":""),onClick:function(){p.setTab(x[0])}},x[1],PJh("span",{className:"ds-tc"},c[x[0]]||0))})),
+    PJh("div",{className:"dsq-search"},PJh("input",{type:"search",value:p.q,placeholder:"Search requests","aria-label":"Search the requests: number, site, foreman, material, truck",
+      onChange:function(ev){p.setQ(ev.target.value)},onKeyDown:function(ev){if(ev.key==="Escape"&&p.q){ev.preventDefault();p.setQ("")}}})))}
+function DSqTable(p){var rows=p.rows,out=[];
+  rows.forEach(function(x){var on=String(p.sel)===String(x.id);
+    out.push(PJh(DSqTr,{key:x.id,x:x,on:on,onSel:p.onSel,menu:String(p.menu)===String(x.id),setMenu:p.setMenu,ctx:p.ctx,now:p.now,todayD:p.todayD,onPlace:p.onPlace}));
+    if(on)out.push(PJh(DSqDetail,{key:"d"+x.id,x:x,now:p.now,todayD:p.todayD}))});
+  return PJh("div",{className:"lc-scroll dsq-wrap"},PJh("table",{className:"tbl dsq-tbl"},
+    PJh("thead",null,PJh("tr",null,PJh("th",null,"ID"),PJh("th",null,"Truck"),PJh("th",null,"Site"),PJh("th",null,"What"),PJh("th",{className:"c-n"},"Loads"),PJh("th",null,"Waiting"),PJh("th",{className:"c-m","aria-label":"Actions"}))),
+    PJh("tbody",null,out.length?out:PJh("tr",{className:"ds-none"},PJh("td",{colSpan:7},p.empty)))))}
+function DSqPill(p){var y=p.y,how=y.hows.map(function(h){return DSQHOW[h]||h}).join(" · and · ");
+  return PJh("span",{className:"dsq-pill dsq-c"+(y.ci<0?"h":y.ci)+(y.sure?"":" prop"),title:how+(y.eta!=null?" · at the site about "+DSt(y.eta):"")+(y.n>1?" · "+y.n+" loads":"")},y.label+(y.n>1?" ×"+y.n:""))}
+function DSqTr(p){var x=p.x,r=x.r,now=p.now,pick=function(){p.onSel(x.id)};
+  /* ready later than in a minute = "from …" (the clock here is the minute: a ready time the database set this very minute is ready) */
+  var later=x.ready!=null&&x.ready-now>6e4,wait=later||x.since==null?null:Math.max(0,(now-x.since)/6e4),pr=r.priority||3;
+  return PJh("tr",{id:"dsq-r-"+x.id,className:(p.on?"on":"")+(x.noPlace?" np":""),tabIndex:0,"aria-expanded":!!p.on,
+      onClick:function(ev){var tg=ev.target;if(tg&&tg.closest&&tg.closest(".dsq-mw,button,a,input"))return;pick()},
+      onKeyDown:function(ev){if(ev.target!==ev.currentTarget)return;if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();pick()}}},
+    PJh("td",{className:"nowrap c-id"},PJh("span",{className:"dsq-id"},r.req_no),PJh("span",{className:"dsq-p p"+pr,title:"Priority "+pr+" (1 goes first)"},"P"+pr)),
+    PJh("td",{className:"c-truck"},x.by.length?x.by.map(function(y){return PJh(DSqPill,{key:y.id,y:y})}):PJh("span",{className:"dsq-pill un"},"UNASSIGNED"),
+      x.open&&x.why?PJh("div",{className:"dsq-why"},(x.by.length?DSpl(x.open,"load","loads")+" unassigned · ":"")+x.why):null),
+    PJh("td",{className:"c-site"},x.noPlace?PJh("span",{className:"dsq-np"},"No place yet"+(r.jobsite?" · “"+r.jobsite+"”":"")):PJh("button",{className:"dsq-link",onClick:pick,title:"Show it on the map"},DSreqWhere(r)),
+      PJh("div",{className:"dsq-for"},DSname(r.requested_for)||"?")),
+    PJh("td",{className:"c-what"},(DSMAT[r.what]||r.what||"?")+(r.kind==="haul"?" pickup":"")),
+    PJh("td",{className:"c-n nowrap"},DSqAmt(r.loads),PJh("span",{className:"dsq-lw"},Number(r.loads)>1?" loads":" load"),x.done?PJh("div",{className:"dsq-why"},x.done+" done"):null),
+    PJh("td",{className:"c-wait"},PJh("span",{className:"nowrap"},wait==null?(later?"from "+DSqWhen(x.ready,p.todayD):"—"):DSdur(wait)),
+      r.crew_stopped?PJh("div",null,PJh("span",{className:"dsq-crew"},"CREW STOPPED")):null),
+    PJh("td",{className:"c-m"},PJh(DSqMenu,{x:x,open:p.menu,setMenu:p.setMenu,ctx:p.ctx,onPlace:p.onPlace})))}
+/* the details under a marked row: who it is for and how it came, when it is ready, the machine, the note; each load and its truck */
+function DSqDetail(p){var x=p.x,r=x.r,now=p.now;
+  var how=r.via==="shadow"?"entered from Tacho's call"+(r.heard_at?" at "+DSt(r.heard_at):""):r.via==="office"?"entered by the office":"sent from "+(r.requested_by?DSname(r.requested_by)+"'s phone":"a phone")+" at "+DSt(r.created_at);
+  return PJh("tr",{className:"dsq-det"},PJh("td",{colSpan:7},
+    PJh("div",{className:"dsq-facts"},
+      PJh("span",null,PJh("b",null,"For"),(DSname(r.requested_for)||"?")+(r.requested_by&&r.requested_by!==r.requested_for?" · asked by "+DSname(r.requested_by):"")),
+      PJh("span",null,PJh("b",null,"How"),how),
+      PJh("span",null,PJh("b",null,"Ready"),x.ready!=null&&x.ready-now>6e4?DSqWhen(x.ready,p.todayD):"now"),
+      r.loader!=null?PJh("span",null,PJh("b",null,"Machine"),r.loader?"on site to load it":"none on site"):null,
+      r.note?PJh("span",{className:"dsq-note"},"“"+r.note+"”"):null),
+    PJh("div",{className:"dsq-loads"},x.L.map(function(l){return PJh("div",{key:l.id,className:"dsq-ld"},PJh("b",null,"Load "+l.seq+(Number(l.amount)!==1?" · "+DSamt(l.amount):"")),"  "+DSqLoadTxt(l))}))))}
+function DSqLoadTxt(l){if(l.status==="done")return"done";if(l.status==="cancelled")return"cancelled";
+  if(!l.t)return"unassigned"+(l.why?" · "+l.why:"");
+  return l.t.label+" · "+(DSQHOWL[l.how]||l.how)+(l.at?" · at the site now":l.eta!=null?" · at the site about "+DSt(l.eta):"")}
+/* the row's ⋯ menu: what the office can do to the request (by the request: its loads together). It is fixed to the screen at its
+   button (under it, or above it when there is no room below), because the table's box scrolls sideways on narrow screens and a
+   scroll box cuts off whatever is placed inside it (verify 1); a fixed menu is not cut by it. A parent that animates (the room's
+   rise-in) can become the origin of "fixed": the menu measures where top 0 / left 0 lands first and places itself from there. A
+   scroll or a resize closes it. */
+function DSqMenu(p){var x=p.x,r=x.r,ctx=p.ctx,open=p.open,ref=(0,M.useRef)(null),bref=(0,M.useRef)(null),mref=(0,M.useRef)(null),org=(0,M.useRef)(null),pa=(0,M.useState)(null),pos=pa[0],setPos=pa[1];
+  (0,M.useLayoutEffect)(function(){if(!open){setPos(null);org.current=null;return}
+    var place=function(){var bt=bref.current,mn=mref.current;if(!bt||!mn)return;
+      if(!org.current){var o0=mn.getBoundingClientRect();org.current={top:o0.top,left:o0.left}}   /* drawn at top 0 / left 0 the first time */
+      var a=bt.getBoundingClientRect(),h=mn.offsetHeight,w=mn.offsetWidth,vh=window.innerHeight,vw=document.documentElement.clientWidth||window.innerWidth;
+      var up=a.bottom+6+h>vh-8&&a.top-6-h>=8,top=(up?a.top-6-h:Math.max(8,Math.min(a.bottom+6,vh-8-h)))-org.current.top,left=Math.max(8,Math.min(a.right-w,vw-w-8))-org.current.left;
+      setPos(function(o){return o&&o.top===top&&o.left===left&&o.up===up?o:{top:top,left:left,up:up}})};
+    place();var raf=requestAnimationFrame(place);return function(){cancelAnimationFrame(raf)}},[open]);
+  (0,M.useEffect)(function(){if(!open)return;var inside=function(t){return!!(t&&((ref.current&&ref.current.contains(t))||(mref.current&&mref.current.contains(t))))};
+    var dn=function(ev){if(!inside(ev.target))p.setMenu(null)},esc=function(ev){if(ev.key==="Escape"){ev.preventDefault();p.setMenu(null)}},off=function(ev){if(ev&&inside(ev.target))return;p.setMenu(null)};
+    document.addEventListener("pointerdown",dn,!0);document.addEventListener("keydown",esc);window.addEventListener("scroll",off,!0);window.addEventListener("resize",off);
+    return function(){document.removeEventListener("pointerdown",dn,!0);document.removeEventListener("keydown",esc);window.removeEventListener("scroll",off,!0);window.removeEventListener("resize",off)}},[open]);
+  var L=[],it=function(k,lab,fn,cls,dis,why){L.push(PJh("button",{key:k,role:"menuitem",className:"ds-mi"+(cls?" "+cls:""),"aria-disabled":dis?"true":void 0,title:dis&&why?why:void 0,
+    onClick:function(){p.setMenu(null);if(dis){if(why)MZtoast(why,"info",6000);return}fn()}},lab))};
+  /* a load whose stop is being served cannot move (the database refuses it): SETTLE is the way out, as on the old card */
+  var pr=r.priority||3,movable=x.L.filter(function(l){return(l.status==="open"||l.status==="assigned")&&!l.busy}),
+    mine=x.L.filter(function(l){return l.t&&l.status==="assigned"&&!l.busy&&(l.how==="office"||l.how==="told")}),
+    /* any load not done or cancelled, as the card's SETTLE: in SHADOW Tacho's trucks do loads the system never followed */
+    settle=x.L.filter(function(l){return l.status==="open"||l.status==="assigned"||l.status==="picked"});
+  var pl=r.place,bare=!x.noPlace&&pl&&!pl.id&&pl.lat!=null,own=pl&&pl.id?DSplaceRow(ctx.b,pl.id):null,made=own&&own.source==="request";
+  if(x.noPlace){it("pin","Place it on the map",function(){p.onPlace(r)});it("known","Pick a known place…",function(){DSknown(ctx,r)})}
+  if(movable.length)it("give",x.by.length?"Give to another truck…":"Give to a truck…",function(){DSqGive(ctx,x,movable)},null,x.noPlace,"Place it first: a truck needs to know where to go");
+  if(mine.length)it("take","Take back from "+DSqLabels(mine),function(){DSqTake(ctx,x,mine)});
+  if(settle.length)it("settle","Settle a load…",function(){DSqSettle(ctx,x,settle)});
+  it("chg","Change…",function(){DSreqForm(ctx,r)});
+  it("up","Move up"+(pr>1?" (priority "+(pr-1)+")":""),function(){DSprio(ctx,r,-1)},null,pr<=1,r.req_no+" is already first (priority 1)");
+  it("dn","Move down"+(pr<4?" (priority "+(pr+1)+")":""),function(){DSprio(ctx,r,1)},null,pr>=4,r.req_no+" is already last (priority 4)");
+  if(bare)it("site","Make its point a known site…",function(){DSsite(ctx,r)});
+  if(made)it("name","Name this site…",function(){DSplaceEdit(ctx,own)});
+  L.push(PJh("div",{key:"sep",className:"ds-msep",role:"separator"}));
+  it("cancel","Cancel "+r.req_no+"…",function(){DScancel(ctx,r)},"red");
+  /* a click inside the menu never reaches the row (its padding or separator would open or close the row) */
+  return PJh("div",{className:"dsq-mw",ref:ref},
+    PJh("button",{ref:bref,className:"dsq-dots"+(open?" on":""),"aria-haspopup":"menu","aria-expanded":!!open,"aria-label":"Actions for "+r.req_no,title:"Actions for "+r.req_no,
+      onClick:function(ev){ev.stopPropagation();p.setMenu(open?null:x.id)}},"⋯"),
+    open?PJh("div",{ref:mref,className:"ds-menu dsq-menu"+(pos&&pos.up?" up":""),role:"menu","aria-label":"Actions for "+r.req_no,onClick:function(ev){ev.stopPropagation()},
+      style:pos?{top:pos.top+"px",left:pos.left+"px"}:{top:"0px",left:"0px",visibility:"hidden"}},L):null)}
+function DSqLabels(ls){var o=[];ls.forEach(function(l){if(l.t&&o.indexOf(l.t.label)<0)o.push(l.t.label)});return o.join(" and ")||"its truck"}
+/* the trucks' routes beside the map: a click opens the truck's page */
+function DSqRoutesP(p){var R=p.routes;
+  return PJh("section",{className:"panel dsq-routes","aria-label":"The trucks' routes"},
+    PJh("header",{className:"ph"},PJh("span",{className:"pt"},"ROUTES · "+R.length),PJh("span",{className:"pr"},PJh("span",{className:"dim xs"},p.mode==="shadow"&&p.world==="real"?"the system's plan · nobody is told":"a click opens the truck's day"))),
+    R.length?PJh("div",{className:"dsq-rl"},R.map(function(x){
+      return PJh("button",{key:x.id,className:"dsq-rr",onClick:function(){p.onTruck(x.id)},title:"Open "+x.label+"'s day"},
+        PJh("span",{className:"dsq-pill dsq-c"+(x.ci<0?"h":x.ci)},x.label),
+        PJh("span",{className:"dsq-rd"},x.driver||"no driver"),
+        PJh("span",{className:"dsq-rn"},x.stops?DSpl(x.loads,"load","loads")+" · "+DSpl(x.stops,"stop","stops"):"no stop planned"),
+        PJh("span",{className:"dsq-re"},x.end!=null&&x.stops?"until "+DSt(x.end):""))})):PJh("div",{className:"ds-empty"},"No truck in the pool."))}
+
+/* ---------- the menu's actions: by the request (its loads together); each is the office RPC the board already used ---------- */
+/* dsp_assign for each load in turn (one reason for all); the first refusal stops it and says how many went and why the next did not;
+   a load whose stop is being served ("too late") is offered SETTLE instead, as the old card did (DSassign). true = every load went */
+async function DSqEach(ctx,r,ls,mk,doneTxt){var n=0;
+  for(var i=0;i<ls.length;i++){var l=ls[i],res=null;
+    try{res=await Gi("dsp_assign",{p:mk(l)},ctx.t)}catch(e){MZtoast((n?r.req_no+": "+doneTxt(n)+"; load "+l.seq+" not: ":"")+DSerr(e),"err",9000);ctx.reread();return!1}
+    if(res&&res.ok===false){var msg=(n?r.req_no+": "+doneTxt(n)+"; load "+l.seq+" not: ":r.req_no+" · load "+l.seq+" not changed: ")+DSwhy(res);
+      if(res.why==="too_late"){ctx.reread();if(await MZconfirm(msg+"\nSETTLE load "+l.seq+" instead? Say what really happened to it (done, open again or cancelled).",{ok:"SETTLE"}))return DSqSettleOne(ctx,r,l)}
+      else{MZtoast(msg,"err",9000);ctx.reread()}return!1}
+    n++}
+  if(n)MZtoast(r.req_no+": "+doneTxt(n),"ok");ctx.reread();return!0}
+/* give the request's loads (all, or one) to a truck. The truck offered first carries none of them; a load already on the truck chosen
+   stays as it is (sending it again would remake its stops at the end of that truck's day, and tell its driver again: verify 5) */
+async function DSqGive(ctx,x,ls){var b=ctx.b,r=x.r,ts=DSfree(b);if(!ts.length){MZtoast("No truck in the pool","err");return}
+  var on=function(t){return ls.filter(function(l){return l.t&&String(l.t.id)===String(t.id)}).length},isHaul=r.kind==="haul",src=DSsites(b,isHaul?["dump","pit_dump","transfer"]:["pit","yard","transfer","pit_dump"]);
+  var ts2=ts.filter(function(t){return on(t)<ls.length});if(!ts2.length){MZtoast(r.req_no+" is already on every truck it could go to","info",7000);return}
+  var first=ts2.filter(function(t){return!on(t)})[0]||ts2[0];
+  var f=[{k:"truck",label:"Truck",type:"select",options:ts2.map(function(t){var k=on(t);return[String(t.id),t.label+(t.driver?" · "+DSname(t.driver):"")+(k?" (has "+(k===1?"1 load":k+" loads")+" of it)":"")]}),value:String(first.id)}];
+  if(ls.length>1)f.push({k:"which",label:"Which loads",type:"select",options:[["all","All "+ls.length+" loads"]].concat(ls.map(function(l){return[String(l.id),"Load "+l.seq+(l.t?" (now on "+l.t.label+")":" (unassigned)")]})),value:"all"});
+  f.push({k:"pl",label:isHaul?"Dump it at (optional)":"Load it at (optional)",type:"select",options:[["","Let the system choose"]].concat(src.map(function(q){return[q.place_id,q.name]})),value:""});
+  f.push({k:"why",label:"Why (kept)",required:!0,value:"",placeholder:"Tacho asked for this truck"});
+  var v=await MZform({title:"Give "+r.req_no+" to a truck",sub:DSreqWhat(r)+" · "+DSreqWhere(r)+" · for "+(DSname(r.requested_for)||"?")+". It goes next on that truck, right after the stop its driver was already told, if there is one.",fields:f,ok:"Give it"});
+  if(!v)return;var pick=ls.length>1&&v.which&&v.which!=="all"?ls.filter(function(l){return String(l.id)===v.which}):ls,tl=(DStruck(b,v.truck)||{}).label||"the truck";
+  var go=pick.filter(function(l){return!(l.t&&String(l.t.id)===String(v.truck))});
+  if(!go.length){MZtoast(r.req_no+": "+(pick.length>1?"those loads are":"that load is")+" already on "+tl+": nothing changed","info",7000);return}
+  var stay=pick.length-go.length;
+  return DSqEach(ctx,r,go,function(l){var a={load_id:Number(l.id),truck:Number(v.truck),reason:v.why};if(v.pl){if(isHaul)a.to_place=v.pl;else a.from_place=v.pl}return a},
+    function(n){return(go.length>1||stay?DSpl(n,"load","loads")+" given":"given")+" to "+tl+(stay?" ("+DSpl(stay,"load was","loads were")+" on it already)":"")})}
+/* take the loads the office gave (or the driver was told) back: they go back to the requests and the system plans them again */
+async function DSqTake(ctx,x,ls){var r=x.r,why=await DSask("Take "+r.req_no+" back from "+DSqLabels(ls)+"?",(ls.length>1?DSpl(ls.length,"load","loads")+" go":"It goes")+" back to the open requests, and the system plans "+(ls.length>1?"them":"it")+" again.","Why (kept)","Tacho moved it","Take it back");
+  if(why==null)return;if(!String(why).trim()){MZtoast("Not changed: a reason is needed","err");return}
+  return DSqEach(ctx,r,ls,function(l){return{load_id:Number(l.id),truck:null,reason:String(why).trim()}},function(n){return ls.length>1?DSpl(n,"load","loads")+" taken back":"taken back"})}
+/* settle a load the tracker could not follow (dsp_load_set, as the card's SETTLE): which load when it has several, what happened */
+var DSQSET=[["done","Done (delivered or dumped)"],["open","Open again (not done, back to the requests)"],["cancelled","Cancelled"]];
+function DSqLoadLab(l){return"Load "+l.seq+(l.t?" · "+l.t.label:"")+" · "+(l.status==="picked"?"in its bed":l.status==="open"?"unassigned":"on its way")}
+async function DSqSettleOne(ctx,r,l){var v=await MZform({title:"Settle load "+l.seq+" of "+r.req_no+(l.t?" · "+l.t.label:""),sub:"For a load the tracker could not follow: what really happened.",fields:[
+    {k:"st",label:"The load is",type:"select",options:DSQSET,value:"done"},{k:"why",label:"Why (kept)",required:!0,value:"",placeholder:"Saw the ticket from Pilot Knob"}],ok:"Save"});
+  if(!v)return;return DScall(ctx,"dsp_load_set",{p:{load_id:Number(l.id),status:v.st,reason:v.why}},r.req_no+" · load "+l.seq+" · "+v.st)}
+async function DSqSettle(ctx,x,ls){var r=x.r;if(ls.length===1)return DSqSettleOne(ctx,r,ls[0]);
+  var v=await MZform({title:"Settle a load of "+r.req_no,sub:"For a load the tracker could not follow: what really happened.",fields:[
+    {k:"l",label:"Which load",type:"select",options:ls.map(function(l){return[String(l.id),DSqLoadLab(l)]}),value:String(ls[0].id)},
+    {k:"st",label:"The load is",type:"select",options:DSQSET,value:"done"},
+    {k:"why",label:"Why (kept)",required:!0,value:"",placeholder:"Saw the ticket from Pilot Knob"}],ok:"Save"});
+  if(!v)return;var l=ls.filter(function(y){return String(y.id)===String(v.l)})[0]||ls[0];
+  return DScall(ctx,"dsp_load_set",{p:{load_id:Number(l.id),status:v.st,reason:v.why}},r.req_no+" · load "+l.seq+" · "+v.st)}
 
 /* a wait or the trip home has no hour to keep: no late / early on it */
 function DSstopRow(s,now,ctx,t,first){var lt=s.action==="wait"||s.action==="home"?null:DSlateTxt(DSlate(s,now)),lid=s.load_id,acts=[];

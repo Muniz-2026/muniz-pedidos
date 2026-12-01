@@ -1,4 +1,5 @@
-/* MUÑIZ Pedidos - service worker  ·  v287
+/* MUÑIZ Pedidos - service worker  ·  v288
+     · v288: Command Center Haul → DISPATCH: REQUESTS is one table (a row per request, the truck it goes on in that truck's color, Unassigned with the reason) beside the map of the trucks' routes; what the office can do is in each row's ⋯ menu.
      · v287: Command Center Haul → DISPATCH: a route opens on a page of its own (its stops as a timeline with planned vs actual, the map of its road driven and still planned, Planned vs Actual by week and month).
      · v286: Command Center Haul → DISPATCH: on a phone the toolbar's "Rule ran …" lines up with the mode and the GPS age.
      · v285: Command Center Haul → DISPATCH opens on ROUTES: one table of the four big dump trucks (route, driver, start time, its stops as boxes, deviation, stop status, current stop), every stop from the truck's own GPS in every mode (parche231); a row opens the truck's day with its map; the rest of the board one click away.
@@ -119,7 +120,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v287";
+const CACHE = "muniz-pedidos-v288";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
