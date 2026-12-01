@@ -2381,7 +2381,9 @@ html[data-theme] .dsq-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items
 html[data-theme] .dsq-ht{flex:1 1 300px;min-width:0}
 html[data-theme] .dsq-hr{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;justify-content:flex-end;margin-left:auto}
 html[data-theme] .dsq-plan{display:flex;flex-wrap:wrap;gap:6px}
-html[data-theme] .dsq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);gap:14px;align-items:start;min-width:0}
+/* v289 · the map's column is 32 % of the page (300–440 px), so the table fits beside it in a laptop window (it needed 645 px and got
+   487 in a 1,200 px window: it scrolled sideways, the ⋯ out of sight); the cells break only between words */
+html[data-theme] .dsq-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,min(440px,32%));gap:14px;align-items:start;min-width:0}
 html[data-theme] .panel.dsq-list{padding:0;border-radius:16px;overflow:visible;position:relative;z-index:2}
 html[data-theme] .dsq-side{position:sticky;top:76px;display:grid;gap:14px;min-width:0}
 html[data-theme] .dsq-side>.panel{border-radius:16px;overflow:hidden}
@@ -2420,12 +2422,11 @@ html[data-theme] .dsq-c5{--dc:var(--red)}
 html[data-theme] .dsq-ch{--dc:var(--faint)}
 html[data-theme] .dsq-why{margin-top:3px;font:500 12.5px/1.35 var(--sans);color:var(--dim);white-space:normal}
 html[data-theme] .dsq-link{appearance:none;background:none;border:0;padding:0;font:600 13.5px/1.35 var(--sans);color:var(--ink);text-align:left;text-decoration:underline;
-  text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
+  text-decoration-color:var(--line2);text-underline-offset:3px;cursor:pointer;overflow-wrap:break-word}
 html[data-theme] .dsq-link:hover{text-decoration-color:var(--ink)}
 html[data-theme] .dsq-link:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
 html[data-theme] .dsq-for{margin-top:2px;font:500 12.5px/1.3 var(--sans);color:var(--dim)}
-html[data-theme] .dsq-np{font:600 13.5px/1.35 var(--sans);color:var(--amber-t);overflow-wrap:anywhere}
-html[data-theme] .dsq-tbl td.c-what{white-space:nowrap}
+html[data-theme] .dsq-np{font:600 13.5px/1.35 var(--sans);color:var(--amber-t);overflow-wrap:break-word}
 html[data-theme] .dsq-crew{display:inline-block;white-space:nowrap;margin-top:4px;padding:2px 6px;border-radius:5px;font:700 10.5px/1.2 var(--sans);letter-spacing:.06em;background:color-mix(in srgb,var(--red-f) 15%,transparent);color:var(--red-t)}
 html[data-theme] .dsq-tbl th.c-n,html[data-theme] .dsq-tbl td.c-n{text-align:right;font-variant-numeric:tabular-nums}
 html[data-theme] .dsq-lw{display:none}
@@ -2434,7 +2435,8 @@ html[data-theme] .dsq-mw{position:relative;display:inline-block;text-align:left}
 html[data-theme] .dsq-dots{appearance:none;width:34px;height:30px;border-radius:8px;border:1px solid var(--mini-line);background:var(--btn);color:var(--ink2);font:700 16px/1 var(--sans);cursor:pointer}
 html[data-theme] .dsq-dots:hover,html[data-theme] .dsq-dots.on{border-color:var(--btn-line-hover);background:var(--btn-hover);color:var(--ink)}
 html[data-theme] .dsq-dots:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-/* the row's menu is drawn on the page's top layer, fixed at its button (part_requests.js DSqMenu: a portal; top / left inline) */
+/* the row's menu is fixed at its button, above the table card (part_requests.js DSqMenu: top / left inline, corrected for an
+   animated ancestor that holds fixed children) */
 html[data-theme] .ds-menu.dsq-menu{position:fixed;right:auto;min-width:250px;z-index:70}
 html[data-theme] .ds-mi.red{color:var(--red-t)}
 html[data-theme] .dsq-tbl tr.dsq-det>td{padding-top:2px;padding-bottom:14px}

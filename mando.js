@@ -2882,6 +2882,10 @@ function DSqLive(s){return s.status==="planned"||s.status==="announced"||s.statu
 function DSqAmt(n){n=Number(n);return n===.25?"¼":n===.5?"½":n===.75?"¾":isFinite(n)?String(n):"?"}
 /* a moment as the office says it: "6:00 AM", "tomorrow 6:00 AM", "Tue, Dec 1 6:00 AM" (the dispatch day: 3 AM to 3 AM) */
 function DSqWhen(ms,todayD){var d=DSdayOf(ms),t=DSt(ms);return d===todayD?t:d===DSdayAdd(todayD,1)?"tomorrow "+t:DSdayLab(d,todayD)+" "+t}
+/* v289 · the waiting cell's "from tomorrow 6:00 AM" in two pieces that never break inside ("from tomorrow" · "6:00 AM"): in a
+   narrow table it takes two lines, never "6:00 / AM"; a duration is one piece */
+function DSqFrom(ms,todayD){var w="from "+DSqWhen(ms,todayD),i=w.search(/\d{1,2}:\d{2}/);
+  return i>5?[PJh("span",{key:"d",className:"nowrap"},w.slice(0,i).trim())," ",PJh("span",{key:"t",className:"nowrap"},w.slice(i))]:PJh("span",{className:"nowrap"},w)}
 /* who made a load's plan: in the truck's bed (bed: it is real, whoever planned the rest), the driver was told (told), the office gave
    it (office), practice, the system in LIVE (live: the driver is told when it is his next stop), the system's proposal nobody is told
    (prop: SHADOW), the system's last plan from before dispatch was switched off (off). Only the stops on the load's own truck count: a
@@ -3034,7 +3038,7 @@ function DSqTr(p){var x=p.x,r=x.r,now=p.now,pick=function(){p.onSel(x.id)};
       PJh("div",{className:"dsq-for"},DSname(r.requested_for)||"?")),
     PJh("td",{className:"c-what"},(DSMAT[r.what]||r.what||"?")+(r.kind==="haul"?" pickup":"")),
     PJh("td",{className:"c-n nowrap"},DSqAmt(r.loads),PJh("span",{className:"dsq-lw"},Number(r.loads)>1?" loads":" load"),x.done?PJh("div",{className:"dsq-why"},x.done+" done"):null),
-    PJh("td",{className:"c-wait"},PJh("span",{className:"nowrap"},wait==null?(later?"from "+DSqWhen(x.ready,p.todayD):"—"):DSdur(wait)),
+    PJh("td",{className:"c-wait"},wait==null&&later?DSqFrom(x.ready,p.todayD):PJh("span",{className:"nowrap"},wait==null?"—":DSdur(wait)),
       r.crew_stopped?PJh("div",null,PJh("span",{className:"dsq-crew"},"CREW STOPPED")):null),
     PJh("td",{className:"c-m"},PJh(DSqMenu,{x:x,open:p.menu,setMenu:p.setMenu,ctx:p.ctx,onPlace:p.onPlace})))}
 /* the details under a marked row: who it is for and how it came, when it is ready, the machine, the note; each load and its truck */
