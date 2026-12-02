@@ -58,6 +58,7 @@ window.MUNIZ_CONFIG = {
     "HECTOR SEGURA",
     "ENRIQUE CHAPA",          /* coordinador de operaciones */
     "JULIO MARTINEZ",         /* mayordomo · cubre a Ruben Cano */
+    "CRISTIAN ALEXIS SANCHEZ", /* mayordomo · en lugar de Omar Alfredo Hernandez desde el 30 nov (V-OHE) */
     "JOSE DE LA CERDA",       /* choferes de camion (dump truck): ver CHOFERES_CAMION abajo */
     "ROGELIO LOPEZ",
     "FRANCIS ECHEVESTRE",
@@ -149,7 +150,7 @@ window.MUNIZ_CONFIG = {
       "ISIDRO SANCHEZ": "N Lamar Blvd",             "GERARDO SANCHEZ": "Balcones Dr",
       "DIEGO VAZQUEZ": "Banister Area",             "FRANCISCO AGUIRRE": "Rundberg Rd",
       "VICTOR SANCHEZ": "RBJ Health Center",        "JULIAN GONZALEZ": "W Applegate Dr",
-      "GIOVANNI RODRIGUEZ": "W 12th St",            "OMAR ALFREDO HERNANDEZ": "Rundberg Rd @ Mearns Meadows",
+      "GIOVANNI RODRIGUEZ": "W 12th St",            "CRISTIAN ALEXIS SANCHEZ": "North Cross Dr",
       "ISIDRO GARCIA": "Burnet Rd",                 "RICARDO SANCHEZ": "Burnet Rd",
       "ALVARO AGUIRRE": "Cameron Rd",               "CARLOS DIAZ": "Niels Thompson Dr @ Longhorn Blvd",
       "PEDRO LIMON": "Mesa Dr",                     "FRANCISCO BOCANEGRA": "Duval Rd",
@@ -181,7 +182,7 @@ window.MUNIZ_CONFIG = {
       { id:"V-JMA", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"JULIO MARTINEZ" },   /* cubriendo a Ruben Cano */
       { id:"V-CDI", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"CARLOS DIAZ" },
       { id:"V-JGO", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"JULIAN GONZALEZ" },
-      { id:"V-OHE", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"OMAR ALFREDO HERNANDEZ" },
+      { id:"V-OHE", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"CRISTIAN ALEXIS SANCHEZ" },
       { id:"V-PLI", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"PEDRO LIMON" },
       { id:"V-DMO", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"DAVID MOLINA" },
       { id:"V-SNI", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL",   de:"SERGIO NINO" },
@@ -264,7 +265,7 @@ window.MUNIZ_CONFIG = {
     "JULIO MARTINEZ":        "LUPE JUAREZ",       /* cubriendo a Ruben Cano */
     "CARLOS DIAZ":           "MIGUEL JUAREZ",
     "JULIAN GONZALEZ":       "JOSE LUIS ZAMARRIPA",
-    "OMAR ALFREDO HERNANDEZ":"JOSE LUIS ZAMARRIPA",
+    "CRISTIAN ALEXIS SANCHEZ":"JOSE LUIS ZAMARRIPA",   /* en lugar de Omar Alfredo Hernandez desde el 30 nov */
     "PEDRO LIMON":           "MIGUEL JUAREZ",
     "DAVID MOLINA":          "JOSE LUIS ZAMARRIPA",
     "SERGIO NINO":           "MIGUEL JUAREZ",
