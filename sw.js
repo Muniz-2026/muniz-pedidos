@@ -1,4 +1,5 @@
-/* MUÑIZ Pedidos - service worker  ·  v290
+/* MUÑIZ Pedidos - service worker  ·  v291
+     · v291: Command Center People: DELETE PERSON on one of two names for the same person moves everything to the other name, then deletes it (merge_person, parche212); RESTORE moves it back.
      · v290: Pedidos: CRISTIAN ALEXIS SANCHEZ on the home name list in place of Omar Alfredo Hernandez (approved by José Luis Zamarripa, truck V-OHE); with parche237 a person inactive in People leaves the phones' list.
      · v289: Command Center Haul → DISPATCH → REQUESTS fits a laptop window: beside the map the table no longer scrolls sideways (every ⋯ in sight) and its cells break only between words.
      · v288: Command Center Haul → DISPATCH: REQUESTS is one table (a row per request, the truck it goes on in that truck's color, Unassigned with the reason) beside the map of the trucks' routes; what the office can do is in each row's ⋯ menu.
@@ -122,7 +123,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v290";
+const CACHE = "muniz-pedidos-v291";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
