@@ -66,7 +66,7 @@ try{window.MZguard=Object.assign(window.MZguard||{},{idleMin:MZidleMin,setIdle:f
    haul and project tables) refreshes every hour while you're elsewhere, and at its normal pace
    the moment you open the room that shows it. The first load always brings everything. */
 var MZNEED={unitDay:["fuel","fleet","projects","haul"],ledger:["ledger","projects"],tickets:["fuel","haul","projects"],poLog:["ledger","orders","projects"],stationStops:["situation"],fuelGps:["fuel","situation"],fuelTest:["fuel"],
-  haulStops:["haul","projects","situation"],haulDays:["haul"],siteDays:["projects"],pmProj:["projects"],pmSched:["projects"],crewDay:["projects"],removedPeople:["people"],permits:["permits","projects"],locates:["permits"],dtix:["projects","situation"],pcosts:["projects"],idleDay:["fuel"],idleSess:["fuel","situation"],idleWho:["fuel"],fiAlerts:["fuel"],stmts:["ledger"],stmtChk:["ledger"],places:["haul"],pyVotes:["haul"],costCodes:["haul"],jobCodeMap:["haul"],codeFrom:["haul"],codeMap:["haul"],geoKinds:["haul"],sdAlerts:["haul","situation"],catalog:["catalog","orders"],ctStats:["catalog"],ctUnlisted:["catalog"],ctDemand:["catalog"],ctHist:["catalog"],ctAlt:["catalog"],ctSugg:["catalog"]};
+  haulStops:["haul","projects","situation"],haulDays:["haul"],siteDays:["projects"],pmProj:["projects"],pmSched:["projects"],crewDay:["projects"],removedPeople:["people"],permits:["permits","projects"],locates:["permits"],scope:["projects","permits"],dtix:["projects","situation"],pcosts:["projects"],idleDay:["fuel"],idleSess:["fuel","situation"],idleWho:["fuel"],fiAlerts:["fuel"],stmts:["ledger"],stmtChk:["ledger"],places:["haul"],pyVotes:["haul"],costCodes:["haul"],jobCodeMap:["haul"],codeFrom:["haul"],codeMap:["haul"],geoKinds:["haul"],sdAlerts:["haul","situation"],catalog:["catalog","orders"],ctStats:["catalog"],ctUnlisted:["catalog"],ctDemand:["catalog"],ctHist:["catalog"],ctAlt:["catalog"],ctSugg:["catalog"]};
 function MZivl(name,ms){var need=MZNEED[name];if(!need)return ms;var r=window.MZroomNow||"";return need.indexOf(r)>=0?ms:Math.max(ms*6,3600e3)}
 try{window.MZguard=window.MZguard||{};window.MZguard.ivl=MZivl}catch(e){}
 function MZmul(S){var k=1;try{var r=(S.data.rules||[]).find(function(x){return x.key==="poll_multiplier"});var v=parseFloat(r&&r.value);if(v>=1&&v<=30)k=v}catch(e){}
@@ -146,6 +146,9 @@ function Cm(e){let[t,n]=(0,M.useState)({loading:!0}),[r,l]=(0,M.useState)(0),mem
   ["permits",600e3,3,()=>He($e("permits_status?select=*&order=crew_no.asc,kind.asc,created_at.desc",c))],
    /* v268 · the 811 / ROW board (parche213); 404 before it runs = failed = the old Permits room */
    ["locates",300e3,3,()=>He(Gi("locate_board",{},c).then(LCwrap,LCfail))],
+   /* v292 · the scope: every project's Nearmap lines, areas and pins (parche238), every 10 minutes in Projects and Permits (it
+      changes on Fridays; a change made here reads it again at once); 404 before it runs = Projects → SCOPE says so */
+   ["scope",600e3,3,()=>He(Gi("scope_board",{},c).then(SCwrap,SCfail))],
   ["removedPeople",600e3,3,()=>He($e("people_removed?select=id,name,outcome,removed_by,removed_at,refs&restored_at=is.null&order=removed_at.desc&limit=30",c))],
   ["crewDay",600e3,2,()=>He(go("crew_day_office?select=day,crew_no,name_raw,person,project,location&day=gte."+new Date(Date.now()-120*864e5).toISOString().slice(0,10)+"&order=day.desc",c,4))],
   /* v252 · the crews board reads the trucks: where each Foreman truck worked (payroll_days, the FOREMEN grid's rule) and where every
@@ -183,7 +186,7 @@ function Cm(e){let[t,n]=(0,M.useState)({loading:!0}),[r,l]=(0,M.useState)(0),mem
  const commit=()=>{const d=S.data;try{window.MZrules=d.rules||E0("rules")}catch(x){}if(!alive||!d.orders||!d.fuel)return;
   (0,M.startTransition)(()=>n({loading:!1,fuel:MZmap(S,"fuel",d.fuel,A=>({...A,ts:new Date(A.created_at).getTime()})),orders:MZmap(S,"orders",d.orders,A=>({...A,ts:new Date(A.submitted_at||A.requested_at||A.created_at).getTime()})),
    fuelTest:d.fuelTest||E0("fuelTest"),ev:d.ev||E0("ev"),veh:d.veh||E0("veh"),ppl:d.ppl||E0("ppl"),tickets:d.tickets||E0("tickets"),fleet:d.fleet||E0("fleet"),fleetio:d.fleetio||E0("fleetio"),fleetioOdo:d.fleetioOdo||E0("fleetioOdo"),fleetioLog:d.fleetioLog||E0("fleetioLog"),fuelGps:d.fuelGps||E0("fuelGps"),lastPo:(d.lastPo||E0("lastPo"))[0]||null,unitDay:d.unitDay||E0("unitDay"),oev:d.oev||E0("oev"),
-   rules:d.rules||E0("rules"),pmProj:d.pmProj||E0("pmProj"),pmSched:d.pmSched||E0("pmSched"),crewDay:d.crewDay||E0("crewDay"),crewPat:(window.__mzPat!==d.crewPat&&d.crewPat&&(window.__mzPat=d.crewPat,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzPat||E0("crewPat")),nights:d.nights||E0("nights"),removedPeople:d.removedPeople||E0("removedPeople"),permits:d.permits||E0("permits"),locates:d.locates||E0("locates"),dtix:d.dtix||E0("dtix"),pcosts:d.pcosts||E0("pcosts"),idleDay:d.idleDay||E0("idleDay"),idleSess:d.idleSess||E0("idleSess"),idleWho:d.idleWho||E0("idleWho"),stmts:d.stmts||E0("stmts"),stmtChk:d.stmtChk||E0("stmtChk"),siteDays:d.siteDays||E0("siteDays"),haulDays:d.haulDays||E0("haulDays"),haulStops:d.haulStops||E0("haulStops"),places:d.places||E0("places"),geofences:d.geofences||E0("geofences"),pyVotes:d.pyVotes,costCodes:d.costCodes,jobCodeMap:d.jobCodeMap||E0("jobCodeMap"),codeFrom:d.codeFrom||E0("codeFrom"),codeMap:d.codeMap||E0("codeMap"),truckDrivers:d.truckDrivers||E0("truckDrivers"),dayCodes:d.dayCodes||E0("dayCodes"),jobList:d.jobList||E0("jobList"),geoKinds:d.geoKinds||E0("geoKinds"),spots:(window.__mzSpots!==d.spots&&(window.__mzSpots=d.spots||E0("spots"),setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzSpots),jobPlaces:(window.__mzCrew!==d.crewDay&&(window.__mzCrew=d.crewDay,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs!==d.jobPlaces&&(window.__mzJobs=d.jobPlaces,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs),stationStops:d.stationStops||E0("stationStops"),ledger:d.ledger||E0("ledger"),poLog:d.poLog||E0("poLog"),sdAlerts:d.sdAlerts||E0("sdAlerts"),fiAlerts:d.fiAlerts||E0("fiAlerts"),appLive:d.appLive||E0("appLive"),catalog:d.catalog,ctStats:d.ctStats||E0("ctStats"),ctUnlisted:d.ctUnlisted||E0("ctUnlisted"),ctDemand:d.ctDemand||E0("ctDemand"),ctHist:d.ctHist||E0("ctHist"),ctAlt:d.ctAlt||E0("ctAlt"),ctSugg:d.ctSugg||E0("ctSugg"),sync:S.sync||Date.now(),err:S.err||""}))};
+   rules:d.rules||E0("rules"),pmProj:d.pmProj||E0("pmProj"),pmSched:d.pmSched||E0("pmSched"),crewDay:d.crewDay||E0("crewDay"),crewPat:(window.__mzPat!==d.crewPat&&d.crewPat&&(window.__mzPat=d.crewPat,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzPat||E0("crewPat")),nights:d.nights||E0("nights"),removedPeople:d.removedPeople||E0("removedPeople"),permits:d.permits||E0("permits"),locates:d.locates||E0("locates"),scope:d.scope||E0("scope"),dtix:d.dtix||E0("dtix"),pcosts:d.pcosts||E0("pcosts"),idleDay:d.idleDay||E0("idleDay"),idleSess:d.idleSess||E0("idleSess"),idleWho:d.idleWho||E0("idleWho"),stmts:d.stmts||E0("stmts"),stmtChk:d.stmtChk||E0("stmtChk"),siteDays:d.siteDays||E0("siteDays"),haulDays:d.haulDays||E0("haulDays"),haulStops:d.haulStops||E0("haulStops"),places:d.places||E0("places"),geofences:d.geofences||E0("geofences"),pyVotes:d.pyVotes,costCodes:d.costCodes,jobCodeMap:d.jobCodeMap||E0("jobCodeMap"),codeFrom:d.codeFrom||E0("codeFrom"),codeMap:d.codeMap||E0("codeMap"),truckDrivers:d.truckDrivers||E0("truckDrivers"),dayCodes:d.dayCodes||E0("dayCodes"),jobList:d.jobList||E0("jobList"),geoKinds:d.geoKinds||E0("geoKinds"),spots:(window.__mzSpots!==d.spots&&(window.__mzSpots=d.spots||E0("spots"),setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzSpots),jobPlaces:(window.__mzCrew!==d.crewDay&&(window.__mzCrew=d.crewDay,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs!==d.jobPlaces&&(window.__mzJobs=d.jobPlaces,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs),stationStops:d.stationStops||E0("stationStops"),ledger:d.ledger||E0("ledger"),poLog:d.poLog||E0("poLog"),sdAlerts:d.sdAlerts||E0("sdAlerts"),fiAlerts:d.fiAlerts||E0("fiAlerts"),appLive:d.appLive||E0("appLive"),catalog:d.catalog,ctStats:d.ctStats||E0("ctStats"),ctUnlisted:d.ctUnlisted||E0("ctUnlisted"),ctDemand:d.ctDemand||E0("ctDemand"),ctHist:d.ctHist||E0("ctHist"),ctAlt:d.ctAlt||E0("ctAlt"),ctSugg:d.ctSugg||E0("ctSugg"),sync:S.sync||Date.now(),err:S.err||""}))};
  const retry=d=>{S.at[d[0]]=Date.now()-Math.max(0,MZivl(d[0],d[1])*(d[0]==="rules"?1:MZmul(S))-6e4)};
  let pp=!1;const emit=(type,detail)=>{try{window.dispatchEvent(new CustomEvent(type,{detail:detail}))}catch(x){}};
  const round=async()=>{if(!alive||busy)return;if(document.hidden&&!S.first){timer=0;return}busy=!0;const forPull=!!S.pullNow;S.pullNow=!1;
@@ -1563,16 +1566,19 @@ function Pj({d:e,now:t,t:tok,onChanged:rf,onOrder:oo,onMap:om}){
   var a5=(0,M.useState)(null),job=a5[0],setJob=a5[1];
   var a6=(0,M.useState)(""),busy=a6[0],setBusy=a6[1];
   var a7=(0,M.useState)({}),fin=a7[0],setFin=a7[1];
+  /* v292 · Projects → SCOPE (SCroom): stays open across rooms for this tab; a ticket's key or #scope opens it */
+  var a8s=(0,M.useState)(SCisOpen),scp=a8s[0],setScp=a8s[1];(0,M.useEffect)(function(){var f=function(){setScp(!0)};window.addEventListener("mz-scope",f);return function(){window.removeEventListener("mz-scope",f)}},[]);
   var minute=Math.floor(t/6e4);
   var m=(0,M.useMemo)(function(){return pm?PJmodel(e,pm,t):null},[pm,e.pmSched,e.crewDay,e.permits,e.dtix,e.pcosts,e.orders,e.fuel,e.ledger,e.siteDays,e.unitDay,e.tickets,e.fleet,e.spots,e.ppl,e.pmProj,e.oev,e.poLog,minute]);
   var choose=function(n,play){try{n?localStorage.setItem(pk,n):localStorage.removeItem(pk)}catch(x){}setCrew(null);setJob(null);setPm(n);if(n&&play&&MZmo)setIntro(!0)};
+  if(scp)return PJh(SCroom,{d:e,t:tok,now:t,onBack:function(){SCopen(!1);setScp(!1)}});
   if(!pm){
     return PJh("div",{className:"room room-projects"},
       PJh("div",{className:"pj-lobby"},PJh("div",{className:"pj-lobby-glow"}),
         PJh("div",{className:"pj-kicker"},"PROJECTS"),PJh("div",{className:"pj-h1 xl"},"Your projects, all in one place."),
         PJh("div",{className:"pj-sub"},"Choose your name. Every crew you manage, every jobsite they work, every order, PO and invoice — and where each crew is right now.")),
       PJh("div",{className:"pj-pick"},pms.length?pms.map(function(n,i){var isCrew=PJcrewPred(e,t),c=ppl.filter(function(p){return isCrew(p)&&PJsame(p.pm,n)&&!(p.same_as&&ppl.some(function(q){return q.name===p.same_as}))}).length;
-        return PJh("button",{key:n,className:"pj-pm",style:{animationDelay:(i*0.05)+"s"},onClick:function(){choose(n,!0)}},PJh("span",{className:"pj-av"},PJini(n)),PJh("b",null,z(n)),PJh("span",{className:"dim"},c?c+" crew"+(c===1?"":"s"):"no crews yet"),PJh("span",{className:"pj-go"},"Enter →"))}):PJh(ve,null,"No project managers yet — in People, give them the role GERENTE.")))}
+        return PJh("button",{key:n,className:"pj-pm",style:{animationDelay:(i*0.05)+"s"},onClick:function(){choose(n,!0)}},PJh("span",{className:"pj-av"},PJini(n)),PJh("b",null,z(n)),PJh("span",{className:"dim"},c?c+" crew"+(c===1?"":"s"):"no crews yet"),PJh("span",{className:"pj-go"},"Enter →"))}):PJh(ve,null,"No project managers yet — in People, give them the role GERENTE.")),SCentry(e,function(){SCopen(!0);setScp(!0)}))}
   var finOf=function(j,d){var k=pm+"|"+j;return fin[k]!==void 0?fin[k]:d||""};
   var hideJob=async function(j,on){if(on&&!(await MZconfirm("Remove "+j+" from "+z(pm)+"'s projects?\n\nIt comes off this board only. Orders, fuel and GPS history stay, and it can come back from the list below the jobsites.")))return;
     try{await Vr(vt+"/rest/v1/pm_projects?on_conflict=pm,jobsite",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({pm:pm,jobsite:j,hidden:!!on,updated_at:new Date().toISOString()})},tok.access_token);
@@ -1603,7 +1609,7 @@ function Pj({d:e,now:t,t:tok,onChanged:rf,onOrder:oo,onMap:om}){
           PJh("span",{className:"pj-chip"},PJh(ae,{c:m.waiting.length?_.amber:_.faint}),m.waiting.length+" waiting on a decision"),
           PJh("span",{className:"pj-chip"},PJh(ae,{c:m.al.length?_.red:_.faint}),m.al.length+" need attention")),
         m.coming.length?PJh("div",{className:"pj-coming"},m.coming.map(function(x,i){return PJh("span",{key:i,className:"pj-chip",title:x.why||""},PJh(ae,{c:x.c}),z(x.n)+" "+x.t)})):null,
-        PJh("div",{className:"pj-actions"},PJh("button",{className:"btn primary",onClick:function(){setEdit(!0)}},m.team.length?"Edit my crews":"Add my crews"),PJh("button",{className:"btn",onClick:function(){choose(pm,!0)}},"Replay intro"),PJh("button",{className:"btn",onClick:function(){choose("")}},"Switch PM"))),
+        PJh("div",{className:"pj-actions"},PJh("button",{className:"btn primary",onClick:function(){setEdit(!0)}},m.team.length?"Edit my crews":"Add my crews"),PJh("button",{className:"btn",onClick:function(){choose(pm,!0)}},"Replay intro"),PJh("button",{className:"btn",onClick:function(){choose("")}},"Switch PM"),PJh("button",{className:"btn",onClick:function(){SCopen(!0);setScp(!0)},title:"Every project's scope lines, areas and pins"},"Scope"))),
       PJh("div",{className:"pj-hero-r"},m.team.length?PJh(PJmap,{crews:m.crews,jobs:m.jl,colorOf:m.colorOf,sig:sig}):PJh("div",{className:"pj-map empty"},"Your crews will show up here, live."))),
     m.team.length?PJh("div",{className:"strip"},
       PJh(K,{label:"ORDERED · THIS MONTH",value:H(sum(m.oM,function(o){return o.est_total})),sub:m.oM.length+" orders · "+m.oM.filter(function(o){return o.po}).length+" POs issued",big:!0}),
@@ -1745,7 +1751,7 @@ function HLmap(p){var box=(0,M.useRef)(null),map=(0,M.useRef)(null),lay=(0,M.use
     var ro=window.ResizeObserver?new ResizeObserver(function(){try{map.current&&map.current.invalidateSize()}catch(x){}}):null;ro&&ro.observe(box.current);
     return function(){ro&&ro.disconnect();window.removeEventListener("mz-theme",th);ly.off();Object.keys(HLREG).forEach(function(k){if(HLREG[k]===map.current)delete HLREG[k]});/* v287 · closed while it zooms: Leaflet's zoom timer would run on the removed map */try{map.current._animatingZoom=!1;map.current.remove()}catch(x){}map.current=null}},[]);
   (0,M.useEffect)(function(){var L=window.L;if(!L||!map.current)return;var g=lay.current;g.clearLayers();var pts=[],mk={};map.current._mzStops=mk;if(p.view!==void 0)HLREG[p.view]=map.current;
-    /* v268 · areas: polygons (an 811 work area) */(p.areas||[]).forEach(function(a){(a.rings||[]).forEach(function(r){if(!r||r.length<3)return;var pg=L.polygon(r,{color:a.color||"var(--accent)",weight:a.weight||2,fillColor:a.color||"var(--accent)",fillOpacity:a.fill!=null?a.fill:.12,dashArray:a.dash||null}).addTo(g);if(a.tip)pg.bindTooltip(a.tip,{className:"tip"});r.forEach(function(q){pts.push(q)})})});
+    /* v268 · areas: polygons (an 811 work area) */(p.areas||[]).forEach(function(a){(a.rings||[]).forEach(function(r){if(!r||r.length<3)return;var pg=L.polygon(r,{color:a.color||"var(--accent)",weight:a.weight||2,fillColor:a.color||"var(--accent)",fillOpacity:a.fill!=null?a.fill:.12,dashArray:a.dash||null}).addTo(g);if(a.tip)pg.bindTooltip(a.tip,{className:"tip"});/* v292 · nofit: drawn, but the map fits without it (the scope near an 811 ticket) */if(!a.nofit)r.forEach(function(q){pts.push(q)})})});
     (p.places||[]).forEach(function(pl){if(!pl.lat)return;var c=HLcol(pl.kind);L.circleMarker([pl.lat,pl.lon],{radius:pl.kind==="jobsite"?4:5,color:c,weight:1.5,fillColor:c,fillOpacity:.35}).addTo(g).bindTooltip("<b>"+pl.name+"</b><br>"+HLlab(pl.kind),{className:"tip"})});
     (p.trails||[]).forEach(function(tr){if(tr.pts&&tr.pts.length>1){L.polyline(tr.pts,{color:tr.color,weight:tr.weight||3,opacity:tr.opacity||.85,lineJoin:"round",dashArray:tr.dash||null}).addTo(g);/* v277 · a hover on a route names its truck (a clear 14 px line over the 3 px one) */if(tr.tip)L.polyline(tr.pts,{color:tr.color,weight:14,opacity:0}).addTo(g).bindTooltip(tr.tip,{className:"tip",sticky:!0});if(p.fitTrails)tr.pts.forEach(function(q){pts.push(q)})}});
     (p.route||[]).forEach(function(r,i,a){if(i>0)L.polyline([[a[i-1].lat,a[i-1].lon],[r.lat,r.lon]],{color:"#0A84FF",weight:3,dashArray:"6 6",opacity:.95}).addTo(g);
@@ -4545,7 +4551,7 @@ function MZjTick(){var s=(0,M.useState)(0),b=s[1];(0,M.useEffect)(function(){var
       try{window.__mzFuelFocus=jm[1]!=="fuelpo"?null:/^f\d+$/.test(jm[2])?{po:jm[2].toUpperCase(),view:"pos",at:jw.at,ttl:12e4}:{id:jm[2],view:"pos",at:jw.at,ttl:12e4}}catch(x){}
       MZjump=jm[1]==="fuelpo"?null:jw}
     else if(Date.now()-MZjAt<5e3){try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}return}/* the worker's fallback for older pages, right after this page opened the exact link */
-    else if(h==="dump"||h==="dumps"||h==="haul-dump"){room="haul";side="dump"}else if(h==="truckers"||h==="haul-truckers"){room="haul";side="truckers"}else if(h==="foremen"||h==="haul-foremen"||h==="payroll"){room="haul";side="foremen"}else if(h==="dispatch"||h==="haul/dispatch"||h==="haul-dispatch"||/^haul\/dispatch\/h\d{1,7}$/.test(h)){room="haul";side="dispatch";if(/\/h\d/.test(h))DSpendSeek={k:"dispatch",req:h.split("/")[2].toUpperCase(),at:Date.now()}}else if(h==="live"||h==="feed")room="situation";else if(h==="idle"||h==="foreman-idle"){room="fuel";try{window.__mzFuelFocus={view:"idle",at:Date.now()}}catch(x){}}else if(ROOMS.indexOf(h)>=0)room=h;
+    else if(h==="dump"||h==="dumps"||h==="haul-dump"){room="haul";side="dump"}else if(h==="truckers"||h==="haul-truckers"){room="haul";side="truckers"}else if(h==="foremen"||h==="haul-foremen"||h==="payroll"){room="haul";side="foremen"}else if(h==="dispatch"||h==="haul/dispatch"||h==="haul-dispatch"||/^haul\/dispatch\/h\d{1,7}$/.test(h)){room="haul";side="dispatch";if(/\/h\d/.test(h))DSpendSeek={k:"dispatch",req:h.split("/")[2].toUpperCase(),at:Date.now()}}else if(h==="scope"||h==="projects/scope"){room="projects";SCopen(!0)}else if(h==="live"||h==="feed")room="situation";else if(h==="idle"||h==="foreman-idle"){room="fuel";try{window.__mzFuelFocus={view:"idle",at:Date.now()}}catch(x){}}else if(ROOMS.indexOf(h)>=0)room=h;
     if(!room)return;try{localStorage.setItem("muniz_ops_room",room);if(side)localStorage.setItem("muniz_haul_side",side)}catch(x){}
     try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
     setTimeout(function(){try{window.dispatchEvent(new CustomEvent("mz-go",{detail:room}));if(side)window.dispatchEvent(new CustomEvent("mz-haul-side",{detail:side}));if(jw){window.dispatchEvent(new CustomEvent("mz-jump",{detail:jw}));window.dispatchEvent(new CustomEvent("mz-force",{detail:jl}))}}catch(x){}},0)};
@@ -5515,7 +5521,7 @@ function LCextText(ps){var rows=ps.map(function(p){return[LCpermitWhere(p),p.per
 var LCmemoC=null;function LCmemo(){return LCmemoC||(LCmemoC=M.memo(LCroom))}
 function LCgate(p){var b=LCboard(p.d);
   return PJh(s.Fragment,null,LCrd.err==="failed"?PJh("div",{className:"lc-line amber lc-rderr"},"The 811 / ROW board could not be read just now. Trying again."):null,
-    b?PJh(LCmemo(),{b:b,t:p.t}):PJh(PMroom,p))}
+    b?PJh(LCmemo(),{b:b,t:p.t,sc:SCboard(p.d)}):PJh(PMroom,p))}
 /* an unread ticket number the office pasted can be taken back (6c S4) */
 async function LCremove(n,tok){try{await Gi("locate_ticket_set",{p_number:n,p:{remove:!0}},tok);MZtoast("Removed "+n,"ok");MZforce(["locates"])}catch(x){MZtoast(LCerr(x),"err",8000)}}
 function LCchip(st){return PJh("span",{className:"lc-chip"+(st[1]?" "+st[1]:"")},st[0])}
@@ -5537,7 +5543,7 @@ function LCroom(p){var b=p.b,tok=p.t,c=(0,M.useMemo)(function(){return LCcalc(b)
   var num=function(k,n,label,sub,tone){return PJh("button",{key:k,className:"lc-num"+(n?" "+tone:"")+(focus===k&&tab==="today"?" on":""),onClick:function(){show(k)},title:"Show the rows behind this number"},
     PJh("b",null,n),PJh("span",null,label),sub?PJh("i",null,sub):null)};
   var nv=LCnever(b),src=b.sources||[],stubN=Math.max(0,((b.counts&&b.counts.stubs)||0)-c.stubs.filter(function(t){return(!t.src||t.src==="office")&&!t.not_found}).length);/* the ones listed under the paste box are not "earlier" numbers */
-  var ctx={b:b,c:c,t:tok,open:open,toPaste:toPaste};
+  var ctx={b:b,c:c,t:tok,open:open,toPaste:toPaste,sc:p.sc};
   var tabs=[["today","TODAY",c.todo.length],["tickets","TICKETS",c.tickets.length],["permits","PERMITS",c.permits.length],["crews","CREWS",null],["damages","DAMAGES",(b.damages||[]).length],["next","NEXT WEEK",(b.next_week||[]).length]];
   return PJh("div",{className:"lc-room"},
     PJh("section",{className:"panel lc-head"},
@@ -5728,6 +5734,8 @@ function LCtWin(p){var t=p.tk,ctx=p.ctx,b=ctx.b,c=ctx.c,today=c.today,[busy,setB
   var chain=t.head?(b.tickets||[]).filter(function(x){return x.head===t.head}).sort(function(a,x){return(a.chain_no||0)-(x.chain_no||0)}):[t];
   var ans=(t.answers||[]).slice().sort(LCbyFac),sil={};(t.silent||[]).forEach(function(s){sil[s.code]=s});
   var d3=LCadd(today,-2),bb=t.bbox,stops=[],ring=t.ring&&t.ring.length>2?t.ring:bb?[[bb[0],bb[1]],[bb[0],bb[3]],[bb[2],bb[3]],[bb[2],bb[1]]]:null;
+  /* v292 · the scope near the ticket (SCnear: its box within the crew-stop margin of the ticket's) on the map, a key under it */
+  var scN=SCnear(ctx.sc,bb||SCboxOf(ring)),scM=SCforMap(scN,ctx.sc);
   (b.crews||[]).forEach(function(cr){if(cr.day<d3)return;(cr.places||[]).forEach(function(pl){if(pl.lat==null)return;
     var on=pl.ticket===t.number,near=bb&&pl.lat>=bb[0]-.0015&&pl.lat<=bb[2]+.0015&&pl.lon>=bb[1]-.0018&&pl.lon<=bb[3]+.0018;
     if(on||near)stops.push({lat:pl.lat,lon:pl.lon,name:LCunit(cr)+" · "+LCday(cr.day)+" · "+HLmin(pl.min)+" · "+LCplace(pl),kind:on?"lcon":"lcoff"})})});
@@ -5756,8 +5764,9 @@ function LCtWin(p){var t=p.tk,ctx=p.ctx,b=ctx.b,c=ctx.c,today=c.today,[busy,setB
         ans.map(function(a,i){var s=sil[a.code],ok=/^(Located|Clear)$/i.test(a.action||""),un=!ok&&!!s&&a.usual!=="NEVER"&&a.usual!=="RARELY";/* 6e E2: silence is normal for a group that never or rarely answers */
           return PJh("div",{key:i,className:"lc-ans"+(un?" amber":ok?"":" grey")},PJh("b",null,a.name),PJh("span",null,a.fac||""),PJh("span",{className:"lc-aa"},(a.action||"no answer yet")+(a.at?" · "+LCdayS(a.at):"")),
             PJh("i",null,a.usual?LCUSUAL[a.usual]||"":""))})):null,
-      ring?PJh("div",{key:"map",className:"lc-blk"},PJh("div",{className:"lc-bh"},"WORK AREA + CREW STOPS OF THE LAST 3 DAYS · "+stops.length),
-        PJh(HLmap,{className:"lc-map",areas:[{rings:[ring],tip:"Work area · "+t.number}],places:stops,sig:t.number+"|"+stops.length+"|"+ring.length,view:t.number,maxZoom:18})):null],
+      ring?PJh("div",{key:"map",className:"lc-blk"},PJh("div",{className:"lc-bh"},"WORK AREA + CREW STOPS OF THE LAST 3 DAYS · "+stops.length+(scN.length?" · SCOPE "+scN.length:"")),
+        PJh(HLmap,{className:"lc-map",areas:[{rings:[ring],tip:"Work area · "+t.number,dash:scN.length?"7 5":null}].concat(scM.areas),places:stops,trails:scM.trails,labels:scM.labels,sig:t.number+"|"+stops.length+"|"+ring.length+"|"+scM.sig,view:t.number,maxZoom:18}),
+        scN.length?SCkey(scN,ctx.sc):null):null],
     foot:[LCbtnA(LCtx(t.number),"OPEN IN TEXAS811","primary"),
       PJh("button",{key:"cp",className:"btn sm",onClick:function(){LCcopy(LCtx(t.number),"Link copied")}},"COPY LINK"),
       t.status==="LIVE"&&t.ours!==!1?PJh("button",{key:"lp",className:"btn sm",disabled:!!busy,onClick:lapse},t.lapse_ok?"KEEP IT":"LET IT LAPSE"):null,
@@ -5841,6 +5850,302 @@ function LCsrchT(p){return PJh(UmSec,{go:p.go,label:"811 TICKETS",n:p.rows.lengt
   PJh("span",{className:"mono"},t.number),PJh("span",{className:"rf"},LCsite(t)),PJh("span",{className:"dim"},t.contact?"PM "+z(t.contact):""),LCchip(LCtStat(t,p.today)))}))}
 function LCsrchP(p){return PJh(UmSec,{go:p.go,label:"ROW PERMITS",n:p.rows.length,room:"permits"},p.rows.map(function(x){return PJh(UmRow,{key:x.id,onClick:function(){MZseekW={k:"permits",permit:x.id,at:Date.now()};p.go("permits")}},
   PJh("span",{className:"mono"},x.permit||"no number"),PJh("span",{className:"rf"},LCpermitWhere(x)),PJh("span",{className:"dim"},x.end?"ends "+LCday(x.end):""),LCchip(LCpStat(x,p.today)))}))}
+
+/* ===== SCOPE (v292) · the Nearmap scope lines, areas and pins in the Command Center (parche238) =================================
+   Tito, Dec 3: the red / blue / green scope that Enrique Chapa updates at the Friday 7 AM ops meeting, next to the 811 tickets and
+   the crew stops. "Option B": the scope is kept here and each project's Nearmap file is brought in once (25 projects); anyone with
+   the Command Center changes it; no cost code. One board, rpc/scope_board (every project, every item not taken off), read every
+   10 minutes while Projects or Permits is open (MZNEED), at once after a change made here (MZforce "scope").
+   - Projects → SCOPE (SCroom): the projects with their feet not started / in progress / done; a project's items on the map; click
+     items (or Shift + drag, or PICK BY BOX) to pick them, then NOT STARTED / IN PROGRESS / DONE (rpc/scope_status_set). The new
+     status shows at once (SCmodel's overlay) and stays until the board brings it back.
+   - BRING IN NEARMAP FILES (SCimport): every file is a dry run first (scope_import p_save false: what it would bring, nothing
+     written), then BRING IN saves them one by one. A shape of another color (or none, a GeoJSON export) comes in as Not started
+     unless the office picks another status or Skip; a file that names no project asks for its name.
+   - The 811 ticket window (LCtWin) draws the scope whose box is within the window's crew-stop margin of the ticket (SCnear), with
+     a key that opens the project here.
+   Phones see everything and change nothing (the office computer does: SCuseWide). Colors: the vivid set (--red-f, --blue-f,
+   --green-f), Nearmap's own red / blue / green. Next: drawing (v293), the weekly history and the Live map's SCOPE layer (v294). */
+var SCrd={err:null};
+function SCwrap(b){if(!b||typeof b!=="object"||Array.isArray(b)||!Array.isArray(b.items)||!Array.isArray(b.projects)){SCrd.err="failed";return b}
+  /* without the read's own time, so an unchanged board is the same list again (MZkeep) and nothing redraws */
+  SCrd.err=null;var c=Object.assign({},b);delete c.at;return[c]}
+function SCfail(x){var q=String(x&&x.message||x);SCrd.err=(x&&x.status===404)||/PGRST202|Could not find the function/i.test(q)?"missing":"failed";
+  var e=new Error(SCrd.err==="missing"?"Scope not installed yet":"Scope not read just now");e.status=x&&x.status;throw e}
+function SCboard(e){var a=e&&e.scope;return Array.isArray(a)&&a[0]&&Array.isArray(a[0].items)&&Array.isArray(a[0].projects)?a[0]:null}
+function SCerr(x){var q=String(x&&x.message||x);try{q=JSON.parse(q).message||q}catch(y){}
+  if(/PGRST202|schema cache/i.test(q)&&/scope_/i.test(q))return"The scope is not installed yet (parche238).";return q.slice(0,240)}
+/* Projects → SCOPE stays open across rooms for this tab (a ticket's key opens it from Permits; #scope too) */
+function SCisOpen(){try{return sessionStorage.getItem("muniz_scope_open")==="1"}catch(x){return!1}}
+function SCopen(on,pid){try{on?sessionStorage.setItem("muniz_scope_open","1"):sessionStorage.removeItem("muniz_scope_open");if(pid)localStorage.setItem("muniz_scope_pid",String(pid))}catch(x){}
+  if(on)setTimeout(function(){try{window.dispatchEvent(new Event("mz-scope"))}catch(x){}},0)}
+function SCgo(pid){SCopen(!0,pid);try{window.dispatchEvent(new CustomEvent("mz-go",{detail:"projects"}))}catch(x){}}
+/* the Nearmap photo under a project's items: on unless the office switched the map back to MAP (remembered in this browser) */
+function SCphoto(v){try{if(v!==void 0)localStorage.setItem("muniz_scope_photo",v);return localStorage.getItem("muniz_scope_photo")||"1"}catch(x){return"1"}}
+function SCphotoOn(m){try{var ly=m._mzLy;if(!ly||m.hasLayer(ly.near))return;var lab=[].slice.call(m.getContainer().querySelectorAll(".leaflet-control-layers-base label")).filter(function(l){return/NEARMAP/.test(l.textContent)})[0];
+  var i=lab&&lab.querySelector("input");i&&i.click()}catch(x){}}
+
+var SCST={not_started:{k:"not_started",up:"NOT STARTED",lab:"Not started",c:"red"},in_progress:{k:"in_progress",up:"IN PROGRESS",lab:"In progress",c:"blue"},done:{k:"done",up:"DONE",lab:"Done",c:"green"}},
+  SCKS=["not_started","in_progress","done"],SCKIND={line:"Line",area:"Area",pin:"Pin"};
+function SCs(k){return SCST[k]||SCST.not_started}
+function SCfill(k){return"var(--"+SCs(k).c+"-f)"}
+var SCnf=new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+function SCn(v){return SCnf.format(Math.round(Number(v)||0))}
+function SCname(it){return it.name||(SCKIND[it.kind]||"Item")+" "+it.id}
+function SCks(it){return it.kind==="line"?"Line · "+SCn(it.length_ft)+" ft":it.kind==="area"?"Area · "+SCn(it.area_sqft)+" sq ft":"Pin"}
+function SCesc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function SCwho(it){var n=String(it.status_by_name||it.status_by||"").trim();if(!n)return"";if(n.indexOf("@")>0)n=n.split("@")[0].replace(/[._-]+/g," ");return z(n)}
+function SCtoday(){return LCdfC.format(Date.now())}
+function SCsince(it){return it.status_at?LCwhen(it.status_at,SCtoday()):""}
+function SCtip(it,pn){var st=SCs(it.status),who=SCwho(it),since=SCsince(it);
+  return"<b>"+SCesc(SCname(it))+"</b>"+(pn?" · "+SCesc(pn):"")+"<br>"+SCesc(SCks(it))+"<br>"+SCesc(st.lab+(since?" since "+since:"")+(who?" · "+who:""))}
+function SCll(c){return[+c[1],+c[0]]}
+function SCpts(it){var g=it.geom||{},c=g.coordinates;if(!c)return[];if(g.type==="LineString")return c.map(SCll);if(g.type==="Polygon")return(c[0]||[]).map(SCll);if(g.type==="Point")return[SCll(c)];return[]}
+/* a round area as a ring of 48 points (the 811 map draws rings) */
+function SCring(lat,lon,r){var out=[],R=6371008.8,k=180/Math.PI;for(var i=0;i<48;i++){var a=i/48*2*Math.PI;out.push([lat+r*Math.cos(a)/R*k,lon+r*Math.sin(a)/(R*Math.cos(lat/k))*k])}return out}
+function SCbounds(items){var s=90,w=180,n=-90,e=-180,any=!1;(items||[]).forEach(function(it){var x=it.bbox;if(!x||x[0]==null)return;any=!0;s=Math.min(s,x[0]);w=Math.min(w,x[1]);n=Math.max(n,x[2]);e=Math.max(e,x[3])});return any?[[s,w],[n,e]]:null}
+/* an item touches a box (south, west, north, east): a point of it inside, an edge across it, or the box inside an area */
+function SCsegBox(a,b,s,w,n,e){var x0=+a[0],y0=+a[1],dx=b[0]-x0,dy=b[1]-y0,t0=0,t1=1,P=[-dx,dx,-dy,dy],Q=[x0-w,e-x0,y0-s,n-y0];
+  for(var i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return!1}else{var r=Q[i]/P[i];if(P[i]<0){if(r>t1)return!1;if(r>t0)t0=r}else{if(r<t0)return!1;if(r<t1)t1=r}}}return!0}
+function SCinPoly(x,y,r){var inside=!1;for(var i=0,j=r.length-1;i<r.length;j=i++){var xi=+r[i][0],yi=+r[i][1],xj=+r[j][0],yj=+r[j][1];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}return inside}
+function SChit(it,s,w,n,e){var g=it.geom||{},c=g.coordinates;if(!c)return!1;var inb=function(q){return+q[1]>=s&&+q[1]<=n&&+q[0]>=w&&+q[0]<=e};
+  if(g.type==="Point"){if(inb(c))return!0;if(!it.radius_m)return!1;var lat=+c[1],lon=+c[0],dy=Math.max(s-lat,0,lat-n)*111195,dx=Math.max(w-lon,0,lon-e)*111195*Math.cos(lat*Math.PI/180);return Math.sqrt(dx*dx+dy*dy)<=+it.radius_m}
+  var pts=g.type==="LineString"?c:g.type==="Polygon"?c[0]:null,i;if(!pts||!pts.length)return!1;
+  for(i=0;i<pts.length;i++)if(inb(pts[i]))return!0;
+  for(i=1;i<pts.length;i++)if(SCsegBox(pts[i-1],pts[i],s,w,n,e))return!0;
+  return g.type==="Polygon"&&SCinPoly((w+e)/2,(s+n)/2,pts)}
+function SCord(a,b){return String(a.name||"").localeCompare(String(b.name||""),"en",{numeric:!0})||a.id-b.id}
+/* the board as the screens use it: projects not archived, items with the status just set (pend) until the board brings it back,
+   each project's items, and feet / square feet / pins by status (worked out here, so a click shows in the totals at once) */
+function SCzero(){return{not_started:0,in_progress:0,done:0,total:0}}
+function SCmodel(b,pend){var w={projects:[],items:[],byP:{},sum:{},names:{},tot:{line:SCzero(),area:SCzero(),pin:SCzero(),n:0}};if(!b)return w;
+  w.projects=(b.projects||[]).filter(function(x){return!x.archived});w.projects.forEach(function(x){w.names[x.id]=x.name;w.byP[x.id]=[];w.sum[x.id]={line:SCzero(),area:SCzero(),pin:SCzero(),n:0,last:null,lastIt:null}});
+  (b.items||[]).forEach(function(it){var pd=pend&&pend[it.id],x=pd&&pd[0]!==it.status?Object.assign({},it,{status:pd[0]}):it,s=w.sum[x.project_id];if(!s)return;
+    w.items.push(x);w.byP[x.project_id].push(x);var k=SCST[x.status]?x.status:"not_started",v=x.kind==="line"?+x.length_ft||0:x.kind==="area"?+x.area_sqft||0:1,o=x.kind==="line"?s.line:x.kind==="area"?s.area:s.pin,t=x.kind==="line"?w.tot.line:x.kind==="area"?w.tot.area:w.tot.pin;
+    o[k]+=v;o.total+=v;t[k]+=v;t.total+=v;s.n++;w.tot.n++;if(x.status_at&&(!s.last||x.status_at>s.last)){s.last=x.status_at;s.lastIt=x}});
+  w.projects.forEach(function(x){w.byP[x.id].sort(SCord)});return w}
+function SCbar(o){return PJh("span",{className:"sc-bar",role:"img","aria-label":SCn(o.done)+" done, "+SCn(o.in_progress)+" in progress, "+SCn(o.not_started)+" not started"},
+  o.total?SCKS.map(function(k){return o[k]?PJh("i",{key:k,className:SCs(k).c,style:{flexGrow:o[k]}}):null}):null)}
+function SCline(s){var l=s.line,a=s.area,p=s.pin,out=[];
+  if(l.total)out.push(SCn(l.done)+" of "+SCn(l.total)+" ft done");
+  if(a.total)out.push(LCplural(s.areaN||0,"area")+" ("+SCn(a.done)+" of "+SCn(a.total)+" sq ft done)");
+  if(p.total)out.push(SCn(p.done)+" of "+LCplural(p.total,"pin")+" done");
+  return out.join(" · ")||"nothing on the map yet"}
+function SCwide(){try{return matchMedia("(min-width: 761px)").matches}catch(x){return!0}}
+function SCuseWide(){var a=(0,M.useState)(SCwide),w=a[0],setW=a[1];
+  (0,M.useEffect)(function(){var mq;try{mq=matchMedia("(min-width: 761px)")}catch(x){return}var f=function(){setW(mq.matches)};
+    mq.addEventListener?mq.addEventListener("change",f):mq.addListener(f);return function(){mq.removeEventListener?mq.removeEventListener("change",f):mq.removeListener(f)}},[]);return w}
+
+/* the Projects lobby's door to SCOPE */
+function SCentry(e,open){var b=SCboard(e),w=b?SCmodel(b,null):null,t=w&&w.tot.line;
+  return PJh("button",{className:"panel sc-entry",onClick:open},
+    PJh("span",{className:"sc-entry-k"},"SCOPE"),
+    PJh("b",null,"The scope of every project on the map"),
+    PJh("span",{className:"dim"},!w?"Lines, areas and pins in red, blue and green: not started, in progress, done":w.projects.length?LCplural(w.projects.length,"project")+(t.total?" · "+SCn(t.done)+" of "+SCn(t.total)+" ft done":""):"No scope yet: bring in each project's Nearmap file"),
+    t&&t.total?SCbar(t):null,
+    PJh("span",{className:"pj-go"},"Open →"))}
+
+/* one map for a project's scope: every item in its status color; picked items wear a white edge; a click picks (office computer) */
+function SCmap(p){var box=(0,M.useRef)(null),map=(0,M.useRef)(null),lay=(0,M.useRef)(null),reg=(0,M.useRef)({}),cb=(0,M.useRef)(p),fitK=(0,M.useRef)(void 0);cb.current=p;
+  (0,M.useEffect)(function(){var L=window.L;if(!L||!box.current||map.current)return;
+    var m=map.current=L.map(box.current,{zoomControl:!1,attributionControl:!1,boxZoom:!1,scrollWheelZoom:!0,maxZoom:21}).setView([30.3,-97.74],11);
+    var ly=MZlayers(L,m,{op:.85}),th=function(){ly.theme(MZTHEME)};window.addEventListener("mz-theme",th);
+    L.control.zoom({position:"bottomright"}).addTo(m);lay.current=L.layerGroup().addTo(m);
+    /* the photo or the map: remembered when the person picks it in the switch (not when MZlayers goes back to MAP by itself
+       after 3 idle minutes); the picked items' edge follows what is under them (.photo: white; the map: the theme's ink) */
+    var el=m.getContainer(),st=null,rect=null;
+    var pref=function(ev){var t=ev.target;if(!t||t.type!=="radio"||!t.closest||!t.closest(".leaflet-control-layers-base"))return;var lab=t.closest("label");SCphoto(/NEARMAP/.test(lab&&lab.textContent||"")?"1":"0")};
+    var photo=function(){setTimeout(function(){try{box.current&&box.current.classList.toggle("photo",!!(ly.near&&m.hasLayer(ly.near)))}catch(x){}},0)};
+    el.addEventListener("change",pref,!0);m.on("baselayerchange",photo);
+    /* pick by box: Shift + drag, or a drag while PICK BY BOX is on (the map does not pan then) */
+    var down=function(ev){if(ev.button!==0||!cb.current.edit||!(cb.current.box||ev.shiftKey))return;if(ev.target&&ev.target.closest&&ev.target.closest(".leaflet-control"))return;
+      ev.preventDefault();ev.stopPropagation();m.dragging.disable();st=m.mouseEventToLatLng(ev);rect=L.rectangle(L.latLngBounds(st,st),{color:"var(--accent)",weight:1.5,dashArray:"5 4",fillColor:"var(--accent)",fillOpacity:.08,interactive:!1}).addTo(m)};
+    var move=function(ev){if(st&&rect)rect.setBounds(L.latLngBounds(st,m.mouseEventToLatLng(ev)))};
+    var up=function(ev){if(!st)return;var a=st,bb=L.latLngBounds(a,m.mouseEventToLatLng(ev));st=null;rect&&m.removeLayer(rect);rect=null;m.dragging.enable();
+      if(m.latLngToContainerPoint(bb.getNorthWest()).distanceTo(m.latLngToContainerPoint(bb.getSouthEast()))>6&&cb.current.onBox)cb.current.onBox(bb.getSouth(),bb.getWest(),bb.getNorth(),bb.getEast())};
+    el.addEventListener("mousedown",down,!0);window.addEventListener("mousemove",move);window.addEventListener("mouseup",up);
+    setTimeout(function(){try{m.invalidateSize()}catch(x){}},90);
+    var ro=window.ResizeObserver?new ResizeObserver(function(){try{map.current&&map.current.invalidateSize()}catch(x){}}):null;ro&&ro.observe(box.current);
+    return function(){ro&&ro.disconnect();el.removeEventListener("change",pref,!0);el.removeEventListener("mousedown",down,!0);window.removeEventListener("mousemove",move);window.removeEventListener("mouseup",up);
+      window.removeEventListener("mz-theme",th);ly.off();try{m._animatingZoom=!1;m.remove()}catch(x){}map.current=null}},[]);
+  (0,M.useEffect)(function(){var L=window.L,m=map.current;if(!L||!m)return;var g=lay.current,P=cb.current,sel=P.sel||{},R={};g.clearLayers();
+    (P.items||[]).forEach(function(it){var on=!!sel[it.id],col=SCfill(it.status),gg=it.geom||{},c=gg.coordinates,hit;if(!c)return;
+      if(it.kind==="line"){var ll=c.map(SCll);
+        if(on)L.polyline(ll,{color:"var(--sc-halo)",weight:11,opacity:.95,lineCap:"round",lineJoin:"round",interactive:!1}).addTo(g);
+        L.polyline(ll,{color:col,weight:on?6:4,opacity:.95,lineCap:"round",lineJoin:"round",interactive:!1}).addTo(g);
+        hit=L.polyline(ll,{color:col,weight:18,opacity:0,lineCap:"round"}).addTo(g)}
+      else if(it.kind==="area"){var sty={color:on?"var(--sc-halo)":col,weight:on?3:2,fillColor:col,fillOpacity:on?.5:.28};
+        hit=(gg.type==="Point"?L.circle([+c[1],+c[0]],Object.assign({radius:+it.radius_m||1},sty)):L.polygon(c.map(function(r){return r.map(SCll)}),sty)).addTo(g)}
+      else hit=L.circleMarker([+c[1],+c[0]],{radius:on?9:7,color:"var(--sc-halo)",weight:on?3:2,fillColor:col,fillOpacity:1}).addTo(g);
+      hit.bindTooltip(SCtip(it,P.pn),{className:"tip",sticky:it.kind!=="pin"});
+      if(P.edit)hit.on("click",function(ev){L.DomEvent.stop(ev);cb.current.onPick&&cb.current.onPick(it.id)});R[it.id]=hit});
+    reg.current=R;
+    /* another project: fit its items, then the Nearmap photo when all of them show from zoom 16 (the photo's own minimum) */
+    if(fitK.current!==P.fitKey){fitK.current=P.fitKey;var bb=SCbounds(P.items);
+      if(bb)try{m.fitBounds(bb,{padding:[36,36],maxZoom:19,animate:!1});if(m.getZoom()>=16&&SCphoto()!=="0")SCphotoOn(m)}catch(x){}}},[p.sig]);
+  /* a row of the list below: the map goes to that item and names it */
+  (0,M.useEffect)(function(){var m=map.current,f=p.fly;if(!m||!f)return;var it=(cb.current.items||[]).filter(function(x){return x.id===f.id})[0],bb=it&&SCbounds([it]);if(!bb)return;
+    try{var ly=m._mzLy;ly&&(ly.touched=Date.now());m.fitBounds(bb,{padding:[60,60],maxZoom:20});var h=reg.current[it.id];h&&setTimeout(function(){try{h.openTooltip(m.getCenter())}catch(x){}},350)}catch(x){}},[p.fly&&p.fly.n]);
+  return PJh("div",{className:"sc-map"+(p.box?" boxing":""),ref:box,"aria-label":"Scope map"})}
+
+function SCroom(p){var b=SCboard(p.d),tok=p.t,wide=SCuseWide();
+  var a1=(0,M.useState)(function(){try{return+localStorage.getItem("muniz_scope_pid")||0}catch(x){return 0}}),pidW=a1[0],setPidW=a1[1];
+  var a2=(0,M.useState)(""),q=a2[0],setQ=a2[1];
+  var a3=(0,M.useState)({}),sel=a3[0],setSel=a3[1];
+  var a4=(0,M.useState)({}),pend=a4[0],setPend=a4[1];
+  var a5=(0,M.useState)(!1),imp=a5[0],setImp=a5[1];
+  var a6=(0,M.useState)(""),busy=a6[0],setBusy=a6[1];
+  var a7=(0,M.useState)(!1),boxOn=a7[0],setBoxOn=a7[1];
+  var a8=(0,M.useState)(null),fly=a8[0],setFly=a8[1];
+  var w=(0,M.useMemo)(function(){return SCmodel(b,pend)},[b,pend]);
+  var cur=w.projects.filter(function(x){return x.id===pidW})[0]||w.projects.filter(function(x){return w.sum[x.id].n})[0]||w.projects[0]||null,cid=cur?cur.id:0;
+  var its=cur?w.byP[cid]:[],cs=cur?w.sum[cid]:null,edit=wide;
+  /* a status set here stays on screen until the board brings it back (or 2 minutes) */
+  (0,M.useEffect)(function(){if(!b)return;var by={};b.items.forEach(function(it){by[it.id]=it.status});
+    setPend(function(o){var n={},ch=!1,now=Date.now();for(var k in o){if(by[k]===o[k][0]||by[k]==null||now-o[k][1]>12e4){ch=!0;continue}n[k]=o[k]}return ch?n:o})},[b]);
+  (0,M.useEffect)(function(){setSel({});setBoxOn(!1)},[cid]);
+  (0,M.useEffect)(function(){var f=function(ev){if(ev.key==="Escape"&&!imp&&!document.querySelector(".mz-modal")){setSel({});setBoxOn(!1)}};window.addEventListener("keydown",f);return function(){window.removeEventListener("keydown",f)}},[imp]);
+  var pick=function(id){setPidW(id);try{localStorage.setItem("muniz_scope_pid",String(id))}catch(x){}};
+  var toggle=function(id){setSel(function(s){var n=Object.assign({},s);if(n[id])delete n[id];else n[id]=1;return n})};
+  var onBox=function(s,w0,n,e){var ids=its.filter(function(it){return SChit(it,s,w0,n,e)}).map(function(it){return it.id});setBoxOn(!1);
+    if(!ids.length){MZtoast("Nothing of this project inside that box","err",3000);return}setSel(function(o){var x=Object.assign({},o);ids.forEach(function(id){x[id]=1});return x})};
+  var ids=its.filter(function(it){return sel[it.id]}).map(function(it){return it.id}),nSel=ids.length;
+  var setStatus=async function(k){if(!nSel||busy)return;var now=Date.now(),list=ids.slice();setBusy(k);
+    setPend(function(o){var n=Object.assign({},o);list.forEach(function(id){n[id]=[k,now]});return n});
+    try{var r=await Gi("scope_status_set",{p_ids:list,p_status:k},tok),ch=r&&r.changed!=null?+r.changed:list.length;
+      MZtoast(ch?LCplural(ch,"item")+" set to "+SCs(k).lab.toLowerCase()+(r&&r.same?" · "+r.same+" already "+(r.same===1?"was":"were"):""):"Already "+SCs(k).lab.toLowerCase(),"ok");
+      setSel({});MZforce(["scope"])}
+    catch(x){setPend(function(o){var n=Object.assign({},o);list.forEach(function(id){delete n[id]});return n});MZtoast(SCerr(x),"err",8000)}
+    finally{setBusy("")}};
+  var ql=q.trim().toLowerCase(),shown=w.projects.filter(function(x){return!ql||String(x.name).toLowerCase().indexOf(ql)>=0});
+  var sig=cid+"|"+its.map(function(it){return it.id+it.status+(it.changed_at||"")}).join(",")+"|"+Object.keys(sel).join(",")+"|"+(edit?1:0);
+  var cnt=function(k){return its.filter(function(it){return it.status===k}).length};
+  var head=PJh("section",{className:"panel sc-head"},
+    PJh("div",{className:"sc-top"},
+      PJh("button",{className:"btn sm",onClick:p.onBack,title:"Back to Projects"},"← PROJECTS"),
+      PJh("span",{className:"sc-eyebrow"},"PROJECTS · SCOPE"),
+      wide&&b?PJh("button",{className:"btn sm primary",onClick:function(){setImp(!0)}},"BRING IN NEARMAP FILES"):null),
+    b&&w.tot.n?PJh("div",{className:"sc-nums"},SCKS.map(function(k){var t=w.tot.line;return PJh("div",{key:k,className:"sc-num "+SCs(k).c},
+      PJh("b",null,SCn(t[k])+" ft"),PJh("span",null,SCs(k).up),PJh("i",null,t.total?Math.round(t[k]/t.total*100)+"% of "+SCn(t.total)+" ft of lines":"no lines yet"))})):null,
+    b?PJh("div",{className:"sc-sub"},w.projects.length?LCplural(w.projects.length,"project")+" · "+LCplural(w.tot.n,"line, area or pin","lines, areas and pins")+(w.tot.area.total?" · "+SCn(w.tot.area.total)+" sq ft of areas":"")+(wide?" · Friday update: pick a project, click its lines, set the status.":""):wide?"No scope yet. Export each project from Nearmap MapBrowser as JSON (the whole project), then bring the files in here, all at once. After that the scope is kept here: Nearmap is no longer needed for it.":"No scope yet. It is brought in from the office computer."):null);
+  if(!b)return PJh("div",{className:"room sc-room"},head,PJh("section",{className:"panel sc-empty"},SCrd.err==="missing"?"The scope is not installed yet (parche238).":SCrd.err==="failed"?"The scope could not be read just now. Trying again.":"Reading the scope…"));
+  return PJh("div",{className:"room sc-room"},head,
+    w.projects.length?PJh("div",{className:"sc-grid"},
+      PJh("section",{className:"panel sc-list","aria-label":"Projects"},
+        PJh("div",{className:"sc-lh"},PJh("input",{className:"inp",placeholder:"Find a project",value:q,"aria-label":"Find a project",onChange:function(ev){setQ(ev.target.value)}})),
+        PJh("div",{className:"sc-rows"},shown.length?shown.map(function(x){var s=w.sum[x.id];return PJh("button",{key:x.id,className:"sc-prow"+(x.id===cid?" on":""),"aria-pressed":x.id===cid,onClick:function(){pick(x.id)}},
+            PJh("b",null,x.name),SCbar(s.line.total?s.line:s.area.total?s.area:s.pin),PJh("span",{className:"sc-pt"},SCline(Object.assign({areaN:w.byP[x.id].filter(function(it){return it.kind==="area"}).length},s))),
+            s.last?PJh("span",{className:"sc-pt"},"Last change "+LCwhen(s.last,SCtoday())+(SCwho(s.lastIt)?" · "+SCwho(s.lastIt):"")):null)}):PJh("div",{className:"empty"},"No project matches"))),
+      PJh("section",{className:"panel sc-main"},
+        PJh("header",{className:"sc-ph"},
+          PJh("div",{className:"sc-pht"},PJh("h2",null,cur.name),PJh("span",{className:"sc-pt"},SCline(Object.assign({areaN:its.filter(function(it){return it.kind==="area"}).length},cs)))),
+          PJh("div",{className:"sc-legend"},SCKS.map(function(k){return PJh("span",{key:k,className:"sc-k "+SCs(k).c},PJh("i",null),SCs(k).lab+" · "+cnt(k))}))),
+        edit&&its.length?PJh("div",{className:"sc-act",role:"toolbar","aria-label":"Pick items and set their status"},
+          PJh("span",{className:"sc-an"+(nSel?" on":"")},nSel?LCplural(nSel,"item")+" picked":"Click lines, areas or pins on the map (or Shift + drag a box) to pick them"),
+          SCKS.map(function(k){return PJh("button",{key:k,className:"btn sm sc-sb "+SCs(k).c,disabled:!nSel||!!busy,onClick:function(){setStatus(k)},title:nSel?"Set the "+LCplural(nSel,"picked item")+" to "+SCs(k).lab.toLowerCase():"Pick items first"},busy===k?"SAVING…":SCs(k).up)}),
+          PJh("span",{className:"sc-gap"}),
+          PJh("button",{className:"btn sm",onClick:function(){var x={};its.forEach(function(it){x[it.id]=1});setSel(x)}},"PICK ALL "+its.length),
+          PJh("button",{className:"btn sm"+(boxOn?" on":""),"aria-pressed":boxOn,onClick:function(){setBoxOn(!boxOn)},title:"Then drag on the map: everything inside the box is picked"},boxOn?"DRAG A BOX…":"PICK BY BOX"),
+          nSel?PJh("button",{className:"btn sm",onClick:function(){setSel({})}},"CLEAR"):null):null,
+        its.length?PJh(SCmap,{items:its,sel:sel,sig:sig,fitKey:cid,pn:cur.name,edit:edit,box:boxOn,onPick:toggle,onBox:onBox,fly:fly}):PJh("div",{className:"empty"},"Nothing of this project is on the map yet."),
+        its.length?PJh("div",{className:"tblwrap sc-scroll"},PJh("table",{className:"tbl sc-tbl"},
+          PJh("thead",null,PJh("tr",null,["NAME","WHAT","STATUS","SINCE","BY"].map(function(h){return PJh("th",{key:h},h)}))),
+          PJh("tbody",null,its.map(function(it){var on=!!sel[it.id];return PJh("tr",{key:it.id,className:on?"on":"",tabIndex:0,title:edit?"Show it on the map and pick it":"Show it on the map",
+              onClick:function(){if(edit)toggle(it.id);setFly({id:it.id,n:Date.now()})},onKeyDown:function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();if(edit)toggle(it.id);setFly({id:it.id,n:Date.now()})}}},
+            PJh("td",null,PJh("b",null,SCname(it)),PJh("span",{className:"sc-tw"},SCks(it))),PJh("td",{className:"nowrap"},SCks(it)),
+            PJh("td",null,PJh("span",{className:"sc-chip "+SCs(it.status).c},PJh("i",null),SCs(it.status).lab)),
+            PJh("td",{className:"nowrap"},SCsince(it)||"—",SCwho(it)?PJh("span",{className:"sc-tw"},SCwho(it)):null),PJh("td",null,SCwho(it)||"—"))})))):null)):null,
+    imp?PJh(SCimport,{t:tok,w:w,onClose:function(){setImp(!1)}}):null)}
+
+/* BRING IN NEARMAP FILES: each file a dry run first, then saved one by one */
+function SCother(r){return(r&&r.other_colors||[]).reduce(function(a,x){return a+(+x.count||0)},0)}
+function SCfname(n){return String(n||"").replace(/\.(geo)?json$/i,"").replace(/[_ ]+selected$/i,"").replace(/_+/g," ").replace(/\s+/g," ").trim()}
+function SCnoProj(j){var n=j&&j.data&&j.data.projectNodes;return!(n&&typeof n==="object"&&Object.keys(n).some(function(k){return n[k]&&n[k].type==="project"}))}
+function SCcall(g,save,unk,tok){return Gi("scope_import",{p_file:g.json,p_save:!!save,p_unknown:unk||null,p_name:g.needName?String(g.name||"").trim()||null:null,p_into:g.into?+g.into:null},tok)}
+async function SCdry(f,tok){var g=Object.assign({},f,{err:"",dry:null});if(!g.needName&&SCnoProj(g.json)){g.needName=!0;g.name=g.name||SCfname(g.fname)}
+  for(var n=0;n<2;n++){try{var first=g.unk===void 0,r=await SCcall(g,!1,first?null:g.unk,tok);
+      if(first){var oc=SCother(r);g.unk=oc?"not_started":null;if(oc)r=await SCcall(g,!1,g.unk,tok)}
+      g.dry=r;return g}
+    catch(x){var m=SCerr(x);if(/names no project/i.test(m)&&!g.needName){g.needName=!0;g.name=g.name||SCfname(g.fname);continue}g.err=m;return g}}
+  return g}
+var SCFMT={nearmap:"Nearmap JSON",geojson:"GeoJSON"},SCJOIN={"nearmap id":"already here: same Nearmap project",name:"already here: same name",chosen:"the project you chose"};
+function SCimport(p){var tok=p.t,w=p.w,inRef=(0,M.useRef)(null);
+  var a1=(0,M.useState)([]),files=a1[0],setFiles=a1[1],a2=(0,M.useState)(!1),saving=a2[0],setSaving=a2[1],a3=(0,M.useState)(!1),over=a3[0],setOver=a3[1];
+  var upd=function(key,patch){setFiles(function(fs){return fs.map(function(f){return f.key===key?Object.assign({},f,patch):f})})};
+  var keep=function(g){return{busy:"",err:g.err,dry:g.dry,unk:g.unk,needName:g.needName,name:g.name}};
+  var check=function(f,patch){var g=Object.assign({},f,patch);upd(f.key,Object.assign({},patch,{busy:"checking",saved:null}));SCdry(g,tok).then(function(r){upd(f.key,keep(r))})};
+  var add=function(list){[].slice.call(list||[]).forEach(function(file){var key=file.name+"|"+file.size+"|"+file.lastModified,f={key:key,fname:file.name,size:file.size,busy:"reading"};
+    setFiles(function(fs){return fs.some(function(x){return x.key===key})?fs:fs.concat([f])});
+    (file.size>5e6?Promise.reject(new Error("Over 5 MB: a Nearmap export of one project is far smaller. Is this the right file?")):file.text()).then(function(txt){var j;
+      try{j=JSON.parse(txt)}catch(x){throw new Error("Not a Nearmap export: this file is not JSON")}
+      if(!j||typeof j!=="object"||Array.isArray(j))throw new Error("Not a Nearmap export: no shapes in it");
+      upd(key,{json:j,busy:"checking"});return SCdry(Object.assign({},f,{json:j}),tok)}).then(function(r){upd(key,keep(r))},function(x){upd(key,{busy:"",err:String(x&&x.message||x)})})})};
+  var ready=files.filter(function(f){return f.dry&&!f.err&&!f.busy&&!f.saved}),nNew=ready.reduce(function(a,f){return a+(+f.dry.new||0)},0),anyBusy=files.some(function(f){return!!f.busy});
+  var save=async function(){if(!nNew||saving||anyBusy)return;setSaving(!0);var n=0,al=0,bad=0;
+    for(var i=0;i<ready.length;i++){var f=ready[i];if(!(+f.dry.new))continue;upd(f.key,{busy:"saving"});
+      try{var r=await SCcall(f,!0,f.unk,tok);n+=+(r&&r.new)||0;al+=+(r&&r.already)||0;upd(f.key,{busy:"",saved:r})}catch(x){bad++;upd(f.key,{busy:"",err:SCerr(x)})}}
+    setSaving(!1);MZforce(["scope"]);
+    MZtoast((n?"Brought in "+LCplural(n,"shape"):"Nothing new was brought in")+(al?" · "+SCwas(al):"")+(bad?" · "+LCplural(bad,"file")+" failed":""),bad?"err":"ok",7000)};
+  var drop=function(ev){ev.preventDefault();setOver(!1);add(ev.dataTransfer&&ev.dataTransfer.files)};
+  var body=[PJh("div",{key:"how",className:"sc-how"},"Export each project from Nearmap MapBrowser as JSON: the whole project, not a selection. Drop all the files here at once. Each one is checked first and nothing is saved until you press BRING IN. A file you bring in twice adds nothing: what is already here stays as it is."),
+    PJh("div",{key:"drop",className:"sc-drop"+(over?" over":""),onDragOver:function(ev){ev.preventDefault();over||setOver(!0)},onDragLeave:function(){setOver(!1)},onDrop:drop},
+      PJh("b",null,"Drop the Nearmap files here"),PJh("span",{className:"dim"},".json from MapBrowser (best: colors, names, ids) or .geojson"),
+      PJh("button",{className:"btn sm",onClick:function(){inRef.current&&inRef.current.click()}},"CHOOSE FILES"),
+      PJh("input",{ref:inRef,type:"file",multiple:!0,accept:".json,.geojson,application/json,application/geo+json",hidden:!0,onChange:function(ev){add(ev.target.files);ev.target.value=""}}))]
+    .concat(files.map(function(f){return SCfile(f,w,{check:check,upd:upd,saving:saving,remove:function(){setFiles(function(fs){return fs.filter(function(x){return x.key!==f.key})})}})}));
+  var sum=ready.reduce(function(a,f){(f.dry.projects||[]).forEach(function(x){a.l+=+x.lines||0;a.a+=+x.areas||0;a.p+=+x.pins||0;a.ft+=+x.line_ft||0});return a},{l:0,a:0,p:0,ft:0});
+  var seen={},dup=[];ready.forEach(function(f){(f.dry.projects||[]).forEach(function(x){if(!(+x.new))return;var k=String(x.name||"").trim().toLowerCase();if(seen[k]&&dup.indexOf(x.name)<0)dup.push(x.name);seen[k]=1})});
+  return LCdrawer({onClose:function(){if(!saving)p.onClose()},ml:"PROJECTS · SCOPE",title:"Bring in Nearmap files",
+    chip:files.length?PJh("span",{className:"lc-chip"},LCplural(files.length,"file")):null,body:body,
+    foot:[nNew?PJh("span",{key:"s",className:"sc-fsum"},[sum.l?LCplural(sum.l,"line")+" ("+SCn(sum.ft)+" ft)":"",sum.a?LCplural(sum.a,"area"):"",sum.p?LCplural(sum.p,"pin"):""].filter(Boolean).join(" · "),
+        dup.length?PJh("span",{className:"dim"},"More than one file is for "+dup.join(", ")+": a shape in two files comes in once."):null):null,
+      PJh("button",{key:"go",className:"btn primary",disabled:!nNew||saving||anyBusy,onClick:save},saving?"BRINGING IN…":nNew?"BRING IN "+LCplural(nNew,"shape").toUpperCase():"BRING IN")]})}
+/* one file on the check screen: what it would bring, by project; the status for other colors; where it goes */
+function SCwas(n){return n===1?"1 was already here":SCn(n)+" were already here"}
+function SCfile(f,w,o){var d=f.dry,sv=f.saved,oc=d?SCother(d):0,noCol=d&&(d.other_colors||[]).some(function(x){return x.color==="none"}),dp=sv&&sv.projects?sv:d;
+  var st=f.busy==="reading"?"Reading…":f.busy==="checking"?"Checking…":f.busy==="saving"?"Bringing in…":f.err?"Not brought in":sv?(+sv.new?"Brought in":"Nothing new"):d?(+d.new?LCplural(+d.new,"new shape"):"Nothing new"):"";
+  var tone=f.err?" red":sv&&+sv.new?" green":"";
+  return PJh("section",{key:f.key,className:"sc-file"+(f.err?" is-bad":sv&&+sv.new?" is-ok":"")},
+    PJh("header",{className:"sc-fh"},PJh("b",null,f.fname),PJh("span",{className:"dim"},(d&&SCFMT[d.format]?SCFMT[d.format]+" · ":"")+(d?LCplural(+d.shapes||0,"shape")+" in the file":SCn((f.size||0)/1024)+" KB")),
+      PJh("span",{className:"lc-chip"+tone},st),
+      !f.busy&&!o.saving?PJh("button",{className:"btn sm",onClick:o.remove,title:"Take this file off the list (nothing is saved from it)"},"REMOVE"):null),
+    f.err?PJh("div",{className:"sc-ferr"},f.err):null,
+    f.needName&&!f.into?PJh("label",{className:"sc-frow"},PJh("span",null,"The file names no project. Project name:"),
+      PJh("input",{className:"inp",value:f.name||"",disabled:!!f.busy||!!sv,onChange:function(ev){o.upd(f.key,{name:ev.target.value})},onBlur:function(ev){if(!sv)o.check(f,{name:ev.target.value})},
+        onKeyDown:function(ev){if(ev.key==="Enter")ev.target.blur()}})):null,
+    dp?(dp.projects||[]).map(function(x,i){return PJh("div",{key:i,className:"sc-fp"},
+      PJh("div",{className:"sc-fpn"},PJh("b",null,x.name),PJh("span",{className:"dim"},x.is_new?(sv?"new project made":"new project"):SCJOIN[x.joined_by]||"already here")),
+      PJh("div",{className:"sc-fpc"},+x.new?[x.lines?LCplural(+x.lines,"line")+" ("+SCn(x.line_ft)+" ft)":"",+x.areas?LCplural(+x.areas,"area")+" ("+SCn(x.area_sqft)+" sq ft)":"",+x.pins?LCplural(+x.pins,"pin"):""].filter(Boolean).join(" · "):"Nothing new",
+        +x.already?" · "+SCn(x.already)+" already here":"",+x.skipped?" · "+SCn(x.skipped)+" left out":""),
+      +x.new?PJh("div",{className:"sc-fps"},SCKS.map(function(k){return+x[k]?PJh("span",{key:k,className:"sc-k "+SCs(k).c},PJh("i",null),SCn(x[k])+" "+SCs(k).lab.toLowerCase()):null})):null)}):null,
+    d&&(oc||f.unk)&&!sv?PJh("div",{className:"sc-frow"},
+      PJh("span",null,noCol?"No colors in the file (a GeoJSON export). Bring the shapes in as:":LCplural(oc,"shape is","shapes are")+" not red, blue or green",
+        noCol?null:(d.other_colors||[]).map(function(x){return x.color!=="none"?PJh("i",{key:x.color,className:"sc-sw",style:{"--sw":x.color},title:x.color+" · "+x.count}):null}),noCol?null:oc===1?". Bring it in as:":". Bring them in as:"),
+      PJh("span",{className:"segs sc-segs",role:"group","aria-label":"Status for the shapes of another color"},SCKS.map(function(k){return PJh("button",{key:k,className:f.unk===k?"on":"","aria-pressed":f.unk===k,disabled:!!f.busy,onClick:function(){o.check(f,{unk:k})}},SCs(k).up)}),
+        PJh("button",{className:f.unk===null?"on":"","aria-pressed":f.unk===null,disabled:!!f.busy,onClick:function(){o.check(f,{unk:null})}},"LEAVE OUT"))):null,
+    d&&(d.skipped||[]).length&&!sv?PJh("div",{className:"sc-fskip"},"Left out: ",(d.skipped||[]).map(function(x){return x.count+" · "+x.why+((x.names||[]).length?" ("+x.names.slice(0,3).join(", ")+(x.count>3?"…":"")+")":"")}).join("; ")):null,
+    d&&!sv&&w.projects.length?PJh("label",{className:"sc-frow"},PJh("span",null,"Put it in:"),PJh("select",{className:"sel",value:f.into||"",disabled:!!f.busy,onChange:function(ev){o.check(f,{into:ev.target.value})}},
+      PJh("option",{value:""},"the project the file names"),w.projects.map(function(x){return PJh("option",{key:x.id,value:String(x.id)},x.name)}))):null,
+    sv&&+sv.new?PJh("div",{className:"sc-fok"},"Brought in "+LCplural(+sv.new,"shape")+(+sv.already?" · "+SCwas(+sv.already):"")):null)}
+
+/* the 811 ticket window: the scope near the ticket. A line is a route (a hover names it), an area a polygon that does not change
+   how the map fits the ticket (nofit), a pin a diamond (a map label: the crew stops are dots, those on the ticket in the same
+   blue as "in progress"); the work area is dashed then, so a blue scope line is not taken for its edge */
+function SCboxOf(r){if(!r||!r.length)return null;var a=[90,180,-90,-180];r.forEach(function(q){a[0]=Math.min(a[0],+q[0]);a[1]=Math.min(a[1],+q[1]);a[2]=Math.max(a[2],+q[0]);a[3]=Math.max(a[3],+q[1])});return a}
+function SCnear(sc,bb){if(!sc||!bb)return[];return(sc.items||[]).filter(function(it){var x=it.bbox;return x&&x[0]!=null&&x[2]>=bb[0]-.0015&&x[0]<=bb[2]+.0015&&x[3]>=bb[1]-.0018&&x[1]<=bb[3]+.0018})}
+function SCforMap(items,sc){var pn={},o={trails:[],areas:[],labels:[],sig:""};((sc&&sc.projects)||[]).forEach(function(x){pn[x.id]=x.name});
+  items.forEach(function(it){var col=SCfill(it.status),tip=SCtip(it,pn[it.project_id]),g=it.geom||{},c=g.coordinates;if(!c)return;o.sig+=it.id+it.status+",";
+    if(it.kind==="line")o.trails.push({pts:c.map(SCll),color:col,weight:4,opacity:.95,tip:tip});
+    else if(it.kind==="area"){var ring=g.type==="Point"&&it.radius_m?SCring(+c[1],+c[0],+it.radius_m):SCpts(it);if(ring.length>2)o.areas.push({rings:[ring],color:col,weight:2,fill:.22,tip:tip,nofit:!0})}
+    else o.labels.push({lat:+c[1],lon:+c[0],text:"",cls:"sc-pin "+SCs(it.status).c,tip:tip,z:400})});
+  return o}
+function SCkey(items,sc){var by={},order=[],pn={};((sc&&sc.projects)||[]).forEach(function(x){pn[x.id]=x.name});
+  items.forEach(function(it){if(!by[it.project_id]){by[it.project_id]=[];order.push(it.project_id)}by[it.project_id].push(it)});
+  return PJh("div",{key:"sckey",className:"sc-key"},
+    PJh("div",{className:"sc-keyh"},PJh("span",{className:"lc-bh"},"SCOPE NEAR THIS TICKET"),SCKS.map(function(k){var n=items.filter(function(x){return x.status===k}).length;return PJh("span",{key:k,className:"sc-k "+SCs(k).c},PJh("i",null),SCs(k).lab+" · "+n)})),
+    order.map(function(pid){var a=by[pid],s={line:SCzero(),area:SCzero(),pin:SCzero()};a.forEach(function(it){var o=it.kind==="line"?s.line:it.kind==="area"?s.area:s.pin,v=it.kind==="line"?+it.length_ft||0:it.kind==="area"?+it.area_sqft||0:1,k=SCST[it.status]?it.status:"not_started";o[k]+=v;o.total+=v});
+      return PJh("button",{key:pid,className:"sc-keyp",onClick:function(){SCgo(pid)},title:"Open this project in Projects → SCOPE"},PJh("b",null,pn[pid]||"Project "+pid),
+        PJh("span",{className:"dim"},SCline(Object.assign({areaN:a.filter(function(it){return it.kind==="area"}).length},s))),PJh("span",{className:"pj-go"},"Open in SCOPE →"))}))}
 
 /* the only thing that changes every second is the clock: it re-renders itself, nothing else */
 function MZClock(){var a=(0,M.useState)(new Date),y=a[0],E=a[1];(0,M.useEffect)(function(){var N=setInterval(function(){E(new Date)},1e3);return function(){clearInterval(N)}},[]);

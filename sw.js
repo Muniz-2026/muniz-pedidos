@@ -1,4 +1,5 @@
-/* MUÑIZ Pedidos - service worker  ·  v291
+/* MUÑIZ Pedidos - service worker  ·  v292
+     · v292: Command Center Projects → SCOPE: every project's Nearmap scope lines, areas and pins on the map in red / blue / green (not started / in progress / done); click them (or drag a box) and set the status; BRING IN NEARMAP FILES brings each project's export in once, checked first (parche238); the 811 ticket window's map shows the scope near the ticket.
      · v291: Command Center People: DELETE PERSON on one of two names for the same person moves everything to the other name, then deletes it (merge_person, parche212); RESTORE moves it back.
      · v290: Pedidos: CRISTIAN ALEXIS SANCHEZ on the home name list in place of Omar Alfredo Hernandez (approved by José Luis Zamarripa, truck V-OHE); with parche237 a person inactive in People leaves the phones' list.
      · v289: Command Center Haul → DISPATCH → REQUESTS fits a laptop window: beside the map the table no longer scrolls sideways (every ⋯ in sight) and its cells break only between words.
@@ -123,7 +124,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v291";
+const CACHE = "muniz-pedidos-v292";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"

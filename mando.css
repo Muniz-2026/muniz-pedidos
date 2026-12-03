@@ -2491,3 +2491,138 @@ html[data-theme] .hl-lab.dsq-plc span{padding:3px 7px;border-radius:6px;backgrou
   html[data-theme] .dsq-tbl tr.np>td:first-child{box-shadow:none}html[data-theme] .dsq-tbl tr.np{box-shadow:inset 3px 0 0 var(--amber-t)}
   html[data-theme] .dsq-dots{width:44px;height:44px}
   html[data-theme] .hl-map.dsq-mapc{height:340px;min-height:0}}
+
+/* ===== SCOPE (v292): the Nearmap scope lines, areas and pins (Projects → SCOPE, BRING IN NEARMAP FILES, the 811 ticket map's key) =====
+   Status colors = the vivid set on the map, in bars, dots and swatches (--red-f / --blue-f / --green-f: Nearmap's own red / blue /
+   green); words in the text set (--red / --blue / --green). --sc-halo = the edge of a picked item (and of a pin) on the map: the
+   theme's ink on the map, white on the Nearmap photo (.photo). */
+html[data-theme] .sc-map{--sc-halo:var(--ink)}
+html[data-theme] .sc-map.photo{--sc-halo:#FFFFFF}
+html[data-theme] .sc-room{display:grid;gap:14px;min-width:0}
+html[data-theme] .sc-head{padding:16px 20px;display:grid;gap:12px}
+html[data-theme] .sc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+html[data-theme] .sc-top .btn.primary{margin-left:auto}
+html[data-theme] .sc-eyebrow{font:650 11px/1 var(--sans);letter-spacing:.18em;color:var(--dim)}
+html[data-theme] .sc-sub{font:500 13px/1.45 var(--sans);color:var(--dim)}
+html[data-theme] .sc-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+html[data-theme] .sc-num{--nc:var(--ink);display:grid;gap:4px;align-content:start;padding:13px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);min-width:0}
+html[data-theme] .sc-num b{font:750 34px/1 var(--sans);letter-spacing:-.025em;color:var(--nc);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[data-theme] .sc-num span{font:650 12px/1.2 var(--sans);letter-spacing:.08em;color:var(--ink2)}
+html[data-theme] .sc-num i{font:500 12.5px/1.35 var(--sans);font-style:normal;color:var(--dim)}
+html[data-theme] .sc-num.red{--nc:var(--red);border-color:color-mix(in srgb,var(--red) 35%,var(--line2))}
+html[data-theme] .sc-num.blue{--nc:var(--blue);border-color:color-mix(in srgb,var(--blue) 35%,var(--line2))}
+html[data-theme] .sc-num.green{--nc:var(--green);border-color:color-mix(in srgb,var(--green) 35%,var(--line2))}
+html[data-theme] .sc-empty{padding:26px 20px;font:500 13.5px/1.5 var(--sans);color:var(--dim)}
+html[data-theme] .sc-grid{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:14px;align-items:start}
+html[data-theme] .sc-list{display:flex;flex-direction:column;min-width:0;position:sticky;top:74px;max-height:calc(100vh - 96px);overflow:hidden}
+html[data-theme] .sc-lh{padding:12px;border-bottom:1px solid var(--line)}
+html[data-theme] .sc-lh .inp{width:100%}
+html[data-theme] .sc-rows{overflow:auto;min-height:0}
+html[data-theme] .sc-prow{display:grid;gap:6px;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+html[data-theme] .sc-prow:last-child{border-bottom:0}
+html[data-theme] .sc-prow:hover{background:var(--row-hover)}
+html[data-theme] .sc-prow.on{background:var(--sel-fill);box-shadow:inset 3px 0 0 var(--accent)}
+html[data-theme] .sc-prow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+html[data-theme] .sc-prow b{font:600 14px/1.3 var(--sans);overflow-wrap:anywhere}
+html[data-theme] .sc-pt{font:500 12.5px/1.4 var(--sans);color:var(--dim);overflow-wrap:anywhere}
+html[data-theme] .sc-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--track);min-width:0}
+html[data-theme] .sc-bar i{display:block;flex:1 1 0;min-width:3px}
+html[data-theme] .sc-bar i.red{background:var(--red-f)}
+html[data-theme] .sc-bar i.blue{background:var(--blue-f)}
+html[data-theme] .sc-bar i.green{background:var(--green-f)}
+html[data-theme] .sc-main{display:grid;gap:12px;padding:14px;min-width:0}
+html[data-theme] .sc-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+html[data-theme] .sc-pht{display:grid;gap:3px;min-width:0}
+html[data-theme] .sc-pht h2{margin:0;font:700 19px/1.25 var(--sans);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+html[data-theme] .sc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+html[data-theme] .sc-k{--kc:var(--red-f);display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1.3 var(--sans);color:var(--ink2);white-space:nowrap}
+html[data-theme] .sc-k i{width:10px;height:10px;border-radius:50%;background:var(--kc);box-shadow:0 0 0 2px color-mix(in srgb,var(--kc) 22%,transparent)}
+html[data-theme] .sc-k.blue{--kc:var(--blue-f)}
+html[data-theme] .sc-k.green{--kc:var(--green-f)}
+html[data-theme] .sc-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+html[data-theme] .sc-an{font:500 13px/1.35 var(--sans);color:var(--dim);margin-right:4px}
+html[data-theme] .sc-an.on{font-weight:650;color:var(--ink)}
+html[data-theme] .sc-gap{flex:1 1 auto}
+html[data-theme] .btn.sc-sb{--sc:var(--red);background:color-mix(in srgb,var(--sc) 11%,var(--btn));color:var(--sc);border-color:color-mix(in srgb,var(--sc) 40%,var(--btn-line))}
+html[data-theme] .btn.sc-sb:hover:not(:disabled){background:color-mix(in srgb,var(--sc) 19%,var(--btn))}
+html[data-theme] .btn.sc-sb.blue{--sc:var(--blue)}
+html[data-theme] .btn.sc-sb.green{--sc:var(--green)}
+html[data-theme] .sc-act .btn.on{background:var(--sel-fill);color:var(--sel-ink);border-color:var(--focus)}
+html[data-theme] .sc-map{height:min(62vh,600px);min-height:360px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--map)}
+html[data-theme] .sc-map.boxing,html[data-theme] .sc-map.boxing .leaflet-interactive{cursor:crosshair}
+html[data-theme] .sc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+html[data-theme] .sc-tbl td{vertical-align:middle;cursor:pointer}
+html[data-theme] .sc-tbl tr.on td{background:var(--sel-fill)}
+html[data-theme] .sc-tbl tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+html[data-theme] .sc-tbl tr:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+html[data-theme] .sc-tbl .nowrap{white-space:nowrap}
+html[data-theme] .sc-tw{display:none}
+html[data-theme] .sc-chip{--kc:var(--red-f);--c:var(--red);display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font:600 12px/1.25 var(--sans);color:var(--c);background:color-mix(in srgb,var(--kc) 12%,transparent);border:1px solid color-mix(in srgb,var(--kc) 30%,transparent);white-space:nowrap}
+html[data-theme] .sc-chip i{width:8px;height:8px;border-radius:50%;background:var(--kc)}
+html[data-theme] .sc-chip.blue{--kc:var(--blue-f);--c:var(--blue)}
+html[data-theme] .sc-chip.green{--kc:var(--green-f);--c:var(--green)}
+/* the Projects lobby's door */
+html[data-theme] .sc-entry{display:grid;gap:7px;justify-items:start;width:100%;margin-top:14px;padding:18px 22px;border-radius:20px;background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+html[data-theme] .sc-entry:hover{border-color:var(--btn-line-hover)}
+html[data-theme] .sc-entry:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] .sc-entry-k{font:650 11px/1 var(--sans);letter-spacing:.18em;color:var(--dim)}
+html[data-theme] .sc-entry>b{font:700 18px/1.25 var(--sans);letter-spacing:-.01em}
+html[data-theme] .sc-entry .sc-bar{width:min(420px,100%)}
+html[data-theme] .sc-entry .pj-go{margin-top:2px}
+/* BRING IN NEARMAP FILES */
+html[data-theme] .sc-how{font:500 13.5px/1.5 var(--sans);color:var(--ink2)}
+html[data-theme] .sc-drop{display:grid;justify-items:center;gap:8px;padding:22px 16px;border-radius:14px;border:1.5px dashed var(--line2);background:var(--panel2);text-align:center}
+html[data-theme] .sc-drop b{font:650 15px/1.3 var(--sans);color:var(--ink)}
+html[data-theme] .sc-drop.over{border-color:var(--accent);background:var(--sel-fill)}
+html[data-theme] .sc-file{display:grid;gap:8px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--line2);background:var(--panel)}
+html[data-theme] .sc-file.is-bad{border-left-color:var(--red)}
+html[data-theme] .sc-file.is-ok{border-left-color:var(--green)}
+html[data-theme] .sc-fh{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+html[data-theme] .sc-fh>b{font:650 14px/1.3 var(--sans);overflow-wrap:anywhere}
+html[data-theme] .sc-fh>.dim{font:500 12.5px/1.3 var(--sans)}
+html[data-theme] .sc-fh .btn{margin-left:auto}
+html[data-theme] .sc-file .lc-chip.green{--c:var(--green)}
+html[data-theme] .sc-ferr{font:600 13px/1.45 var(--sans);color:var(--red)}
+html[data-theme] .sc-fok{font:600 13px/1.45 var(--sans);color:var(--green)}
+html[data-theme] .sc-fp{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+html[data-theme] .sc-fpn{display:flex;gap:6px 12px;align-items:baseline;flex-wrap:wrap}
+html[data-theme] .sc-fpn b{font:650 14px/1.3 var(--sans);overflow-wrap:anywhere}
+html[data-theme] .sc-fpn .dim{font:500 12.5px/1.3 var(--sans)}
+html[data-theme] .sc-fpc{font:500 13px/1.4 var(--sans);color:var(--ink2)}
+html[data-theme] .sc-fps{display:flex;gap:4px 14px;flex-wrap:wrap}
+html[data-theme] .sc-frow{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font:500 13px/1.4 var(--sans);color:var(--ink2)}
+html[data-theme] .sc-frow .inp{flex:1 1 220px;min-width:0}
+html[data-theme] .sc-frow .sel{max-width:100%}
+html[data-theme] .sc-sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 2px 0 6px;vertical-align:-1px;background:var(--sw);box-shadow:0 0 0 1px var(--line2)}
+html[data-theme] .sc-segs button:disabled{opacity:.5;cursor:default}
+html[data-theme] .sc-fskip{font:500 12.5px/1.45 var(--sans);color:var(--dim);overflow-wrap:anywhere}
+html[data-theme] .sc-fsum{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;font:500 13px/1.3 var(--sans);color:var(--dim);margin-left:auto;margin-right:8px;min-width:0}
+html[data-theme] .sc-fsum .dim{font:500 12px/1.35 var(--sans);max-width:420px}
+/* the 811 ticket window's key under its map */
+html[data-theme] .sc-key{display:grid;gap:6px;margin-top:4px}
+html[data-theme] .sc-keyh{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+html[data-theme] .sc-keyh .lc-bh{border-bottom:0;padding-bottom:0}
+html[data-theme] .sc-keyp{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+html[data-theme] .sc-keyp:hover{border-color:var(--btn-line-hover)}
+html[data-theme] .sc-keyp b{font:600 13.5px/1.3 var(--sans)}
+html[data-theme] .sc-keyp .dim{font:500 12.5px/1.35 var(--sans)}
+html[data-theme] .sc-keyp .pj-go{margin:0 0 0 auto;font-size:12.5px}
+/* a scope pin on the 811 ticket map: a diamond in its status color (the crew stops are dots) */
+html[data-theme] .hl-lab.sc-pin span{--sc:var(--red-f);width:12px;height:12px;padding:0;border-radius:2px;background:var(--sc);border:2px solid #FFFFFF;
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);transform:translate(-50%,-50%) rotate(45deg)}
+html[data-theme] .hl-lab.sc-pin.blue span{--sc:var(--blue-f)}
+html[data-theme] .hl-lab.sc-pin.green span{--sc:var(--green-f)}
+@media (max-width:1100px){html[data-theme] .sc-grid{grid-template-columns:minmax(0,1fr)}html[data-theme] .sc-list{position:static;max-height:340px}}
+@media (max-width:760px){
+  html[data-theme] .sc-head{padding:14px}
+  html[data-theme] .sc-nums{gap:8px}
+  html[data-theme] .sc-num{padding:10px 11px}
+  html[data-theme] .sc-num b{font-size:22px}
+  html[data-theme] .sc-num span{font-size:11px;letter-spacing:.04em}
+  html[data-theme] .sc-num i{display:none}
+  html[data-theme] .sc-main{padding:10px}
+  html[data-theme] .sc-map{height:56vh;min-height:300px}
+  html[data-theme] .sc-tbl th:nth-child(2),html[data-theme] .sc-tbl td:nth-child(2),
+  html[data-theme] .sc-tbl th:nth-child(5),html[data-theme] .sc-tbl td:nth-child(5){display:none}
+  html[data-theme] .sc-tw{display:block;margin-top:2px;font:500 12px/1.3 var(--sans);color:var(--dim);white-space:nowrap}
+}
