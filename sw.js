@@ -1,4 +1,7 @@
-/* MUÑIZ Pedidos - service worker  ·  v298
+/* MUÑIZ Pedidos - service worker  ·  v299
+     · v299: Pedidos: the "PO … ya lo tiene · pasa a recoger" notice is a small dark card at the bottom (above any bottom bar), not a
+       green band over the header and search. It hides after 6 s, goes away with a swipe in any direction or the ✕, and tapping it
+       opens MIS PEDIDOS. Once per PO per phone, and an office phone viewing as a foreman does not get it.
      · v298: Command Center: type-to-search lists in forms (Add item, cost code, names, units, places) open a themed list that
        matches the other dropdowns, in place of the browser's own popup; every typed word is searched, accents ignored.
      · v297: Pedidos: every catalog photo shows the item itself. A content check of all 595 photos failed 107: 75 are replaced by
@@ -139,7 +142,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v298";
+const CACHE = "muniz-pedidos-v299";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
