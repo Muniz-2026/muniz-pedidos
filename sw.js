@@ -1,6 +1,7 @@
 /* MUÑIZ Pedidos - service worker  ·  v296
      · v296: Pedidos: the AI's matches in the catalog search no longer carry the black "✨ SUGERIDO" mark; they still go first
-       in the same list, and adding one still teaches the typed word to that item.
+       in the same list, and adding one still teaches the typed word to that item. When the search shows look-alike items
+       (the orange "No encontré … exacto" box), the box also says which store has the item when the AI names one ("Lo tiene …").
      · v295: Pedidos: 143 catalog photos that were blurry, soft, missing or wrong are replaced by sharp ones from the maker, the
        distributor or a store that sells the same item (the exact brand and part where the name has one). Command Center product
        editor: a new photo needs at least 800 px on its long side once its white border is cut, and a blown-up photo is refused.
