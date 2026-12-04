@@ -1,4 +1,7 @@
-/* MUÑIZ Pedidos - service worker  ·  v294
+/* MUÑIZ Pedidos - service worker  ·  v295
+     · v295: Pedidos: 143 catalog photos that were blurry, soft, missing or wrong are replaced by sharp ones from the maker, the
+       distributor or a store that sells the same item (the exact brand and part where the name has one). Command Center product
+       editor: a new photo needs at least 800 px on its long side once its white border is cut, and a blown-up photo is refused.
      · v294: Pedidos: the catalog search understands the foremen's words: the store's best matches by meaning (Claude, the catalog-ai Edge
        Function, parche242) go first in the same list, marked SUGERIDO; adding one teaches the word to that item; whole words and word starts
        rank above letters inside another word ("drill" no longer finds "ladrillo" first). Same search box, nothing new to tap.
@@ -128,7 +131,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v294";
+const CACHE = "muniz-pedidos-v295";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
@@ -146,7 +149,7 @@ const PHONE_PAGES = SHELL.filter(u => u === "./" || /\.html$/.test(u)).map(u => 
    again (11 MB) after every release, and read 15 MB of them on every open. Each photo file is kept under the hash of its
    content (FOTOS): the same hash is answered from the phone with no request; a new hash is downloaded once.
    A release that changes a photo file rewrites FOTOS (tools/release/v251/fotos_map.js) — a stale hash = stale photos. */
-const FOTOS = {"fotos_ace.json":"582812a5f09ab609","fotos_cmc.json":"90286523c228680c","fotos_rss.json":"a6c5348ab1ad210b","fotos_whitecap.json":"3a57f9ac70d5d66b","fotos_hd_ace.json":"c09dd4c4c46a81fc","fotos_hd_cmc.json":"0575ce31d4882ab8","fotos_hd_rss.json":"2b7a15006fb0d7ae","fotos_hd_whitecap.json":"be6f75079197b2a3"};
+const FOTOS = {"fotos_ace.json":"41847a75f789d592","fotos_cmc.json":"983b76bab93222a9","fotos_rss.json":"9a3771f641177fcc","fotos_whitecap.json":"fb41dc713a7e04b9","fotos_hd_ace.json":"42c121979810d0d9","fotos_hd_cmc.json":"08892a08a4fb11d6","fotos_hd_rss.json":"1a7116ce59769939","fotos_hd_whitecap.json":"335c976bd69a39a2"};
 const FCACHE = "muniz-fotos";
 const THUMBS = ["fotos_ace.json","fotos_cmc.json","fotos_rss.json","fotos_whitecap.json"];
 const isFoto = n => Object.prototype.hasOwnProperty.call(FOTOS, n);

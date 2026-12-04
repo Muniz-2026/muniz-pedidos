@@ -4611,6 +4611,30 @@ function CTimg(src){return new Promise(function(res,rej){var im=new Image();im.o
 async function CTresize(src,max){var im=await CTimg(src),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,max/Math.max(w,h,1));
   var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
   var b=await new Promise(function(r){c.toBlob(r,"image/webp",.82)});if(!b||b.type!=="image/webp")b=await new Promise(function(r){c.toBlob(r,"image/jpeg",.86)});if(!b)throw new Error("Couldn't prepare the picture");return b}
+// Photo rule (v295): cut the empty white border (5% margin kept), refuse a photo under CTMIN px on its long side,
+// and refuse a blown-up one: real detail under CTDET px (about 2.5x stretch on the phone card).
+var CTMIN=800,CTDET=450,CTT=1.75,CTLAD=[.8,.67,.5,.4,.33,.25,.2,.15,.125,.1];
+function CTcanvas(w,h){var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c}
+function CTgray(c){var d=c.getContext("2d").getImageData(0,0,c.width,c.height).data,n=c.width*c.height,g=new Float32Array(n);for(var i=0;i<n;i++)g[i]=.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2];return g}
+// real detail: how far the product can be shrunk and grown back before it visibly changes
+function CTdetail(hd,bx,by,bw,bh){var box=CTcanvas(bw,bh);box.getContext("2d").drawImage(hd,bx,by,bw,bh,0,0,bw,bh);var G=CTgray(box),s=1;
+  for(var k=0;k<CTLAD.length;k++){var t=CTLAD[k],sm=CTcanvas(Math.max(2,bw*t),Math.max(2,bh*t)),sg=sm.getContext("2d");sg.imageSmoothingEnabled=!0;sg.imageSmoothingQuality="high";sg.drawImage(box,0,0,sm.width,sm.height);
+    var up=CTcanvas(bw,bh),ug=up.getContext("2d");ug.imageSmoothingEnabled=!0;ug.imageSmoothingQuality="high";ug.drawImage(sm,0,0,bw,bh);var U=CTgray(up),e=0;for(var i=0;i<G.length;i++){var q=U[i]-G[i];e+=q*q}
+    if(Math.sqrt(e/G.length)<=CTT)s=t;else break}return s}
+async function CTgate(src){var im=await CTimg(src),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
+  var a=Math.min(1,1600/Math.max(W,H,1)),an=CTcanvas(W*a,H*a),ag=an.getContext("2d");ag.fillStyle="#fff";ag.fillRect(0,0,an.width,an.height);ag.drawImage(im,0,0,an.width,an.height);
+  var d=ag.getImageData(0,0,an.width,an.height).data,aw=an.width,ah=an.height,x0=aw,y0=ah,x1=-1,y1=-1;
+  for(var y=0;y<ah;y++)for(var x=0;x<aw;x++){var i=4*(y*aw+x);if(Math.min(d[i],d[i+1],d[i+2])<238){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)throw new Error("That picture is blank. Pick the product photo.");x1++;y1++;
+  var p=Math.round(.05*Math.max(x1-x0,y1-y0)),px0=Math.max(0,x0-p),py0=Math.max(0,y0-p),px1=Math.min(aw,x1+p),py1=Math.min(ah,y1+p);
+  if(px1-px0>=.95*aw&&py1-py0>=.95*ah){px0=0;py0=0;px1=aw;py1=ah}
+  var cx=px0/a,cy=py0/a,cw=(px1-px0)/a,ch=(py1-py0)/a,L=Math.round(Math.max(cw,ch)),sz=Math.round(cw)+" × "+Math.round(ch)+" px";
+  if(L<CTMIN)throw new Error("Too small: this photo is "+sz+" after its white border is cut. Phones need at least "+CTMIN+" px on the long side. On the supplier's product page, right-click the large photo, choose Copy image, and paste it here.");
+  var o=Math.min(1,1000/L),hd=CTcanvas(cw*o,ch*o),hg=hd.getContext("2d");hg.fillStyle="#fff";hg.fillRect(0,0,hd.width,hd.height);hg.imageSmoothingEnabled=!0;hg.imageSmoothingQuality="high";hg.drawImage(im,cx,cy,cw,ch,0,0,hd.width,hd.height);
+  var k=o/a,bx=Math.round((x0-px0)*k),by=Math.round((y0-py0)*k),bw=Math.max(2,Math.min(hd.width-bx,Math.round((x1-x0)*k))),bh=Math.max(2,Math.min(hd.height-by,Math.round((y1-y0)*k)));
+  var eff=Math.round(Math.max(hd.width,hd.height)*CTdetail(hd,bx,by,bw,bh));
+  if(eff<CTDET)throw new Error("Blurry: this photo was enlarged from a small one. It is "+sz+" but only has the detail of about "+eff+" px. Find the original large photo on the supplier's or maker's page.");
+  var b=await new Promise(function(r){hd.toBlob(r,"image/png")});if(!b)throw new Error("Couldn't prepare the picture");return{blob:b,url:URL.createObjectURL(b),w:hd.width,h:hd.height}}
 async function CTupload(vendor,code,id,src,tok){var big=await CTresize(src,1000),small=await CTresize(src,260),ext=big.type==="image/webp"?".webp":".jpg";
   var path=vendor+"/"+(CTkey(code)||"ID"+id)+"-"+Date.now().toString(36)+ext,tp=path.replace(/(\.\w+)$/,"-t$1");
   await Vr(vt+"/storage/v1/object/catalog/"+path,{method:"POST",headers:{"Content-Type":big.type,"x-upsert":"true","cache-control":"31536000"},body:big},tok);
@@ -4654,12 +4678,13 @@ function CTtwin(r,o){var th=CTthumb(r),inf=o.info?o.info(r):{};
 function CTedit(p){var row=p.row,isNew=!row,tok=p.tok,all=p.all||[];
   var base=row||Object.assign({vendor:"ACE",code:"",name_es:"",name_en:"",category:"Equipo de obra",aliases:"",price:null,max_qty:null,blocked:!1,flag:null,active:!0,notes:""},p.prefill||{});
   var a=(0,M.useState)(function(){return{vendor:base.vendor,code:base.code||"",name_es:p.nameDraft||base.name_es||"",name_en:base.name_en||"",category:base.category||"Equipo de obra",aliases:base.aliases||"",price:base.price!=null?String(base.price):"",max_qty:base.max_qty!=null?String(base.max_qty):"",blocked:!!base.blocked,flag:base.flag||"",active:base.active!==!1,notes:base.notes||""}}),f=a[0],setF=a[1];
-  var b=(0,M.useState)(!1),busy=b[0],setBusy=b[1],c=(0,M.useState)(""),err=c[0],setErr=c[1],d=(0,M.useState)(null),pic=d[0],setPic=d[1],h=(0,M.useState)([]),hist=h[0],setHist=h[1],w=(0,M.useState)(""),word=w[0],setWord=w[1],al=(0,M.useState)(""),alt=al[0],setAlt=al[1],mgS=(0,M.useState)(null),mg=mgS[0],setMg=mgS[1];
+  var b=(0,M.useState)(!1),busy=b[0],setBusy=b[1],c=(0,M.useState)(""),err=c[0],setErr=c[1],d=(0,M.useState)(null),pic=d[0],setPic=d[1],h=(0,M.useState)([]),hist=h[0],setHist=h[1],w=(0,M.useState)(""),word=w[0],setWord=w[1],al=(0,M.useState)(""),alt=al[0],setAlt=al[1],mgS=(0,M.useState)(null),mg=mgS[0],setMg=mgS[1],ckS=(0,M.useState)(!1),checking=ckS[0],setChecking=ckS[1],peS=(0,M.useState)(""),perr=peS[0],setPerr=peS[1];
   var set=function(k,v){setF(function(o){var n=Object.assign({},o);n[k]=v;return n})};
   (0,M.useEffect)(function(){if(!row)return;$e("catalog_history?item_id=eq."+row.id+"&order=at.desc&limit=40",tok.access_token).then(function(r){if(Array.isArray(r))setHist(r)}).catch(function(){})},[row&&row.id]);
   (0,M.useEffect)(function(){if(!row||row.active)return;$e("catalog_merges?drop_id=eq."+row.id+"&undone_at=is.null&order=at.desc&limit=1",tok.access_token).then(function(r){if(Array.isArray(r)&&r[0])setMg(r[0])}).catch(function(){})},[row&&row.id]);
-  (0,M.useEffect)(function(){var fn=function(ev){var it=ev.clipboardData&&ev.clipboardData.items;if(!it)return;for(var i=0;i<it.length;i++){if(String(it[i].type).indexOf("image/")===0){var fl=it[i].getAsFile();if(fl){ev.preventDefault();setPic({blob:fl,url:URL.createObjectURL(fl)})}return}}};window.addEventListener("paste",fn);return function(){window.removeEventListener("paste",fn)}},[]);
-  var pickFile=function(fl){if(!fl)return;if(!/^image\//.test(fl.type||"")){setErr("Pick a picture (JPG, PNG, WEBP or HEIC from the phone)");return}setErr("");setPic({blob:fl,url:URL.createObjectURL(fl)})};
+  (0,M.useEffect)(function(){var fn=function(ev){var it=ev.clipboardData&&ev.clipboardData.items;if(!it)return;for(var i=0;i<it.length;i++){if(String(it[i].type).indexOf("image/")===0){var fl=it[i].getAsFile();if(fl){ev.preventDefault();takePic(fl)}return}}};window.addEventListener("paste",fn);return function(){window.removeEventListener("paste",fn)}},[]);
+  var takePic=function(fl){setPerr("");setChecking(!0);CTgate(fl).then(function(g){setPic(g)}).catch(function(x){setPerr(String(x&&x.message||x))}).finally(function(){setChecking(!1)})};
+  var pickFile=function(fl){if(!fl)return;if(!/^image\//.test(fl.type||"")){setPerr("Pick a picture (JPG, PNG, WEBP or HEIC from the phone)");return}takePic(fl)};
   var words=String(f.aliases||"").split(/[,;]+|\s{2,}/).join(" ").split(" ").filter(Boolean);
   var addWord=function(){var x=CTn(word);if(!x)return;var cur=CTn(f.aliases);if((" "+cur+" ").indexOf(" "+x+" ")<0)set("aliases",(String(f.aliases||"").trim()+" "+word.trim().toLowerCase()).trim());setWord("")};
   var dropWord=function(x){set("aliases",words.filter(function(y){return y!==x}).join(" "))};
@@ -4700,7 +4725,8 @@ function CTedit(p){var row=p.row,isNew=!row,tok=p.tok,all=p.all||[];
       PJh("div",{className:"ct-ed"},
         PJh("div",{className:"ct-ed-l"},
           PJh("label",{className:"ct-drop"},PJh("input",{type:"file",accept:"image/*",style:{display:"none"},onChange:function(ev){pickFile(ev.target.files&&ev.target.files[0])}}),
-            thumb?PJh("img",{src:thumb,alt:""}):null,PJh("span",null,pic?"New photo ready \u00B7 saves with the product":thumb?"Replace photo: drop, paste or tap":"Add a photo: drop, paste or tap")),
+            thumb?PJh("img",{src:thumb,alt:""}):null,PJh("span",null,checking?"Checking the photo\u2026":pic?"New photo ready \u00B7 "+pic.w+" \u00D7 "+pic.h+" px \u00B7 saves with the product":(thumb?"Replace photo":"Add a photo")+": drop, paste or tap \u00B7 at least "+CTMIN+" px")),
+          perr?PJh("div",{className:"err",role:"alert"},perr):null,
           isNew?PJh("div",{className:"ct-2"},fld("Vendor",PJh("select",{className:"inp",value:f.vendor,onChange:function(ev){set("vendor",ev.target.value)}},CTVS.map(function(v){return PJh("option",{key:v,value:v},CTV[v])}))),
             fld("Vendor's item code",PJh("input",{className:"inp",value:f.code,placeholder:"MB5524FX",onChange:function(ev){set("code",ev.target.value)}}),dupCode?"Already in the catalog":null)):null,
           fld("Name foremen see (Spanish)",PJh("input",{className:"inp ct-big",value:f.name_es,placeholder:"Escoba verde de cerdas duras 24\"",onChange:function(ev){set("name_es",ev.target.value)}}),same?same+" other "+(same===1?"item shows":"items show")+" this exact name \u2014 add the size or type so foremen can tell them apart":"Say it the way the crews say it, with the size"),
@@ -4735,7 +4761,7 @@ function CTedit(p){var row=p.row,isNew=!row,tok=p.tok,all=p.all||[];
             PJh("i",null,f.blocked?"Solo oficina":"Agregar"))),
           hist.length?PJh("div",{className:"ct-hist"},PJh("div",{className:"ml"},"CHANGES"),hist.slice(0,12).map(function(x){return PJh("div",{key:x.id},PJh("span",{className:"mono"},CTwhen(x.at,Date.now())),PJh("b",null,CTwho(x.by)),PJh("span",null,x.field==="created"?"added it":x.field.replace("_es","").replace("name","name").replace("blocked","access").replace("aliases","search words")+(x.field==="photo_path"?" (new photo)":"")))})):null)),
       err?PJh("div",{className:"err"},err):null,
-      PJh("div",{className:"ct-act"},PJh("button",{className:"btn",onClick:p.onClose,disabled:busy},"Cancel"),PJh("button",{className:"btn primary",onClick:save,disabled:busy||!dirty},busy?"Saving\u2026":isNew?"Add to catalog":"Save")))))}
+      PJh("div",{className:"ct-act"},PJh("button",{className:"btn",onClick:p.onClose,disabled:busy},"Cancel"),PJh("button",{className:"btn primary",onClick:save,disabled:busy||checking||!dirty},busy?"Saving\u2026":isNew?"Add to catalog":"Save")))))}
 /* the room */
 function CTroom({d:e,now:t,t:tok,onChanged:rf}){
   var V0=(0,M.useState)(function(){try{return localStorage.getItem("muniz_ct_view")||"all"}catch(x){return"all"}}),view=V0[0],setView0=V0[1];
