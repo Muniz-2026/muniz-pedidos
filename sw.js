@@ -1,4 +1,7 @@
-/* MUÑIZ Pedidos - service worker  ·  v293
+/* MUÑIZ Pedidos - service worker  ·  v294
+     · v294: Pedidos: the catalog search understands the foremen's words: the store's best matches by meaning (Claude, the catalog-ai Edge
+       Function, parche242) go first in the same list, marked SUGERIDO; adding one teaches the word to that item; whole words and word starts
+       rank above letters inside another word ("drill" no longer finds "ladrillo" first). Same search box, nothing new to tap.
      · v293: Command Center Projects → 6-WEEK LOOK-AHEAD: the Friday look-ahead workbook brought in (read on the office computer: crews by week, each with its job and contract) as a grid of the next six weeks, and the picked job's scope on the map beside it with SET STATUS, so the Friday meeting stays on one screen (parche239).
      · v292: Command Center Projects → SCOPE: every project's Nearmap scope lines, areas and pins on the map in red / blue / green (not started / in progress / done); click them (or drag a box) and set the status; BRING IN NEARMAP FILES brings each project's export in once, checked first (parche238); the 811 ticket window's map shows the scope near the ticket.
      · v291: Command Center People: DELETE PERSON on one of two names for the same person moves everything to the other name, then deletes it (merge_person, parche212); RESTORE moves it back.
@@ -125,7 +128,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v293";
+const CACHE = "muniz-pedidos-v294";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
