@@ -7044,9 +7044,9 @@ function MZcombo(el,opts,host){
     else hits=rows.slice();
     var more=hits.length-MAX;if(more>0)hits=hits.slice(0,MAX);
     box.textContent="";hi=-1;
-    hits.forEach(function(r,i){var o=document.createElement("div");o.className="mz-combo-opt";o.id=id+"o"+i;o.setAttribute("role","option");
-      var a=document.createElement("span");a.className="mz-cbv";a.textContent=r.v;o.appendChild(a);
-      if(r.l){var b=document.createElement("span");b.className="mz-cbl";b.textContent=r.l;o.appendChild(b)}
+    hits.forEach(function(r,i){var o=document.createElement("div");o.className="mz-combo-opt";o.id=id+"o"+i;o.setAttribute("role","option");o.style.whiteSpace="normal";
+      var a=document.createElement("span");a.className="mz-cbv";a.style.display="block";a.textContent=r.v;o.appendChild(a);
+      if(r.l){var b=document.createElement("span");b.className="mz-cbl";b.style.display="block";b.textContent=r.l;o.appendChild(b)}
       o.addEventListener("mousedown",function(e){e.preventDefault()});
       o.addEventListener("click",function(){pick(i)});
       o.addEventListener("mousemove",function(){if(hi!==i)mark(i)});
