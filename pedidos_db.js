@@ -1,5 +1,8 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · REGISTRO EN LA BASE DE DATOS (Fase 2)  ·  v2.4
+   MUÑIZ PEDIDOS · REGISTRO EN LA BASE DE DATOS (Fase 2)  ·  v2.6
+   v2.6 (v299): el aviso es una tarjeta chica abajo (encima de la barra de abajo), ya no una franja verde arriba que tapaba
+         la cabecera y la búsqueda. Se va sola, se quita deslizándola o con la ✕. El "ya lo tiene · pasa a recoger" sale
+         una vez por PO (6 s) y no sale en un teléfono de oficina que entra como mayordomo.
    v2.4 (v240): un pedido largo manda al supervisor un link CORTO (solo mayordomo, tienda y hora; los textos de más
          de ~1,000 letras no le llegaban completos a Miguel). El pedido completo viaja en el botón MANDAR
          (data-mzr) y de ahí se registra igual que siempre. shortOK(): el app manda links cortos solo cuando este
@@ -76,6 +79,8 @@
       for (var k in o) if (String(k).toUpperCase().trim() === t) return true; } catch (e) { }
     return false;
   }
+  // v299: este teléfono ya entró en MODO OFICINA alguna vez (app.js guarda muniz_oficina = "1"; un mayordomo nunca lo tiene)
+  function officePhone() { try { return localStorage.getItem("muniz_oficina") === "1"; } catch (e) { return false; } }
   function paraQuien() {                                   // sólo cuenta si quien está en el teléfono ES de oficina
     var me = whoAmI(); if (!isOfficeName(me)) return "";
     var p = ""; try { p = sessionStorage.getItem("muniz_of_para") || ""; } catch (e) { }
@@ -296,20 +301,77 @@
     } catch (e) { }
   }
 
-  /* ---------- aviso en pantalla (no estorba el botón de abajo) ---------- */
+  /* ---------- aviso en pantalla (v299: compacto, abajo, se quita con el dedo) ----------
+     Una tarjeta chica abajo, encima de la barra fija de abajo si la hay (no tapa la cabecera, la búsqueda ni MIS PEDIDOS).
+     Se va sola; se quita deslizándola para cualquier lado o tocando la ✕. Si trae link, tocarla abre MIS PEDIDOS.
+     El color solo marca el estado (una raya chica a la izquierda). */
   var toastEl = null, toastTimer = null;
-  function toast(msg, tone, ms, link) {
-    var colors = { green: "#1E7B34", amber: "#B45309", red: "#C81E1E", gray: "#3A3A3C" };
+  function toastCss() {
+    if (document.getElementById("mz-aviso-css")) return;
+    var st = document.createElement("style"); st.id = "mz-aviso-css";
+    st.textContent =
+      "#mz-aviso{position:fixed;left:12px;right:12px;z-index:9999;max-width:520px;margin:0 auto;box-sizing:border-box;display:flex;align-items:center;gap:10px;" +
+      "min-height:52px;padding:6px 4px 6px 14px;border-radius:14px;background:var(--pz-ink,#1C1C1E);color:#fff;box-shadow:var(--pz-shadow-lg,0 10px 30px rgba(0,0,0,.3));" +
+      "font:600 15px/1.3 -apple-system,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;opacity:0;transform:translateY(16px);" +
+      "transition:transform .22s ease,opacity .22s ease;pointer-events:none}" +
+      "#mz-aviso.on{opacity:1;transform:none;pointer-events:auto}" +
+      "#mz-aviso::before{content:'';flex:0 0 4px;align-self:stretch;margin:4px 0;border-radius:2px;background:var(--mz-tone,var(--pz-faint,#8E8E93))}" +
+      "#mz-aviso[data-tone=green]{--mz-tone:var(--pz-green,#248A3D)}#mz-aviso[data-tone=amber]{--mz-tone:#F5A524}#mz-aviso[data-tone=red]{--mz-tone:#FF453A}" +
+      "#mz-aviso .t{flex:1;min-width:0}#mz-aviso .s{display:block;font-size:13px;font-weight:600;color:var(--pz-faint,#8E8E93);margin-top:1px}" +
+      "#mz-aviso .x{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--pz-faint,#8E8E93);font:700 18px/1 -apple-system,system-ui,sans-serif;padding:0}" +
+      "@media (prefers-reduced-motion:reduce){#mz-aviso{transition:opacity .15s}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  // abajo, encima de cualquier barra fija de abajo del app (carrito, MANDAR…)
+  function toastBottom() {
+    var lift = 0;
+    try {
+      var vh = window.innerHeight, els = document.querySelectorAll("#root .fixed, #root [style*='position: fixed'], #root [style*='position:fixed']");
+      for (var i = 0; i < els.length; i++) {
+        var r = els[i].getBoundingClientRect();
+        if (r.height > 0 && r.height < vh * 0.5 && r.bottom >= vh - 2 && r.width > window.innerWidth * 0.5) lift = Math.max(lift, vh - r.top);
+      }
+    } catch (e) { }
+    return lift ? (lift + 8) + "px" : "calc(env(safe-area-inset-bottom,0px) + 12px)";
+  }
+  function toastHide(dx, dy) {
+    clearTimeout(toastTimer);
+    if (!toastEl) return;
+    if (dx || dy) toastEl.style.transform = "translate(" + (dx || 0) * 4 + "px," + (dy || 0) * 4 + "px)";
+    toastEl.classList.remove("on");
+    setTimeout(function () { if (toastEl && !toastEl.classList.contains("on")) toastEl.style.transform = ""; }, 260);
+  }
+  function toast(msg, tone, ms, link, sub) {
+    toastCss();
     if (!toastEl) {
-      toastEl = document.createElement("div");
-      toastEl.setAttribute("role", "status");
-      toastEl.style.cssText = "position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:9999;color:#fff;font:700 15px/1.3 -apple-system,system-ui,sans-serif;padding:12px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.28);text-align:center;transform:translateY(-140%);transition:transform .25s ease;pointer-events:none;";
+      toastEl = document.createElement("div"); toastEl.id = "mz-aviso";
+      toastEl.setAttribute("role", "status"); toastEl.setAttribute("aria-live", "polite");
+      toastEl.innerHTML = '<span class="t"><span class="m"></span><span class="s"></span></span><button type="button" class="x" aria-label="Cerrar">✕</button>';
       document.body.appendChild(toastEl);
+      // deslizar para cualquier lado = quitar; tocar la ✕ = quitar; tocar el resto = abrir el link (si hay)
+      var x0 = 0, y0 = 0, dx = 0, dy = 0, down = false, onX = false;
+      toastEl.addEventListener("pointerdown", function (e) { down = true; onX = !!(e.target && e.target.closest && e.target.closest(".x")); x0 = e.clientX; y0 = e.clientY; dx = dy = 0; clearTimeout(toastTimer); toastEl.style.transition = "none"; try { toastEl.setPointerCapture(e.pointerId); } catch (er) { } });
+      toastEl.addEventListener("pointermove", function (e) { if (!down) return; dx = e.clientX - x0; dy = e.clientY - y0; toastEl.style.transform = "translate(" + dx + "px," + dy + "px)"; });
+      var up = function (e) {
+        if (!down) return; down = false; toastEl.style.transition = "";
+        var far = Math.abs(dx) > 40 || Math.abs(dy) > 30;
+        if (far) { toastHide(dx, dy); return; }
+        toastEl.style.transform = "";
+        if (e.type === "pointercancel") { toastTimer = setTimeout(toastHide, 3000); return; }
+        if (onX) { toastHide(); return; }
+        var l = toastEl.getAttribute("data-link");
+        if (l) { toastHide(); location.href = l; } else toastTimer = setTimeout(toastHide, 3000);
+      };
+      toastEl.addEventListener("pointerup", up); toastEl.addEventListener("pointercancel", up);
     }
-    toastEl.textContent = msg + (link ? "  ›  MIS PEDIDOS" : ""); toastEl.style.background = colors[tone] || colors.gray;
-    toastEl.style.pointerEvents = link ? "auto" : "none"; toastEl.onclick = link ? function () { location.href = link; } : null;
-    requestAnimationFrame(function () { toastEl.style.transform = "translateY(0)"; });
-    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.style.transform = "translateY(-140%)"; }, ms || 4000);
+    toastEl.querySelector(".m").textContent = msg;
+    var s = sub || (link ? "Ver en MIS PEDIDOS ›" : "");
+    var sEl = toastEl.querySelector(".s"); sEl.textContent = s; sEl.style.display = s ? "" : "none";
+    toastEl.setAttribute("data-tone", tone || "gray");
+    if (link) toastEl.setAttribute("data-link", link); else toastEl.removeAttribute("data-link");
+    toastEl.style.bottom = toastBottom();
+    requestAnimationFrame(function () { toastEl.classList.add("on"); });
+    clearTimeout(toastTimer); toastTimer = setTimeout(toastHide, ms || 4000);
   }
 
   /* ---------- el toque que importa ---------- */
@@ -415,7 +477,8 @@
                 // la pantalla PEDIDO REGISTRADO del app lo pone en su renglón: entonces no sale aviso encima
                 if (fresh && !note({ state: "po", req: String(top.req_no || ""), po: String(top.po), prov: pv })) {
                   if (isOfficeName(me) && de && de !== me) toast("\u2713 PO " + top.po + " \u00b7 " + pv + " \u00b7 pedido de " + de, "green", 5000, "./bandeja.html#mis");   // la oficina pidió por él: no es "pasa a recoger"
-                  else toast("\u2713 PO " + top.po + " \u00b7 " + pv + " ya lo tiene \u00b7 pasa a recoger", "green", 9000, "./bandeja.html#mis");
+                  // v299: un teléfono de oficina viendo como mayordomo no recibe el "pasa a recoger" (es para el mayordomo, no para la oficina)
+                  else if (!officePhone()) toast("\u2713 PO " + top.po + " \u00b7 " + pv + " ya lo tiene", "green", 6000, "./bandeja.html#mis", "Pasa a recoger \u00b7 ver en MIS PEDIDOS \u203a");
                 } }
               try { if (window.__mzRefreshMenuCards) window.__mzRefreshMenuCards(); } catch (e) { }
             }
