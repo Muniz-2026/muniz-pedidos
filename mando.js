@@ -6214,7 +6214,7 @@ function SCkey(items,sc){var by={},order=[],pn={};((sc&&sc.projects)||[]).forEac
 
 /* ===== 6-WEEK LOOK-AHEAD (v293) · the Friday crew schedule in the Command Center, each job's scope beside it (parche239) ==========
    The office, Dec 3: "this is the 6 - week look ahead schedule we use and update every Friday" and "As he goes crew by crew he is
-   going back and forth between the 6 week look ahead and nearmaps" (the Friday 7 AM ops meeting); Dec 4: "footage done
+   going back and forth between the 6 week look ahead and nearmaps" (the Friday 7 AM ops meeting); then: "footage done
    vs. left we can leave that out, we are not that advanced. lets start with 1 & 2" = (1) the look-ahead here, crews by weeks, read
    from the workbook as it is; (2) the job's scope on the map beside it, so the meeting stays on one screen.
    - Projects → 6-WEEK LOOK-AHEAD (LAroom): the newest workbook brought in (rpc/lookahead_board, every 10 minutes in Projects): a
