@@ -1,4 +1,6 @@
-/* MUÑIZ Pedidos - service worker  ·  v295
+/* MUÑIZ Pedidos - service worker  ·  v298
+     · v298: Command Center: type-to-search lists in forms (Add item, cost code, names, units, places) open a themed list that
+       matches the other dropdowns, in place of the browser's own popup; every typed word is searched, accents ignored.
      · v295: Pedidos: 143 catalog photos that were blurry, soft, missing or wrong are replaced by sharp ones from the maker, the
        distributor or a store that sells the same item (the exact brand and part where the name has one). Command Center product
        editor: a new photo needs at least 800 px on its long side once its white border is cut, and a blown-up photo is refused.
@@ -131,7 +133,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v295";
+const CACHE = "muniz-pedidos-v298";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
