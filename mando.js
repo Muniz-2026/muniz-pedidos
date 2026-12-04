@@ -66,7 +66,7 @@ try{window.MZguard=Object.assign(window.MZguard||{},{idleMin:MZidleMin,setIdle:f
    haul and project tables) refreshes every hour while you're elsewhere, and at its normal pace
    the moment you open the room that shows it. The first load always brings everything. */
 var MZNEED={unitDay:["fuel","fleet","projects","haul"],ledger:["ledger","projects"],tickets:["fuel","haul","projects"],poLog:["ledger","orders","projects"],stationStops:["situation"],fuelGps:["fuel","situation"],fuelTest:["fuel"],
-  haulStops:["haul","projects","situation"],haulDays:["haul"],siteDays:["projects"],pmProj:["projects"],pmSched:["projects"],crewDay:["projects"],removedPeople:["people"],permits:["permits","projects"],locates:["permits"],scope:["projects","permits"],dtix:["projects","situation"],pcosts:["projects"],idleDay:["fuel"],idleSess:["fuel","situation"],idleWho:["fuel"],fiAlerts:["fuel"],stmts:["ledger"],stmtChk:["ledger"],places:["haul"],pyVotes:["haul"],costCodes:["haul"],jobCodeMap:["haul"],codeFrom:["haul"],codeMap:["haul"],geoKinds:["haul"],sdAlerts:["haul","situation"],catalog:["catalog","orders"],ctStats:["catalog"],ctUnlisted:["catalog"],ctDemand:["catalog"],ctHist:["catalog"],ctAlt:["catalog"],ctSugg:["catalog"]};
+  haulStops:["haul","projects","situation"],haulDays:["haul"],siteDays:["projects"],pmProj:["projects"],pmSched:["projects"],crewDay:["projects"],removedPeople:["people"],permits:["permits","projects"],locates:["permits"],scope:["projects","permits"],look:["projects"],dtix:["projects","situation"],pcosts:["projects"],idleDay:["fuel"],idleSess:["fuel","situation"],idleWho:["fuel"],fiAlerts:["fuel"],stmts:["ledger"],stmtChk:["ledger"],places:["haul"],pyVotes:["haul"],costCodes:["haul"],jobCodeMap:["haul"],codeFrom:["haul"],codeMap:["haul"],geoKinds:["haul"],sdAlerts:["haul","situation"],catalog:["catalog","orders"],ctStats:["catalog"],ctUnlisted:["catalog"],ctDemand:["catalog"],ctHist:["catalog"],ctAlt:["catalog"],ctSugg:["catalog"]};
 function MZivl(name,ms){var need=MZNEED[name];if(!need)return ms;var r=window.MZroomNow||"";return need.indexOf(r)>=0?ms:Math.max(ms*6,3600e3)}
 try{window.MZguard=window.MZguard||{};window.MZguard.ivl=MZivl}catch(e){}
 function MZmul(S){var k=1;try{var r=(S.data.rules||[]).find(function(x){return x.key==="poll_multiplier"});var v=parseFloat(r&&r.value);if(v>=1&&v<=30)k=v}catch(e){}
@@ -149,6 +149,9 @@ function Cm(e){let[t,n]=(0,M.useState)({loading:!0}),[r,l]=(0,M.useState)(0),mem
    /* v292 · the scope: every project's Nearmap lines, areas and pins (parche238), every 10 minutes in Projects and Permits (it
       changes on Fridays; a change made here reads it again at once); 404 before it runs = Projects → SCOPE says so */
    ["scope",600e3,3,()=>He(Gi("scope_board",{},c).then(SCwrap,SCfail))],
+   /* v293 · the 6-week look-ahead: the newest workbook brought in and the job links (parche239), every 10 minutes in Projects (it
+      changes on Fridays; brought in here, it is read again at once); before parche239 runs, a board that says so */
+   ["look",600e3,3,()=>He(Gi("lookahead_board",{},c).then(LAwrap,LAfail))],
   ["removedPeople",600e3,3,()=>He($e("people_removed?select=id,name,outcome,removed_by,removed_at,refs&restored_at=is.null&order=removed_at.desc&limit=30",c))],
   ["crewDay",600e3,2,()=>He(go("crew_day_office?select=day,crew_no,name_raw,person,project,location&day=gte."+new Date(Date.now()-120*864e5).toISOString().slice(0,10)+"&order=day.desc",c,4))],
   /* v252 · the crews board reads the trucks: where each Foreman truck worked (payroll_days, the FOREMEN grid's rule) and where every
@@ -186,7 +189,7 @@ function Cm(e){let[t,n]=(0,M.useState)({loading:!0}),[r,l]=(0,M.useState)(0),mem
  const commit=()=>{const d=S.data;try{window.MZrules=d.rules||E0("rules")}catch(x){}if(!alive||!d.orders||!d.fuel)return;
   (0,M.startTransition)(()=>n({loading:!1,fuel:MZmap(S,"fuel",d.fuel,A=>({...A,ts:new Date(A.created_at).getTime()})),orders:MZmap(S,"orders",d.orders,A=>({...A,ts:new Date(A.submitted_at||A.requested_at||A.created_at).getTime()})),
    fuelTest:d.fuelTest||E0("fuelTest"),ev:d.ev||E0("ev"),veh:d.veh||E0("veh"),ppl:d.ppl||E0("ppl"),tickets:d.tickets||E0("tickets"),fleet:d.fleet||E0("fleet"),fleetio:d.fleetio||E0("fleetio"),fleetioOdo:d.fleetioOdo||E0("fleetioOdo"),fleetioLog:d.fleetioLog||E0("fleetioLog"),fuelGps:d.fuelGps||E0("fuelGps"),lastPo:(d.lastPo||E0("lastPo"))[0]||null,unitDay:d.unitDay||E0("unitDay"),oev:d.oev||E0("oev"),
-   rules:d.rules||E0("rules"),pmProj:d.pmProj||E0("pmProj"),pmSched:d.pmSched||E0("pmSched"),crewDay:d.crewDay||E0("crewDay"),crewPat:(window.__mzPat!==d.crewPat&&d.crewPat&&(window.__mzPat=d.crewPat,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzPat||E0("crewPat")),nights:d.nights||E0("nights"),removedPeople:d.removedPeople||E0("removedPeople"),permits:d.permits||E0("permits"),locates:d.locates||E0("locates"),scope:d.scope||E0("scope"),dtix:d.dtix||E0("dtix"),pcosts:d.pcosts||E0("pcosts"),idleDay:d.idleDay||E0("idleDay"),idleSess:d.idleSess||E0("idleSess"),idleWho:d.idleWho||E0("idleWho"),stmts:d.stmts||E0("stmts"),stmtChk:d.stmtChk||E0("stmtChk"),siteDays:d.siteDays||E0("siteDays"),haulDays:d.haulDays||E0("haulDays"),haulStops:d.haulStops||E0("haulStops"),places:d.places||E0("places"),geofences:d.geofences||E0("geofences"),pyVotes:d.pyVotes,costCodes:d.costCodes,jobCodeMap:d.jobCodeMap||E0("jobCodeMap"),codeFrom:d.codeFrom||E0("codeFrom"),codeMap:d.codeMap||E0("codeMap"),truckDrivers:d.truckDrivers||E0("truckDrivers"),dayCodes:d.dayCodes||E0("dayCodes"),jobList:d.jobList||E0("jobList"),geoKinds:d.geoKinds||E0("geoKinds"),spots:(window.__mzSpots!==d.spots&&(window.__mzSpots=d.spots||E0("spots"),setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzSpots),jobPlaces:(window.__mzCrew!==d.crewDay&&(window.__mzCrew=d.crewDay,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs!==d.jobPlaces&&(window.__mzJobs=d.jobPlaces,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs),stationStops:d.stationStops||E0("stationStops"),ledger:d.ledger||E0("ledger"),poLog:d.poLog||E0("poLog"),sdAlerts:d.sdAlerts||E0("sdAlerts"),fiAlerts:d.fiAlerts||E0("fiAlerts"),appLive:d.appLive||E0("appLive"),catalog:d.catalog,ctStats:d.ctStats||E0("ctStats"),ctUnlisted:d.ctUnlisted||E0("ctUnlisted"),ctDemand:d.ctDemand||E0("ctDemand"),ctHist:d.ctHist||E0("ctHist"),ctAlt:d.ctAlt||E0("ctAlt"),ctSugg:d.ctSugg||E0("ctSugg"),sync:S.sync||Date.now(),err:S.err||""}))};
+   rules:d.rules||E0("rules"),pmProj:d.pmProj||E0("pmProj"),pmSched:d.pmSched||E0("pmSched"),crewDay:d.crewDay||E0("crewDay"),crewPat:(window.__mzPat!==d.crewPat&&d.crewPat&&(window.__mzPat=d.crewPat,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzPat||E0("crewPat")),nights:d.nights||E0("nights"),removedPeople:d.removedPeople||E0("removedPeople"),permits:d.permits||E0("permits"),locates:d.locates||E0("locates"),scope:d.scope||E0("scope"),look:d.look||E0("look"),dtix:d.dtix||E0("dtix"),pcosts:d.pcosts||E0("pcosts"),idleDay:d.idleDay||E0("idleDay"),idleSess:d.idleSess||E0("idleSess"),idleWho:d.idleWho||E0("idleWho"),stmts:d.stmts||E0("stmts"),stmtChk:d.stmtChk||E0("stmtChk"),siteDays:d.siteDays||E0("siteDays"),haulDays:d.haulDays||E0("haulDays"),haulStops:d.haulStops||E0("haulStops"),places:d.places||E0("places"),geofences:d.geofences||E0("geofences"),pyVotes:d.pyVotes,costCodes:d.costCodes,jobCodeMap:d.jobCodeMap||E0("jobCodeMap"),codeFrom:d.codeFrom||E0("codeFrom"),codeMap:d.codeMap||E0("codeMap"),truckDrivers:d.truckDrivers||E0("truckDrivers"),dayCodes:d.dayCodes||E0("dayCodes"),jobList:d.jobList||E0("jobList"),geoKinds:d.geoKinds||E0("geoKinds"),spots:(window.__mzSpots!==d.spots&&(window.__mzSpots=d.spots||E0("spots"),setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzSpots),jobPlaces:(window.__mzCrew!==d.crewDay&&(window.__mzCrew=d.crewDay,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs!==d.jobPlaces&&(window.__mzJobs=d.jobPlaces,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs),stationStops:d.stationStops||E0("stationStops"),ledger:d.ledger||E0("ledger"),poLog:d.poLog||E0("poLog"),sdAlerts:d.sdAlerts||E0("sdAlerts"),fiAlerts:d.fiAlerts||E0("fiAlerts"),appLive:d.appLive||E0("appLive"),catalog:d.catalog,ctStats:d.ctStats||E0("ctStats"),ctUnlisted:d.ctUnlisted||E0("ctUnlisted"),ctDemand:d.ctDemand||E0("ctDemand"),ctHist:d.ctHist||E0("ctHist"),ctAlt:d.ctAlt||E0("ctAlt"),ctSugg:d.ctSugg||E0("ctSugg"),sync:S.sync||Date.now(),err:S.err||""}))};
  const retry=d=>{S.at[d[0]]=Date.now()-Math.max(0,MZivl(d[0],d[1])*(d[0]==="rules"?1:MZmul(S))-6e4)};
  let pp=!1;const emit=(type,detail)=>{try{window.dispatchEvent(new CustomEvent(type,{detail:detail}))}catch(x){}};
  const round=async()=>{if(!alive||busy)return;if(document.hidden&&!S.first){timer=0;return}busy=!0;const forPull=!!S.pullNow;S.pullNow=!1;
@@ -1568,9 +1571,12 @@ function Pj({d:e,now:t,t:tok,onChanged:rf,onOrder:oo,onMap:om}){
   var a7=(0,M.useState)({}),fin=a7[0],setFin=a7[1];
   /* v292 · Projects → SCOPE (SCroom): stays open across rooms for this tab; a ticket's key or #scope opens it */
   var a8s=(0,M.useState)(SCisOpen),scp=a8s[0],setScp=a8s[1];(0,M.useEffect)(function(){var f=function(){setScp(!0)};window.addEventListener("mz-scope",f);return function(){window.removeEventListener("mz-scope",f)}},[]);
+  /* v293 · Projects → 6-WEEK LOOK-AHEAD (LAroom): stays open across rooms for this tab; SCOPE's button or #lookahead opens it */
+  var a9l=(0,M.useState)(LAisOpen),lah=a9l[0],setLah=a9l[1];(0,M.useEffect)(function(){var f=function(){setLah(!0)};window.addEventListener("mz-lookahead",f);return function(){window.removeEventListener("mz-lookahead",f)}},[]);
   var minute=Math.floor(t/6e4);
   var m=(0,M.useMemo)(function(){return pm?PJmodel(e,pm,t):null},[pm,e.pmSched,e.crewDay,e.permits,e.dtix,e.pcosts,e.orders,e.fuel,e.ledger,e.siteDays,e.unitDay,e.tickets,e.fleet,e.spots,e.ppl,e.pmProj,e.oev,e.poLog,minute]);
   var choose=function(n,play){try{n?localStorage.setItem(pk,n):localStorage.removeItem(pk)}catch(x){}setCrew(null);setJob(null);setPm(n);if(n&&play&&MZmo)setIntro(!0)};
+  if(lah)return PJh(LAroom,{d:e,t:tok,now:t,onBack:function(){LAopen(!1);setLah(!1);SCopen(!1);setScp(!1)},onScope:function(pid){LAopen(!1);setLah(!1);SCopen(!0,pid);setScp(!0)}});
   if(scp)return PJh(SCroom,{d:e,t:tok,now:t,onBack:function(){SCopen(!1);setScp(!1)}});
   if(!pm){
     return PJh("div",{className:"room room-projects"},
@@ -1578,7 +1584,7 @@ function Pj({d:e,now:t,t:tok,onChanged:rf,onOrder:oo,onMap:om}){
         PJh("div",{className:"pj-kicker"},"PROJECTS"),PJh("div",{className:"pj-h1 xl"},"Your projects, all in one place."),
         PJh("div",{className:"pj-sub"},"Choose your name. Every crew you manage, every jobsite they work, every order, PO and invoice — and where each crew is right now.")),
       PJh("div",{className:"pj-pick"},pms.length?pms.map(function(n,i){var isCrew=PJcrewPred(e,t),c=ppl.filter(function(p){return isCrew(p)&&PJsame(p.pm,n)&&!(p.same_as&&ppl.some(function(q){return q.name===p.same_as}))}).length;
-        return PJh("button",{key:n,className:"pj-pm",style:{animationDelay:(i*0.05)+"s"},onClick:function(){choose(n,!0)}},PJh("span",{className:"pj-av"},PJini(n)),PJh("b",null,z(n)),PJh("span",{className:"dim"},c?c+" crew"+(c===1?"":"s"):"no crews yet"),PJh("span",{className:"pj-go"},"Enter →"))}):PJh(ve,null,"No project managers yet — in People, give them the role GERENTE.")),SCentry(e,function(){SCopen(!0);setScp(!0)}))}
+        return PJh("button",{key:n,className:"pj-pm",style:{animationDelay:(i*0.05)+"s"},onClick:function(){choose(n,!0)}},PJh("span",{className:"pj-av"},PJini(n)),PJh("b",null,z(n)),PJh("span",{className:"dim"},c?c+" crew"+(c===1?"":"s"):"no crews yet"),PJh("span",{className:"pj-go"},"Enter →"))}):PJh(ve,null,"No project managers yet — in People, give them the role GERENTE.")),SCentry(e,function(){SCopen(!0);setScp(!0)}),LAentry(e,function(){LAopen(!0);setLah(!0)}))}
   var finOf=function(j,d){var k=pm+"|"+j;return fin[k]!==void 0?fin[k]:d||""};
   var hideJob=async function(j,on){if(on&&!(await MZconfirm("Remove "+j+" from "+z(pm)+"'s projects?\n\nIt comes off this board only. Orders, fuel and GPS history stay, and it can come back from the list below the jobsites.")))return;
     try{await Vr(vt+"/rest/v1/pm_projects?on_conflict=pm,jobsite",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({pm:pm,jobsite:j,hidden:!!on,updated_at:new Date().toISOString()})},tok.access_token);
@@ -1609,7 +1615,7 @@ function Pj({d:e,now:t,t:tok,onChanged:rf,onOrder:oo,onMap:om}){
           PJh("span",{className:"pj-chip"},PJh(ae,{c:m.waiting.length?_.amber:_.faint}),m.waiting.length+" waiting on a decision"),
           PJh("span",{className:"pj-chip"},PJh(ae,{c:m.al.length?_.red:_.faint}),m.al.length+" need attention")),
         m.coming.length?PJh("div",{className:"pj-coming"},m.coming.map(function(x,i){return PJh("span",{key:i,className:"pj-chip",title:x.why||""},PJh(ae,{c:x.c}),z(x.n)+" "+x.t)})):null,
-        PJh("div",{className:"pj-actions"},PJh("button",{className:"btn primary",onClick:function(){setEdit(!0)}},m.team.length?"Edit my crews":"Add my crews"),PJh("button",{className:"btn",onClick:function(){choose(pm,!0)}},"Replay intro"),PJh("button",{className:"btn",onClick:function(){choose("")}},"Switch PM"),PJh("button",{className:"btn",onClick:function(){SCopen(!0);setScp(!0)},title:"Every project's scope lines, areas and pins"},"Scope"))),
+        PJh("div",{className:"pj-actions"},PJh("button",{className:"btn primary",onClick:function(){setEdit(!0)}},m.team.length?"Edit my crews":"Add my crews"),PJh("button",{className:"btn",onClick:function(){choose(pm,!0)}},"Replay intro"),PJh("button",{className:"btn",onClick:function(){choose("")}},"Switch PM"),PJh("button",{className:"btn",onClick:function(){SCopen(!0);setScp(!0)},title:"Every project's scope lines, areas and pins"},"Scope"),PJh("button",{className:"btn",onClick:function(){LAopen(!0);setLah(!0)},title:"The Friday 6-week look-ahead: crews by week, each job's scope beside it"},"Look-ahead"))),
       PJh("div",{className:"pj-hero-r"},m.team.length?PJh(PJmap,{crews:m.crews,jobs:m.jl,colorOf:m.colorOf,sig:sig}):PJh("div",{className:"pj-map empty"},"Your crews will show up here, live."))),
     m.team.length?PJh("div",{className:"strip"},
       PJh(K,{label:"ORDERED · THIS MONTH",value:H(sum(m.oM,function(o){return o.est_total})),sub:m.oM.length+" orders · "+m.oM.filter(function(o){return o.po}).length+" POs issued",big:!0}),
@@ -4551,7 +4557,7 @@ function MZjTick(){var s=(0,M.useState)(0),b=s[1];(0,M.useEffect)(function(){var
       try{window.__mzFuelFocus=jm[1]!=="fuelpo"?null:/^f\d+$/.test(jm[2])?{po:jm[2].toUpperCase(),view:"pos",at:jw.at,ttl:12e4}:{id:jm[2],view:"pos",at:jw.at,ttl:12e4}}catch(x){}
       MZjump=jm[1]==="fuelpo"?null:jw}
     else if(Date.now()-MZjAt<5e3){try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}return}/* the worker's fallback for older pages, right after this page opened the exact link */
-    else if(h==="dump"||h==="dumps"||h==="haul-dump"){room="haul";side="dump"}else if(h==="truckers"||h==="haul-truckers"){room="haul";side="truckers"}else if(h==="foremen"||h==="haul-foremen"||h==="payroll"){room="haul";side="foremen"}else if(h==="dispatch"||h==="haul/dispatch"||h==="haul-dispatch"||/^haul\/dispatch\/h\d{1,7}$/.test(h)){room="haul";side="dispatch";if(/\/h\d/.test(h))DSpendSeek={k:"dispatch",req:h.split("/")[2].toUpperCase(),at:Date.now()}}else if(h==="scope"||h==="projects/scope"){room="projects";SCopen(!0)}else if(h==="live"||h==="feed")room="situation";else if(h==="idle"||h==="foreman-idle"){room="fuel";try{window.__mzFuelFocus={view:"idle",at:Date.now()}}catch(x){}}else if(ROOMS.indexOf(h)>=0)room=h;
+    else if(h==="dump"||h==="dumps"||h==="haul-dump"){room="haul";side="dump"}else if(h==="truckers"||h==="haul-truckers"){room="haul";side="truckers"}else if(h==="foremen"||h==="haul-foremen"||h==="payroll"){room="haul";side="foremen"}else if(h==="dispatch"||h==="haul/dispatch"||h==="haul-dispatch"||/^haul\/dispatch\/h\d{1,7}$/.test(h)){room="haul";side="dispatch";if(/\/h\d/.test(h))DSpendSeek={k:"dispatch",req:h.split("/")[2].toUpperCase(),at:Date.now()}}else if(h==="scope"||h==="projects/scope"){room="projects";SCopen(!0)}else if(h==="lookahead"||h==="look-ahead"||h==="projects/lookahead"){room="projects";LAopen(!0)}else if(h==="live"||h==="feed")room="situation";else if(h==="idle"||h==="foreman-idle"){room="fuel";try{window.__mzFuelFocus={view:"idle",at:Date.now()}}catch(x){}}else if(ROOMS.indexOf(h)>=0)room=h;
     if(!room)return;try{localStorage.setItem("muniz_ops_room",room);if(side)localStorage.setItem("muniz_haul_side",side)}catch(x){}
     try{history.replaceState(null,"",location.pathname+location.search)}catch(x){}
     setTimeout(function(){try{window.dispatchEvent(new CustomEvent("mz-go",{detail:room}));if(side)window.dispatchEvent(new CustomEvent("mz-haul-side",{detail:side}));if(jw){window.dispatchEvent(new CustomEvent("mz-jump",{detail:jw}));window.dispatchEvent(new CustomEvent("mz-force",{detail:jl}))}}catch(x){}},0)};
@@ -6066,7 +6072,7 @@ function SCroom(p){var b=SCboard(p.d),tok=p.t,wide=SCuseWide();
   var head=PJh("section",{className:"panel sc-head"},
     PJh("div",{className:"sc-top"},
       PJh("button",{className:"btn sm",onClick:p.onBack,title:"Back to Projects"},"← PROJECTS"),
-      PJh("span",{className:"sc-eyebrow"},"PROJECTS · SCOPE"),
+      PJh("span",{className:"sc-eyebrow"},"PROJECTS · SCOPE"),PJh("button",{className:"btn sm",onClick:function(){LAopen(!0)},title:"The Friday 6-week look-ahead: crews by week, each job's scope beside it"},"6-WEEK LOOK-AHEAD"),
       wide&&b?PJh("button",{className:"btn sm primary",onClick:function(){setImp(!0)}},"BRING IN NEARMAP FILES"):null),
     b&&T.n?PJh("div",{className:"sc-stats"},
       SCkpi("LINE WORK DONE","done",tl.total?SCpct(tl.done,tl.total):"—",tl.total?SCn(tl.done)+" of "+SCn(tl.total)+" LF":"No lines yet",tl.total?SCbar(tl):null),
@@ -6205,6 +6211,469 @@ function SCkey(items,sc){var by={},order=[],pn={};((sc&&sc.projects)||[]).forEac
     order.map(function(pid){var s=by[pid],pm=SCmain(s);
       return PJh("button",{key:pid,className:"sc-keyp",onClick:function(){SCgo(pid)},title:"Open this project in Projects → SCOPE"},PJh("b",null,pn[pid]||"Project "+pid),
         PJh("span",{className:"dim"},(pm?SCpct(pm.o.done,pm.o.total)+" done · ":"")+SCq(s)),PJh("span",{className:"pj-go"},"Open in SCOPE →"))}))}
+
+/* ===== 6-WEEK LOOK-AHEAD (v293) · the Friday crew schedule in the Command Center, each job's scope beside it (parche239) ==========
+   The office, Dec 3: "this is the 6 - week look ahead schedule we use and update every Friday" and "As he goes crew by crew he is
+   going back and forth between the 6 week look ahead and nearmaps" (the Friday 7 AM ops meeting); then: "footage done
+   vs. left we can leave that out, we are not that advanced. lets start with 1 & 2" = (1) the look-ahead here, crews by weeks, read
+   from the workbook as it is; (2) the job's scope on the map beside it, so the meeting stays on one screen.
+   - Projects → 6-WEEK LOOK-AHEAD (LAroom): the newest workbook brought in (rpc/lookahead_board, every 10 minutes in Projects): a
+     row per crew (FOREMAN (SUPERVISOR) - PM), six weeks from this week (from next week on Friday to Sunday), ‹ › for others; a
+     job that runs on is one cell across its weeks, with its contract and the weeks it has left; a week no crew has (the holiday)
+     and a week the workbook does not have are grey; the jobs not assigned to a crew yet come under the crews. A crew or a job
+     picked (a click, or the arrow keys) shows that job's scope on the right (LApanel): SCOPE's map and SET STATUS.
+   - BRING IN THE LOOK-AHEAD (LAimport): the .xlsx is read on this computer (LAread: the visible sheet with FOREMAN in its header,
+     its row of dates, each crew's two rows: the job, then its contract; each week's two columns: a week split in two keeps both
+     halves; the date it is as of: its TODAY() cell, else the file's name, else its date). Only the table read from it is sent
+     (rpc/lookahead_import), after the changes from the first week shown on against the one shown are listed.
+   - Which scope project a job is (LAscope): the one the office picked (rpc/lookahead_link_set), else matched by name (letters and
+     digits; Rd / Ave / Blvd …, "area", "phase", directions set aside; the same contract number first); none, or two that fit as
+     well, = none.
+   Phones see everything and change nothing (the office computer does: SCuseWide). The look is SCOPE's (Dec 3: not a
+   coloring book): plain ink, tabular figures, hairlines; color only where it carries a status. */
+var LArd={err:null};
+function LAwrap(b){if(!b||typeof b!=="object"||Array.isArray(b)||!Array.isArray(b.imports)||!Array.isArray(b.links)){LArd.err="failed";return b}
+  /* without the read's own time, so an unchanged board is the same list again (MZkeep) and nothing is worked out again */
+  LArd.err=null;var c=Object.assign({},b);delete c.at;return[c]}
+/* before parche239 runs (404): a board that says so, read again at the usual pace (not every minute) */
+function LAfail(x){var q=String(x&&x.message||x);if((x&&x.status===404)||/PGRST202|Could not find the function/i.test(q)){LArd.err="missing";return[{missing:!0,imports:[],links:[],latest:null}]}
+  LArd.err="failed";var e=new Error("Look-ahead not read just now");e.status=x&&x.status;throw e}
+function LAboard(e){var a=e&&e.look;return Array.isArray(a)&&a[0]&&Array.isArray(a[0].imports)?a[0]:null}
+function LAerr(x){var q=String(x&&x.message||x);try{q=JSON.parse(q).message||q}catch(y){}
+  if(/PGRST202|schema cache/i.test(q)&&/lookahead_/i.test(q))return"The look-ahead is not installed yet (parche239).";return q.slice(0,240)}
+/* Projects → 6-WEEK LOOK-AHEAD stays open across rooms for this tab (#lookahead too) */
+function LAisOpen(){try{return sessionStorage.getItem("muniz_look_open")==="1"}catch(x){return!1}}
+function LAopen(on){try{on?sessionStorage.setItem("muniz_look_open","1"):sessionStorage.removeItem("muniz_look_open")}catch(x){}
+  if(on)setTimeout(function(){try{window.dispatchEvent(new Event("mz-lookahead"))}catch(x){}},0)}
+
+/* weeks are their Mondays (YYYY-MM-DD; the day math of LCms / LCadd) */
+function LAmon(d){var t=LCms(d);return isNaN(t)?null:LCadd(d,-((new Date(t).getUTCDay()+6)%7))}
+/* the first week shown: this week, or next week from Friday on (the Friday meeting plans the weeks ahead) */
+function LAweek1(today){var t=LCms(today),wd=isNaN(t)?1:new Date(t).getUTCDay();return wd===5?LCadd(today,3):wd===6?LCadd(today,2):wd===0?LCadd(today,1):LAmon(today)}
+function LAwk(n,open){return open?n+"+ wks":n===1?"1 wk":n+" wks"}
+function LAsp(s){return String(s==null?"":s).replace(/\s+/g," ").trim()}
+/* a job's key: lower case, letters and digits (what rpc/lookahead_link_set keeps) */
+function LAkey(s){return LAsp(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+/* a contract as shown ("(ADA #32) " → ADA #32) and as compared ("(ADA#32)", "ADA 32" → ada 32; CLMC1093 → clmc 1093) */
+function LActr(s){return LAsp(s).replace(/^[-–—]\s*/,"").replace(/^\((.*)\)$/,"$1").trim()}
+function LActrK(s){return LAkey(String(s==null?"":s).replace(/([A-Za-z])(\d)/g,"$1 $2"))}
+function LAtbd(j){return/^(tbd|tba|to be determined)$/.test(LAkey(j))}
+function LAck(c){return c?LAkey(c.j)+"|"+LActrK(c.c)+"|"+LAkey(c.j2)+"|"+LActrK(c.c2):""}
+function LAwho(n){n=LAsp(n);if(!n)return"";if(n.indexOf("@")>0)n=n.split("@")[0].replace(/[._-]+/g," ");return z(n)}
+function LAjtxt(run){return run.j+(run.c?" ("+run.c+")":"")}
+
+/* the look-ahead as the screen uses it: its weeks, a row per crew (then the rows of jobs not assigned yet), each row's runs (a job
+   week after week: runs[i] = {j, c, sw / ew = its first / last week, sh / eh = 1 first half, 2 second half, 0 the whole week, n
+   weeks}), at[week] = [the run of the week (or its first half), the run of its second half]; off = the weeks no crew has */
+function LAmodel(l){var g=l&&l.grid;if(!g||!Array.isArray(g.weeks)||!Array.isArray(g.crews)||!g.weeks.length)return null;
+  var weeks=g.weeks.slice(),wi={},rows=[];weeks.forEach(function(w,i){wi[w]=i});
+  g.crews.forEach(function(c){var lab=LAsp(c.label);rows.push({k:"c"+c.slot,crew:!0,slot:c.slot,label:lab,fm:LAsp(c.foreman)||lab,sup:LAsp(c.supervisor),pm:LAsp(c.pm),cells:c.cells||{}})});
+  (g.unassigned||[]).forEach(function(u,i){rows.push({k:"u"+(u.row!=null?u.row:"i"+i),crew:!1,label:"",fm:"",sup:"",pm:"",cells:u.cells||{}})});
+  var off={};weeks.forEach(function(w){if(!rows.some(function(r){return r.crew&&r.cells[w]}))off[w]=1});
+  rows.forEach(function(r){LAruns(r,weeks,r.crew?off:{})});
+  return{weeks:weeks,wi:wi,rows:rows,off:off,first:weeks[0],last:weeks[weeks.length-1]}}
+function LAruns(r,weeks,off){var runs=[],at={},cur=null;
+  /* a week no crew has (the holiday) does not end a job: the same job after it goes on (ws = the weeks it is worked) */
+  var joins=function(i){if(cur.ei>=i)return!1;for(var x=cur.ei+1;x<i;x++)if(!off[weeks[x]])return!1;return!0};
+  weeks.forEach(function(w,i){var c=r.cells[w];if(!c)return;var ps=[];
+    if(LAsp(c.j))ps.push({j:c.j,c:c.c,h:LAsp(c.j2)?1:0});
+    if(LAsp(c.j2))ps.push({j:c.j2,c:c.c2,h:2});
+    ps.forEach(function(q){var k=LAkey(q.j)+"|"+LActrK(q.c);
+      if(cur&&cur.key===k&&cur.eh!==1&&q.h!==2&&joins(i)){cur.ei=i;cur.ew=w;cur.eh=q.h;cur.n++;cur.ws.push(i)}
+      else{cur={key:k,j:LAsp(q.j),c:LActr(q.c),si:i,sw:w,sh:q.h,ei:i,ew:w,eh:q.h,n:1,ws:[i],tbd:LAtbd(q.j)};runs.push(cur)}
+      var a=at[w]||(at[w]=[-1,-1]);a[q.h===2?1:0]=runs.length-1})});
+  r.runs=runs;r.at=at}
+/* the weeks a job has left, counted from the first week shown (the Friday meeting's "+6 semanas"): the weeks it is worked (not the
+   holiday); "+" = it runs to the workbook's last week */
+function LArunTxt(run,m,w1){if(!run||run.tbd)return"";var open=run.ei===m.weeks.length-1&&run.eh!==1;
+  if(run.ew<w1)return LAwk(run.n)+" · ended "+LCdayS(LCadd(run.ew,run.eh===1?2:4));
+  if(run.sw<=w1)return LAwk(run.ws.filter(function(i){return m.weeks[i]>=w1}).length,open)+" left";
+  return"from "+LCdayS(run.sw)+" · "+LAwk(run.n,open)}
+function LAnext(r,run,w){if(run){var i=r.runs.indexOf(run);return i>=0?r.runs[i+1]||null:null}return r.runs.filter(function(x){return x.sw>w})[0]||null}
+
+/* which scope project a job is, by its name: the words that tell it apart (not Rd / Ave / Blvd …, area, phase, directions; a
+   scope project's contract prefix "ADA 32 - " set aside); one name's words all in the other's, a word of 3 letters or more in
+   common; the same words first, then the same contract; two that fit as well = none */
+var LASUF={},LASTOP={};
+"rd road st street ave av avenue blvd boulevard dr drive ln lane trl trail pkwy parkway hwy highway fwy expy cir circle ct court pl place way cv cove loop xing crossing sq square ter terrace bnd bend".split(" ").forEach(function(t){LASUF[t]=1});
+"area areas phase ph and at the of to from between by on in near repair repairs project job site work sidewalk sidewalks ada n s e w north south east west nb sb eb wb".split(" ").forEach(function(t){LASTOP[t]=1});
+function LAtoks(s){return LAkey(String(s==null?"":s).replace(/\([^)]*\)/g," ")).split(" ").filter(function(t){return t&&!LASUF[t]&&!LASTOP[t]})}
+function LAsig(t){return t.length>=3&&!/^\d+$/.test(t)}
+function LApre(n){var m=/^\s*([A-Za-z]{2,5})\s*#?\s*(\d{1,5}[A-Za-z]?)?\s*[-–—:]\s*(.+)$/.exec(String(n||""));return m?{ctr:LActrK(m[1]+(m[2]?" "+m[2]:"")),rest:m[3]}:{ctr:"",rest:String(n||"")}}
+function LAmatch(job,ctr,projects){var jt=LAtoks(job);if(!jt.some(LAsig))return{p:null,why:"nomatch"};
+  var jc=LActrK(ctr),best=[],bs=0;
+  (projects||[]).forEach(function(p){var pr=LApre(p.name),pt=LAtoks(pr.rest);if(!pt.length)return;
+    var pinj=pt.every(function(t){return jt.indexOf(t)>=0}),jinp=jt.every(function(t){return pt.indexOf(t)>=0});
+    if(!pinj&&!jinp)return;if(!jt.some(function(t){return LAsig(t)&&pt.indexOf(t)>=0}))return;
+    var s=(pinj&&jinp?4:2)+(jc&&pr.ctr&&jc===pr.ctr?1:0);
+    if(s>bs){bs=s;best=[p]}else if(s===bs)best.push(p)});
+  return best.length===1?{p:best[0],why:"name"}:best.length>1?{p:null,why:"two",n:best.length,list:best}:{p:null,why:"nomatch"}}
+function LAscope(run,lk,w){if(!run||run.tbd)return{p:null,why:"tbd"};
+  if(lk){if(lk.scope_project_id==null)return{p:null,why:"setnone",lk:lk};
+    var p=w.projects.filter(function(x){return x.id===+lk.scope_project_id})[0];return p?{p:p,why:"linked",lk:lk}:{p:null,why:"gone",lk:lk}}
+  return LAmatch(run.j,run.c,w.projects)}
+
+/* a row's cells in the weeks shown: a job that runs on (the same job and contract) is one cell, so are weeks with nothing; a week
+   split in two is a cell of its own; a week the workbook does not have, or (for a crew) a week no crew has, is a gap */
+function LAsegs(r,m,win){var out=[],prev=null;
+  win.forEach(function(w,i){var gap=m.wi[w]==null?"nw":r.crew&&m.off[w]?"off":"";
+    if(gap){out.push(prev={t:"gap",why:gap,w0:w,i0:i,n:1});return}
+    var c=r.cells[w],k=LAck(c),sp=!!(c&&LAsp(c.j)&&LAsp(c.j2)),t=c?"job":"none";
+    if(prev&&prev.t===t&&!sp&&!prev.sp&&prev.k===k){prev.n++;return}
+    out.push(prev={t:t,w0:w,i0:i,n:1,k:k,sp:sp})});
+  return out}
+function LAin(s,w){return w>=s.w0&&w<=LCadd(s.w0,7*(s.n-1))}
+function LAcellEl(r,s,m,w1,sel,pick,seen){var mine=sel&&sel.k===r.k&&LAin(s,sel.w);
+  if(s.t==="none")return PJh("td",{key:s.w0,colSpan:s.n,"data-w":s.w0,className:"la-c la-none"+(mine?" on":"")},
+    PJh("button",{className:"la-b",tabIndex:-1,onClick:function(){pick(r.k,s.w0,0)},"aria-label":(r.crew?z(r.fm):"Not assigned")+" · nothing planned"},PJh("span",{className:"la-dash"},"—")));
+  var c=r.cells[s.w0]||{};
+  var half=function(h){var two=h===2,j=LAsp(two?c.j2:c.j),ri=r.at[s.w0]?r.at[s.w0][two?1:0]:-1,run=ri>=0?r.runs[ri]:null,on=mine&&(!s.sp||(sel.h===2)===two),
+      st=!!run&&!run.tbd&&run.sw===s.w0&&run.si>0&&(two||run.sh!==2),lead=ri>=0&&!seen[ri],sub=[LActr(two?c.c2:c.c),lead?LArunTxt(run,m,w1):""].filter(Boolean).join(" · ");
+    if(ri>=0)seen[ri]=1;
+    return PJh("button",{key:"h"+h,className:"la-b"+(LAtbd(j)?" tbd":"")+(st?" new":"")+(on?" on":""),tabIndex:-1,"aria-pressed":on,onClick:function(){pick(r.k,s.w0,h)},
+      title:st?"Starts this week":void 0},PJh("b",null,j),sub?PJh("span",null,sub):null)};
+  if(s.sp)return PJh("td",{key:s.w0,"data-w":s.w0,className:"la-c la-split"+(mine?" on":"")},half(1),half(2));
+  return PJh("td",{key:s.w0,colSpan:s.n,"data-w":s.w0,className:"la-c"+(mine?" on":"")},half(LAsp(c.j)?0:2))}
+function LArowEl(r,m,win,w1,sel,pick,firstK,nCrew){var tds=[],seen={};
+  LAsegs(r,m,win).forEach(function(s){
+    if(s.t==="gap"){if(!r.crew)tds.push(PJh("td",{key:s.w0,"data-w":s.w0,className:"la-gap1"}));
+      else if(r.k===firstK)tds.push(PJh("td",{key:s.w0,"data-w":s.w0,rowSpan:nCrew,className:"la-gap"},PJh("span",null,s.why==="nw"?"Not in the workbook":"No crew planned")));return}
+    tds.push(LAcellEl(r,s,m,w1,sel,pick,seen))});
+  var on=!!sel&&sel.k===r.k;
+  return PJh("tr",{key:r.k,className:on?"on":""},
+    PJh("th",{scope:"row",className:"la-crew"},PJh("button",{className:"la-cb",tabIndex:-1,onClick:function(){pick(r.k,null,0)},title:r.crew?r.label||"Crew "+r.slot+": no foreman named in the workbook":"Not assigned to a crew yet"},
+      r.crew?[PJh("b",{key:"f"},r.fm?z(r.fm):"No foreman"),PJh("span",{key:"s"},[r.sup?z(r.sup):"",r.pm].filter(Boolean).join(" · ")),PJh("i",{key:"n"},String(r.slot))]:PJh("span",{className:"la-na"},"Not assigned"))),tds)}
+function LAwh(w,m,thisMon){var inG=m.wi[w]!=null,tag=w===thisMon?"THIS WEEK":w===LCadd(thisMon,7)?"NEXT WEEK":"";
+  return PJh("th",{key:w,scope:"col",className:"la-wh"+(w===thisMon?" now":"")+(!inG||m.off[w]?" off":"")},PJh("b",null,LCdayS(w)),PJh("span",null,tag||" "))}
+
+/* the Projects lobby's door to the look-ahead */
+function LAentry(e,open){var b=LAboard(e),l=b&&b.latest;
+  return PJh("button",{className:"panel sc-entry la-entry",onClick:open},
+    PJh("span",{className:"sc-entry-k"},"6-WEEK LOOK-AHEAD"),
+    PJh("b",null,"Crews by week, each job's scope beside it"),
+    PJh("span",{className:"dim"},l?"As of "+LCday(l.as_of)+" · "+LCplural(+l.crews,"crew")+" · brought in by "+(LAwho(l.imported_by_name)||"the office")+" "+LCwhen(l.imported_at,SCtoday()):
+      b&&b.missing?"Not installed yet (parche239)":b?"Not brought in yet: bring in Friday's look-ahead workbook":"The Friday look-ahead: which crew is on which job, week by week, with the job's scope on the map"),
+    PJh("span",{className:"pj-go"},"Open →"))}
+
+function LAroom(p){var b=LAboard(p.d),tok=p.t,wide=SCuseWide(),sb=SCboard(p.d),l=b&&b.latest;
+  var m=(0,M.useMemo)(function(){return LAmodel(l)},[l]);
+  var today=SCtoday(),w1=LAweek1(today),thisMon=LAmon(today);
+  var a1=(0,M.useState)(0),sh=a1[0],setSh=a1[1];
+  var a2=(0,M.useState)(null),sel=a2[0],setSel=a2[1];
+  var a3=(0,M.useState)(!1),imp=a3[0],setImp=a3[1];
+  var a4=(0,M.useState)({}),plk=a4[0],setPlk=a4[1];
+  var start=LCadd(w1,7*sh),win=[0,1,2,3,4,5].map(function(i){return LCadd(start,7*i)});
+  /* the rows shown: every crew with a foreman; a crew number with none, and the jobs not assigned yet, when they have a job in
+     these weeks */
+  var vis=m?m.rows.filter(function(r){if(r.crew&&r.label)return!0;for(var i=0;i<6;i++)if(r.cells[win[i]])return!0;return!1}):[];
+  /* the job links as the board has them, with one just set here on top until the board brings it back (or 2 minutes) */
+  var links=(0,M.useMemo)(function(){var o={};((b&&b.links)||[]).forEach(function(x){o[x.job_key]=x});for(var k in plk){if(plk[k].v==="auto")delete o[k];else o[k]=plk[k].v}return o},[b,plk]);
+  (0,M.useEffect)(function(){if(!b)return;var by={};(b.links||[]).forEach(function(x){by[x.job_key]=x});
+    setPlk(function(o){var n={},ch=!1,now=Date.now();for(var k in o){var v=o[k].v,x=by[k],same=v==="auto"?!x:!!x&&(x.scope_project_id==null)===(v.scope_project_id==null)&&+x.scope_project_id===+v.scope_project_id;
+      if(same||now-o[k].at>12e4){ch=!0;continue}n[k]=o[k]}return ch?n:o})},[b]);
+  var onLink=function(k,v){setPlk(function(o){var n=Object.assign({},o);n[k]={v:v,at:Date.now()};return n})};
+  var rowOf=function(k){return m?m.rows.filter(function(r){return r.k===k})[0]||null:null};
+  var firstW=function(r){if(r.cells[w1]&&win.indexOf(w1)>=0)return w1;for(var i=0;i<6;i++)if(r.cells[win[i]])return win[i];return win.indexOf(w1)>=0?w1:win[0]};
+  var pick=function(k,w,h){var r=rowOf(k);if(r)setSel({k:k,w:w||firstW(r),h:h||0})};
+  /* the first crew with a job in the first week shown, picked when the look-ahead opens (or the picked row is gone) */
+  (0,M.useEffect)(function(){if(!m||(sel&&rowOf(sel.k)))return;var r=m.rows.filter(function(x){return x.crew&&x.cells[w1]})[0]||m.rows[0];if(r)setSel({k:r.k,w:w1,h:0})},[m]);
+  /* ↑ ↓ the crew above / below (the same week), ← → the cell before / after (a job that runs on is one cell; a week split in two,
+     its halves; the holiday's grey column stepped over), past the edge one week on */
+  var onKey=function(ev){var K=ev.key;if(!m||!sel||ev.altKey||ev.ctrlKey||ev.metaKey||["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(K)<0)return;ev.preventDefault();
+    var ks=vis.map(function(r){return r.k}),i=ks.indexOf(sel.k);if(i<0){if(ks.length)setSel({k:ks[0],w:sel.w,h:0});return}
+    if(K==="ArrowUp"||K==="ArrowDown"){var j=i+(K==="ArrowDown"?1:-1);if(j>=0&&j<ks.length)setSel({k:ks[j],w:sel.w,h:0});return}
+    var sg=LAsegs(vis[i],m,win).filter(function(s){return s.t!=="gap"}),si=-1;sg.forEach(function(s,x){if(LAin(s,sel.w))si=x});
+    if(K==="ArrowRight"){if(si<0){var nx=sg.filter(function(s){return s.w0>sel.w})[0];if(nx){setSel({k:sel.k,w:nx.w0,h:nx.sp?1:0});return}}
+      else{if(sg[si].sp&&sel.h!==2){setSel({k:sel.k,w:sel.w,h:2});return}
+        if(si<sg.length-1){setSel({k:sel.k,w:sg[si+1].w0,h:sg[si+1].sp?1:0});return}}
+      setSh(sh+1);setSel({k:sel.k,w:LCadd(win[5],7),h:0})}
+    else{if(si<0){var pv0=sg.filter(function(s){return s.w0<sel.w}).pop();if(pv0){setSel({k:sel.k,w:pv0.w0,h:pv0.sp?2:0});return}}
+      else{if(sg[si].sp&&sel.h===2){setSel({k:sel.k,w:sel.w,h:1});return}
+        if(si>0){var pv=sg[si-1];setSel({k:sel.k,w:pv.w0,h:pv.sp?2:0});return}}
+      setSh(sh-1);setSel({k:sel.k,w:LCadd(win[0],-7),h:0})}};
+  var old=l?LCdiff(l.as_of,today):0,miss=!!(b&&b.missing);
+  var head=PJh("section",{className:"panel sc-head la-head"},
+    PJh("div",{className:"sc-top"},
+      PJh("button",{className:"btn sm",onClick:p.onBack,title:"Back to Projects"},"← PROJECTS"),
+      PJh("span",{className:"sc-eyebrow"},"PROJECTS · 6-WEEK LOOK-AHEAD"),
+      PJh("button",{className:"btn sm",onClick:function(){p.onScope(0)},title:"Every project's scope on the map"},"SCOPE"),
+      wide&&b&&!miss?PJh("button",{className:"btn sm primary",onClick:function(){setImp(!0)}},"BRING IN THE LOOK-AHEAD"):null),
+    l?PJh("div",{className:"sc-sub"},"As of "+LCday(l.as_of)+" · "+LCplural(+l.crews,"crew")+" · brought in by "+(LAwho(l.imported_by_name)||"the office")+" "+LCwhen(l.imported_at,today)+" · "+l.file_name):
+      b&&!miss?PJh("div",{className:"sc-sub"},wide?"No look-ahead yet. After Friday's meeting, bring in the workbook (the .xlsx): it is read on this computer, and nothing is saved until you press BRING IN.":"No look-ahead yet. It is brought in from the office computer."):null,
+    l&&old>=8?PJh("div",{className:"la-warn"},PJh("i",{className:"la-wd","aria-hidden":"true"}),"This look-ahead is "+old+" days old (as of "+LCdayS(l.as_of)+")."+(wide?" Bring in this week's workbook.":"")):null);
+  if(!b||miss)return PJh("div",{className:"room sc-room la-room"},head,PJh("section",{className:"panel sc-empty"},
+    miss?"The look-ahead is not installed yet (parche239).":LArd.err==="failed"?"The look-ahead could not be read just now. Trying again.":"Reading the look-ahead…"));
+  var r=sel&&rowOf(sel.k),crews=vis.filter(function(x){return x.crew}),uns=vis.filter(function(x){return!x.crew}),firstK=crews[0]&&crews[0].k;
+  return PJh("div",{className:"room sc-room la-room"+(m?" la-fit":"")},head,
+    m?PJh("div",{className:"la-grid"},
+      PJh("section",{className:"panel la-left","aria-label":"Crews by week"},
+        PJh("div",{className:"la-nav"},
+          PJh("button",{className:"btn sm",onClick:function(){setSh(sh-1)},title:"A week earlier","aria-label":"A week earlier"},"‹"),
+          PJh("button",{className:"btn sm",onClick:function(){setSh(sh+1)},title:"A week later","aria-label":"A week later"},"›"),
+          PJh("span",{className:"la-range"},LCdayS(win[0])+" – "+LCdayS(LCadd(win[5],4))),
+          sh?PJh("button",{className:"btn sm",onClick:function(){setSh(0)}},w1===thisMon?"THIS WEEK":"NEXT WEEK"):null,
+          wide?PJh("span",{className:"la-hint"},"↑ ↓ crews · ← → weeks"):null),
+        PJh("div",{className:"la-scroll",tabIndex:0,onKeyDown:onKey,"aria-label":"The look-ahead: the arrow keys move between crews and weeks"},
+          PJh("table",{className:"la-tbl"},
+            PJh("colgroup",null,PJh("col",{className:"la-c0"}),win.map(function(w){return PJh("col",{key:w})})),
+            PJh("thead",null,PJh("tr",null,PJh("th",{scope:"col",className:"la-ch"},"FOREMAN · SUPERVISOR · PM"),win.map(function(w){return LAwh(w,m,thisMon)}))),
+            PJh("tbody",null,crews.map(function(x){return LArowEl(x,m,win,w1,sel,pick,firstK,crews.length)}),
+              uns.length?PJh("tr",{key:"grp",className:"la-grp"},PJh("th",{colSpan:7,scope:"colgroup"},"NOT ASSIGNED TO A CREW YET")):null,
+              uns.map(function(x){return LArowEl(x,m,win,w1,sel,pick,firstK,crews.length)}))))),
+      PJh(LApanel,{r:r,w:sel&&sel.w,h:sel&&sel.h,m:m,w1:w1,t:tok,edit:wide,sb:sb,links:links,onLink:onLink,onScope:p.onScope})):
+      PJh("section",{className:"panel sc-empty"},wide?"No look-ahead yet: press BRING IN THE LOOK-AHEAD and drop Friday's workbook (.xlsx).":"No look-ahead yet. It is brought in from the office computer."),
+    imp?PJh(LAimport,{t:tok,b:b,w1:w1,onClose:function(){setImp(!1)}}):null)}
+
+/* the right side: the crew, the job picked (its weeks, what comes after it), the scope project it is, and that project's scope on
+   SCOPE's map with SET STATUS (the office computer) */
+function LApanel(p){var r=p.r,m=p.m,w=p.w,tok=p.t,edit=p.edit,sb=p.sb;
+  var a1=(0,M.useState)({}),sel=a1[0],setSel=a1[1];
+  var a2=(0,M.useState)({}),pend=a2[0],setPend=a2[1];
+  var a3=(0,M.useState)(""),busy=a3[0],setBusy=a3[1];
+  var a4=(0,M.useState)(!1),boxOn=a4[0],setBoxOn=a4[1];
+  var a5=(0,M.useState)(function(){try{return localStorage.getItem("muniz_scope_names")!=="0"}catch(x){return!0}}),names=a5[0],setNames=a5[1];
+  var a6=(0,M.useState)(!1),lbusy=a6[0],setLbusy=a6[1];
+  var sw=(0,M.useMemo)(function(){return SCmodel(sb,pend)},[sb,pend]);
+  var c=r&&w?r.cells[w]:null,two=p.h===2||!!(c&&!LAsp(c.j)&&LAsp(c.j2)),ri=c&&r.at[w]?r.at[w][two?1:0]:-1,run=ri>=0?r.runs[ri]:null,nx=r?LAnext(r,run,w):null;
+  var jk=run&&!run.tbd?LAkey(run.j):"",lk=jk?p.links[jk]||null:null,res=run?LAscope(run,lk,sw):null,pr=res&&res.p,pid=pr?pr.id:0;
+  var auto=jk?LAmatch(run.j,run.c,sw.projects):null,its=pid?sw.byP[pid]||[]:[],cs=pid?sw.sum[pid]:null;
+  /* a status set here stays on screen until the board brings it back (or 2 minutes), as in SCOPE */
+  (0,M.useEffect)(function(){if(!sb)return;var by={};sb.items.forEach(function(it){by[it.id]=it.status});
+    setPend(function(o){var n={},ch=!1,now=Date.now();for(var k in o){if(by[k]===o[k][0]||by[k]==null||now-o[k][1]>12e4){ch=!0;continue}n[k]=o[k]}return ch?n:o})},[sb]);
+  (0,M.useEffect)(function(){setSel({});setBoxOn(!1)},[pid]);
+  (0,M.useEffect)(function(){var f=function(ev){if(ev.key==="Escape"&&!document.querySelector(".mz-modal,.drawer-bg")){setSel({});setBoxOn(!1)}};window.addEventListener("keydown",f);return function(){window.removeEventListener("keydown",f)}},[]);
+  var toggle=function(id){setSel(function(s){var n=Object.assign({},s);if(n[id])delete n[id];else n[id]=1;return n})};
+  var togNames=function(){var v=!names;setNames(v);try{localStorage.setItem("muniz_scope_names",v?"1":"0")}catch(x){}};
+  var onBox=function(s,w0,n,e){var ids=its.filter(function(it){return SChit(it,s,w0,n,e)}).map(function(it){return it.id});setBoxOn(!1);
+    if(!ids.length){MZtoast("Nothing of this project inside that box","err",3000);return}setSel(function(o){var x=Object.assign({},o);ids.forEach(function(id){x[id]=1});return x})};
+  var ids=its.filter(function(it){return sel[it.id]}).map(function(it){return it.id}),nSel=ids.length;
+  var setStatus=async function(k){if(!nSel||busy)return;var now=Date.now(),list=ids.slice();setBusy(k);
+    setPend(function(o){var n=Object.assign({},o);list.forEach(function(id){n[id]=[k,now]});return n});
+    try{var x=await Gi("scope_status_set",{p_ids:list,p_status:k},tok),ch=x&&x.changed!=null?+x.changed:list.length;
+      MZtoast(ch?LCplural(ch,"item")+" set to "+SCs(k).lab.toLowerCase()+(x&&x.same?" · "+x.same+" already "+(x.same===1?"was":"were"):""):"Already "+SCs(k).lab.toLowerCase(),"ok");
+      setSel({});MZforce(["scope"])}
+    catch(e){setPend(function(o){var n=Object.assign({},o);list.forEach(function(id){delete n[id]});return n});MZtoast(SCerr(e),"err",8000)}
+    finally{setBusy("")}};
+  var setLink=async function(v){if(!jk||lbusy)return;setLbusy(!0);
+    try{await Gi("lookahead_link_set",{p_job_key:jk,p_job_name:run.j,p_scope_project_id:v==="auto"||v==="none"?null:+v,p_none:v==="none"},tok);
+      p.onLink(jk,v==="auto"?"auto":{job_key:jk,job_name:run.j,scope_project_id:v==="none"?null:+v});MZforce(["look"]);
+      MZtoast(v==="auto"?run.j+": matched by name again":v==="none"?run.j+": no scope project":run.j+" → "+((sw.projects.filter(function(x){return String(x.id)===v})[0]||{}).name||"the project picked"),"ok")}
+    catch(e){MZtoast(LAerr(e),"err",8000)}finally{setLbusy(!1)}};
+  if(!r)return PJh("section",{className:"panel la-side"},PJh("div",{className:"sc-empty"},"Pick a crew or a job: its scope shows here."));
+  var crewH=PJh("header",{className:"la-sh"},
+    PJh("b",{className:"la-fm"},!r.crew?"Not assigned to a crew yet":r.fm?z(r.fm):"No foreman named"),
+    r.crew?PJh("span",{className:"sc-pt"},["Crew "+r.slot,r.sup?"Supervisor "+z(r.sup):"",r.pm?"PM "+r.pm:""].filter(Boolean).join(" · ")):null);
+  var gap=!c&&w&&(m.wi[w]==null||(r.crew&&m.off[w]));
+  var job=run?PJh("div",{className:"la-jb"},
+      PJh("span",{className:"sc-al"},(run.sw===run.ew?"WEEK OF "+LCdayS(run.sw):LCdayS(run.sw)+" – "+LCdayS(LCadd(run.ew,run.eh===1?2:4))).toUpperCase()),
+      PJh("h2",null,run.j),
+      PJh("span",{className:"sc-pt"},[run.c,LArunTxt(run,m,p.w1)].filter(Boolean).join(" · ")||" "),
+      PJh("span",{className:"sc-pt"},nx?"Then: "+LAjtxt(nx)+" from "+LCdayS(nx.sw):run.ei===m.weeks.length-1?"Nothing after it in the workbook yet":"Nothing planned after it")):
+    PJh("div",{className:"la-jb"},PJh("span",{className:"sc-al"},w?"WEEK OF "+LCdayS(w).toUpperCase():""),
+      PJh("h2",null,gap?(m.wi[w]==null?"Not in the workbook":"No crew planned this week"):"Nothing planned"),
+      nx?PJh("span",{className:"sc-pt"},"Next: "+LAjtxt(nx)+" from "+LCdayS(nx.sw)):null);
+  var scl=jk?PJh("div",{className:"la-scl"},PJh("span",{className:"sc-al"},"SCOPE PROJECT"),
+      edit&&sb?PJh("select",{className:"sel",value:lk?(lk.scope_project_id==null?"none":String(lk.scope_project_id)):"auto",disabled:lbusy,onChange:function(ev){setLink(ev.target.value)},"aria-label":"The scope project of "+run.j,title:pr?pr.name:void 0},
+        PJh("option",{value:"auto"},auto&&auto.p?auto.p.name+" (by its name)":auto&&auto.why==="two"?auto.n+" fit its name: pick one":"None matches its name"),
+        PJh("option",{value:"none"},"None"),
+        lk&&lk.scope_project_id!=null&&!pr?PJh("option",{value:String(lk.scope_project_id)},"An archived project"):null,
+        sw.projects.map(function(x){return PJh("option",{key:x.id,value:String(x.id)},x.name)})):
+      PJh("span",{className:"la-scn"},pr?pr.name:"None"),
+      pr?PJh("button",{className:"btn sm",onClick:function(){p.onScope(pid)},title:"This project in Projects → SCOPE: every item in a table"},"OPEN IN SCOPE →"):null):null;
+  var body=null;
+  if(jk&&!sb)body=PJh("div",{className:"la-msg"},SCrd.err==="missing"?"The scope is not installed yet (parche238).":SCrd.err==="failed"?"The scope could not be read just now. Trying again.":"Reading the scope…");
+  else if(jk&&!pr)body=PJh("div",{className:"la-msg"},
+    PJh("span",null,res.why==="setnone"?"This job is set to have no scope project.":res.why==="gone"?"The scope project picked for this job is archived."+(edit?" Pick another one above.":""):
+      res.why==="two"?res.n+" scope projects fit this job's name ("+res.list.map(function(x){return x.name}).join(", ")+")."+(edit?" Pick the right one above, once: it is kept.":""):
+      sw.projects.length?"No scope project matches this job's name."+(edit?" Pick it above, once: it is kept.":""):"No scope yet. Each project's scope comes from its Nearmap file: SCOPE → BRING IN NEARMAP FILES."),
+    PJh("button",{className:"btn sm",onClick:function(){p.onScope(0)}},"OPEN SCOPE"));
+  else if(pr){var sig=pid+"|"+its.map(function(it){return it.id+it.status+(it.changed_at||"")}).join(",")+"|"+Object.keys(sel).join(",")+"|"+(edit?1:0),
+      cnt=function(k){return its.filter(function(it){return it.status===k}).length};
+    body=[its.length?PJh("div",{key:"in",className:"sc-inst"},
+        edit?PJh("div",{className:"sc-act",role:"toolbar","aria-label":"Select items and set their status"},
+          PJh("span",{className:"sc-al"},"SET STATUS"),
+          SCKS.map(function(k){return PJh("button",{key:k,className:"btn sm sc-sb",disabled:!nSel||!!busy,onClick:function(){setStatus(k)},title:nSel?"Set the "+LCplural(nSel,"selected item")+" to "+SCs(k).lab.toLowerCase():"Select items on the map first"},SCsq(k),busy===k?"SAVING…":SCs(k).up)}),
+          PJh("span",{className:"sc-an"+(nSel?" on":"")},nSel?SCn(nSel)+" selected":"Nothing selected"),
+          PJh("span",{className:"sc-gap"}),
+          PJh("button",{className:"btn sm",onClick:function(){var x={};its.forEach(function(it){x[it.id]=1});setSel(x)}},"SELECT ALL "+its.length),
+          PJh("button",{className:"btn sm"+(boxOn?" on":""),"aria-pressed":boxOn,onClick:function(){setBoxOn(!boxOn)},title:"Then drag on the map: everything inside the box is selected (or hold Shift and drag)"},boxOn?"DRAG A BOX…":"BOX SELECT"),
+          nSel?PJh("button",{className:"btn sm",onClick:function(){setSel({})}},"CLEAR"):null):null,
+        PJh("div",{className:"sc-mapw"},
+          PJh(SCmap,{items:its,sel:sel,sig:sig,fitKey:pid,pn:pr.name,edit:edit,box:boxOn,names:names,onPick:toggle,onBox:onBox,fly:null}),
+          PJh("div",{className:"sc-legend"},SCKS.map(function(k){return PJh("span",{key:k,className:"sc-k"},SCsq(k),SCs(k).lab,PJh("b",null,cnt(k)))}),
+            PJh("button",{className:"sc-nm"+(names?" on":""),"aria-pressed":names,onClick:togNames,title:names?"Hide the names and sizes on the map":"Show the names and sizes on the map (from zoom 17 in)"},"NAMES")))):
+        PJh("div",{key:"in",className:"la-msg"},"Nothing of this project is on the map yet.")]}
+  return PJh("section",{className:"panel la-side","aria-label":"The job picked and its scope"},crewH,job,scl,body)}
+
+/* BRING IN THE LOOK-AHEAD: the workbook read here, its numbers and the changes against the one shown, then saved; the ones
+   brought in before (the one shown can be taken off: the one before it shows again) */
+function LAbad(f){var n=String(f&&f.name||"");if(/\.xls$/i.test(n))return"This is an older .xls workbook. Open it in Excel, choose File → Save As → Excel Workbook (.xlsx), and bring that file in.";
+  if(!/\.xls[xm]$/i.test(n))return"Not an Excel workbook (.xlsx). Bring in the look-ahead workbook itself (the PDF is only a print of it).";
+  if(f.size>15e6)return"Over 15 MB: the look-ahead workbook is far smaller. Is this the right file?";return""}
+async function LAsha(buf){if(!window.crypto||!crypto.subtle)throw new Error("This browser cannot read the file's fingerprint here: open the Command Center from its https address");
+  var h=await crypto.subtle.digest("SHA-256",buf);return[].map.call(new Uint8Array(h),function(x){return(x<16?"0":"")+x.toString(16)}).join("")}
+var LAFROM={sheet:"its TODAY() date","file name":"the date in its name","file date":"the file's own date"};
+function LAimport(p){var tok=p.t,b=p.b,l=b&&b.latest,inRef=(0,M.useRef)(null);
+  var a1=(0,M.useState)(null),f=a1[0],setF=a1[1],a2=(0,M.useState)(!1),saving=a2[0],setSaving=a2[1],a3=(0,M.useState)(!1),over=a3[0],setOver=a3[1],a4=(0,M.useState)(0),rb=a4[0],setRb=a4[1];
+  var add=function(list){var file=list&&list[0];if(!file||saving)return;var key=file.name+"|"+file.size+"|"+file.lastModified,bad=LAbad(file);
+    if(bad){setF({key:key,name:file.name,size:file.size,err:bad});return}
+    setF({key:key,name:file.name,size:file.size,busy:"reading"});
+    file.arrayBuffer().then(function(buf){return Promise.all([LAread(buf,file.name,file.lastModified),LAsha(buf)])}).then(function(x){var r=x[0];r.sha=x[1];
+      setF(function(o){return o&&o.key===key?Object.assign({},o,{busy:"",res:r}):o})},
+      function(e){setF(function(o){return o&&o.key===key?Object.assign({},o,{busy:"",err:String(e&&e.message||e)}):o})})};
+  var res=f&&f.res,info=res&&res.info,old=res?(b.imports||[]).filter(function(x){return x.file_sha256===res.sha})[0]||null:null;
+  var diff=(0,M.useMemo)(function(){return res&&l&&l.grid&&!old?LAdiff(l.grid,res.grid,p.w1):null},[res,l,old,p.w1]);
+  var save=async function(){if(!res||saving)return;setSaving(!0);
+    try{var r=await Gi("lookahead_import",{p_grid:res.grid,p_file_name:f.name,p_file_sha256:res.sha},tok);MZforce(["look"]);
+      MZtoast(r&&r.restored?"Put back: the look-ahead as of "+LCday(String(r.as_of))+" shows again":r&&r.already?"Already brought in: nothing new was saved":
+        "Look-ahead as of "+LCday(res.grid.as_of)+" brought in · "+LCplural(info.crews,"crew")+(r&&r.latest===!1?" · kept in the history (a newer one shows)":""),"ok",7000);
+      setSaving(!1);p.onClose()}
+    catch(x){setSaving(!1);setF(function(o){return o?Object.assign({},o,{serr:LAerr(x)}):o})}};
+  var rem=async function(x,restore){if(rb)return;
+    if(!restore&&!(await MZconfirm("Take off the look-ahead as of "+LCday(x.as_of)+" ("+x.file_name+")?\n\nThe one before it shows again. It stays in the list and can be put back.")))return;
+    setRb(x.id);try{await Gi("lookahead_import_remove",{p_id:x.id,p_restore:!!restore},tok);MZforce(["look"]);MZtoast(restore?"Put back":"Taken off: the one before it shows","ok")}
+    catch(e){MZtoast(LAerr(e),"err",8000)}finally{setRb(0)}};
+  var drop=function(ev){ev.preventDefault();setOver(!1);add(ev.dataTransfer&&ev.dataTransfer.files)};
+  var st=!f?"":f.busy?"Reading…":f.err?"Not read":old?(old.removed?"Taken off before":"Already here"):res?"Read":"";
+  var body=[PJh("div",{key:"how",className:"sc-how"},"Bring in the 6-week look-ahead workbook (.xlsx) after Friday's meeting. It is read on this computer: each crew with its job and contract, week by week. Nothing is saved until you press BRING IN, and only that table is sent, not the file."),
+    PJh("div",{key:"drop",className:"sc-drop"+(over?" over":""),onDragOver:function(ev){ev.preventDefault();over||setOver(!0)},onDragLeave:function(){setOver(!1)},onDrop:drop},
+      PJh("b",null,"Drop the look-ahead workbook here"),PJh("span",{className:"dim"},"The .xlsx itself (the PDF is only a print of it)"),
+      PJh("button",{className:"btn sm",onClick:function(){inRef.current&&inRef.current.click()}},"CHOOSE FILE"),
+      PJh("input",{ref:inRef,type:"file",accept:".xlsx,.xlsm,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",hidden:!0,onChange:function(ev){add(ev.target.files);ev.target.value=""}})),
+    f?PJh("section",{key:"f",className:"sc-file la-file"+(f.err||f.serr?" is-bad":"")},
+      PJh("header",{className:"sc-fh"},PJh("b",null,f.name),PJh("span",{className:"dim"},SCn((f.size||0)/1024)+" KB"),st?PJh("span",{className:"lc-chip"+(f.err?" red":"")},st):null),
+      f.err?PJh("div",{className:"sc-ferr"},f.err):null,
+      res?LAinfoEl(res,l,old,p.w1):null,
+      diff?LAdiffEl(diff,l,p.w1):null,
+      f.serr?PJh("div",{className:"sc-ferr"},f.serr):null):null,
+    (b.imports||[]).length?LAhist(b,rem,rb):null];
+  return LCdrawer({onClose:function(){if(!saving)p.onClose()},ml:"PROJECTS · 6-WEEK LOOK-AHEAD",title:"Bring in the look-ahead",body:body,
+    foot:[res?PJh("span",{key:"s",className:"sc-fsum"},"As of "+LCday(res.grid.as_of),PJh("span",{className:"dim"},LCplural(info.crews,"crew")+" · "+LCplural(info.weeks,"week"))):null,
+      PJh("button",{key:"go",className:"btn primary",disabled:!res||!!f.busy||saving||!!(old&&!old.removed),onClick:save},saving?"BRINGING IN…":old&&old.removed?"PUT IT BACK":old?"ALREADY HERE":"BRING IN")]})}
+function LAinfoEl(res,l,old,w1){var i=res.info,g=res.grid;
+  return PJh("div",{className:"la-info"},
+    PJh("div",{className:"sc-fpc"},PJh("b",null,"As of "+LCday(g.as_of)),PJh("span",{className:"dim"}," (from "+LAFROM[g.as_of_from]+") · sheet "+i.sheet)),
+    PJh("div",{className:"sc-fpc"},[LCplural(i.crews,"crew"),i.unjobs?LCplural(i.unjobs,"job")+" not assigned to a crew yet":"",LCplural(i.weeks,"week")+", "+LCdayS(i.first)+" to "+LCdayS(i.last),
+      LCplural(i.cells,"crew-week"),i.splits?LCplural(i.splits,"week")+" split in two":""].filter(Boolean).join(" · ")),
+    old?PJh("div",{className:"la-note"},"This file was brought in "+LCwhen(old.imported_at,SCtoday())+(old.imported_by_name?" by "+LAwho(old.imported_by_name):"")+(old.removed?". It was taken off: BRING IN puts it back.":". Bringing it in again adds nothing.")):null,
+    l&&!old&&g.as_of<String(l.as_of)?PJh("div",{className:"la-note"},"This workbook is as of "+LCdayS(g.as_of)+", older than the one shown (as of "+LCdayS(l.as_of)+"): it goes into the list and the "+LCdayS(l.as_of)+" one stays on screen."):null,
+    g.as_of_from==="file date"?PJh("div",{className:"la-note"},"The workbook has no TODAY() date and its name has no date, so the file's own date is used."):null,
+    i.last<w1?PJh("div",{className:"la-note"},"Its weeks end with the week of "+LCdayS(i.last)+": nothing in it is ahead."):null)}
+/* what changed from the first week shown on, crew by crew (by its number): a job for another, a crew new or gone, a new name */
+function LAdiff(og,ng,from){var out=[],ob={},nb={},ws={};(og.crews||[]).forEach(function(c){ob[c.slot]=c});(ng.crews||[]).forEach(function(c){nb[c.slot]=c});
+  [og,ng].forEach(function(g){(g.weeks||[]).forEach(function(w){if(w>=from)ws[w]=1})});var weeks=Object.keys(ws).sort();
+  var txt=function(c){if(!c)return"nothing";var a=LAsp(c.j),b=LAsp(c.j2);return a&&b?a+" / "+b:a||b};
+  var nm=function(c){var f=LAsp(c.foreman)||LAsp(c.label);return f?z(f)+" · crew "+c.slot:"Crew "+c.slot};
+  Object.keys(Object.assign({},ob,nb)).map(Number).sort(function(a,b){return a-b}).forEach(function(s){var o=ob[s],x=nb[s];
+    if(!o){out.push({c:nm(x),t:x.label?"New crew: "+x.label:"New crew number, no foreman named"});return}
+    if(!x){out.push({c:nm(o),t:"No longer in the look-ahead"});return}
+    if(LAkey(o.label)!==LAkey(x.label))out.push({c:nm(x),t:"Now "+(x.label||"no foreman named")+" (was "+(o.label||"no foreman named")+")"});
+    var run=null;weeks.forEach(function(w){var a=o.cells[w],b=x.cells[w];if(LAck(a)===LAck(b)){run=null;return}var t=txt(a)+" → "+txt(b);
+      if(run&&run.t===t&&LCdiff(run.w2,w)===7){run.w2=w;run.el.w=LCdayS(run.w1)+" – "+LCdayS(w);return}
+      run={t:t,w1:w,w2:w,el:{c:nm(x),w:LCdayS(w),t:t}};out.push(run.el)})});
+  return{lines:out}}
+function LAdiffEl(d,l,w1){var MAX=12;
+  return PJh("div",{className:"la-diff"},
+    PJh("div",{className:"sc-al"},"CHANGES FROM THE WEEK OF "+LCdayS(w1).toUpperCase()+" ON, AGAINST THE ONE SHOWN (AS OF "+LCdayS(l.as_of).toUpperCase()+")"),
+    d.lines.length?PJh("ul",{className:"la-dl"},d.lines.slice(0,MAX).map(function(x,i){return PJh("li",{key:i},PJh("b",null,x.c),x.w?PJh("span",{className:"dim"},x.w):null,PJh("span",null,x.t))})):PJh("div",{className:"dim"},"No changes."),
+    d.lines.length>MAX?PJh("div",{className:"dim"},"and "+LCplural(d.lines.length-MAX,"more change")):null)}
+function LAhist(b,rem,rb){var lid=b.latest&&b.latest.id;
+  return PJh("div",{key:"hist",className:"la-hist"},PJh("div",{className:"sc-al"},"BROUGHT IN"),
+    b.imports.map(function(x){var shown=x.id===lid;
+      return PJh("div",{key:x.id,className:"la-hr"+(x.removed?" off":"")},
+        PJh("b",null,"As of "+LCday(x.as_of)),
+        PJh("span",{className:"la-hf"},x.file_name),
+        PJh("span",{className:"dim"},[LAwho(x.imported_by_name),LCwhen(x.imported_at,SCtoday())].filter(Boolean).join(" · ")+(x.removed?" · taken off"+(x.removed_by_name?" by "+LAwho(x.removed_by_name):""):"")),
+        shown?PJh("span",{className:"lc-chip"},"SHOWN"):null,
+        shown||x.removed?PJh("button",{className:"btn sm",disabled:!!rb,onClick:function(){rem(x,x.removed)}},rb===x.id?"…":x.removed?"PUT BACK":"TAKE OFF"):null)}))}
+
+/* the workbook, read here: an .xlsx is a zip of XML files (the zip's directory at its end, each file stored or deflated) */
+async function LAunzip(buf){var u8=new Uint8Array(buf),dv=new DataView(buf),n=u8.length,eo=-1,ents={};
+  if(n>=8&&dv.getUint32(0,!0)===0xe011cfd0)throw new Error("This workbook has a password, or it is an old .xls: open it in Excel and save a copy as .xlsx without a password, then bring that in.");
+  if(n<22||dv.getUint32(0,!0)!==0x04034b50)throw new Error("Not an Excel workbook (.xlsx): the file is not one Excel saves.");
+  for(var i=n-22;i>=Math.max(0,n-65557);i--)if(dv.getUint32(i,!0)===0x06054b50){eo=i;break}
+  if(eo<0)throw new Error("The workbook looks cut short: save it again in Excel and bring that in.");
+  var cnt=dv.getUint16(eo+10,!0),p=dv.getUint32(eo+16,!0);if(cnt===0xffff||p===0xffffffff)throw new Error("The workbook is too large to read here.");
+  for(var k=0;k<cnt;k++){if(p+46>n||dv.getUint32(p,!0)!==0x02014b50)throw new Error("The workbook looks damaged: save it again in Excel and bring that in.");
+    var nl=dv.getUint16(p+28,!0),xl=dv.getUint16(p+30,!0),cl=dv.getUint16(p+32,!0);
+    ents[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={fl:dv.getUint16(p+8,!0),me:dv.getUint16(p+10,!0),cs:dv.getUint32(p+20,!0),lo:dv.getUint32(p+42,!0)};p+=46+nl+xl+cl}
+  return{text:async function(name){var e=ents[name];if(!e)return null;if(e.fl&1)throw new Error("The workbook is locked with a password: save a copy without it and bring that in.");
+    var q=e.lo;if(q+30>n||dv.getUint32(q,!0)!==0x04034b50)throw new Error("The workbook looks damaged: save it again in Excel and bring that in.");
+    var s=q+30+dv.getUint16(q+26,!0)+dv.getUint16(q+28,!0),raw=u8.subarray(s,s+e.cs),out;
+    if(e.me===0)out=raw;
+    else if(e.me===8){if(typeof DecompressionStream!=="function")throw new Error("This browser cannot read .xlsx files: use Edge or Chrome.");
+      out=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+    else throw new Error("The workbook is packed in a way this page cannot read: save it again in Excel and bring that in.");
+    return new TextDecoder("utf-8").decode(out)}}}
+var LAXR="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+function LAxml(t){var d=new DOMParser().parseFromString(t,"application/xml");if(d.getElementsByTagName("parsererror").length)throw new Error("The workbook looks damaged: open it in Excel, save it again and bring that in.");return d}
+function LAels(n,tag){return[].slice.call(n.getElementsByTagNameNS("*",tag))}
+function LAkid(n,tag){for(var c=n.firstElementChild;c;c=c.nextElementSibling)if(c.localName===tag)return c;return null}
+/* a shared string: its text runs, not the phonetic guide (rPh) */
+function LAsi(si){var s="";LAels(si,"t").forEach(function(t){var pn=t.parentNode&&t.parentNode.localName;if(pn==="si"||pn==="r"||pn==="is")s+=t.textContent});return s}
+function LAcol(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+s.charCodeAt(i)-64;return n}
+/* an Excel date number → YYYY-MM-DD (the 1900 system counts from Dec 30, 1899; the 1904 one from Jan 1, 1904) */
+function LAser(v,d1904){var x=Math.floor(+v);if(!isFinite(x))return null;return new Date((d1904?Date.UTC(1904,0,1):Date.UTC(1899,11,30))+x*864e5).toISOString().slice(0,10)}
+/* a sheet: its cells by "row,col" ({s: text, n: number, f: formula}) and its merged cells (every cell of one reads its first cell) */
+function LAsheet(doc,sst){var cells={},cover={},maxR=0,maxC=0;
+  LAels(doc,"c").forEach(function(c){var m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute("r")||"");if(!m)return;var col=LAcol(m[1]),row=+m[2],t=c.getAttribute("t")||"n",v=LAkid(c,"v"),f=LAkid(c,"f"),x=v?v.textContent:"",o=null;
+    if(t==="s")o={s:sst[+x]!=null?sst[+x]:""};else if(t==="inlineStr"){var is=LAkid(c,"is");o={s:is?LAsi(is):""}}else if(t==="str")o={s:x};
+    else if(t==="b")o={s:x==="1"?"TRUE":"FALSE"};else if(t==="e")o={s:""};else if(x!=="")o={s:x,n:+x};
+    if(!o)return;if(f)o.f=f.textContent||"";cells[row+","+col]=o;if(row>maxR)maxR=row;if(col>maxC)maxC=col});
+  LAels(doc,"mergeCell").forEach(function(mc){var m=/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(mc.getAttribute("ref")||"");if(!m)return;var c1=LAcol(m[1]),r1=+m[2],c2=LAcol(m[3]),r2=+m[4];
+    if((r2-r1+1)*(c2-c1+1)>20000)return;for(var r=r1;r<=r2;r++)for(var c=c1;c<=c2;c++)if(r!==r1||c!==c1)cover[r+","+c]=r1+","+c1});
+  var anc=function(r,c){var k=r+","+c;return cover[k]||k};
+  return{cells:cells,maxR:maxR,maxC:maxC,anc:anc,val:function(r,c){var o=cells[anc(r,c)];return o?LAsp(o.s):""},raw:function(r,c){return cells[anc(r,c)]||null}}}
+/* the look-ahead's header: the cell with FOREMAN in rows 1 to 15 (its column = the crews' names), then the first row under it with 4
+   dates or more to its right */
+function LAhdr(sh){var hr=0,lc=0,k,r,c;
+  for(k in sh.cells){var q=k.split(",");r=+q[0];c=+q[1];if(r<=15&&/FOREMAN/i.test(sh.cells[k].s||"")&&(!hr||r<hr||(r===hr&&c<lc))){hr=r;lc=c}}
+  if(!hr)return null;
+  for(r=hr;r<=hr+4;r++){var cols=[];for(c=lc+1;c<=sh.maxC;c++){var o=sh.cells[r+","+c];if(o&&o.n!=null&&o.n>=36526&&o.n<=73051)cols.push(c)}if(cols.length>=4)return{hr:hr,lc:lc,dr:r,cols:cols}}
+  return null}
+/* one crew-week: the job (row r) and its contract (row r + 1) in the week's columns. Merged across the week = one job; two
+   different jobs in its two columns = a week split in two (j / c, then j2 / c2); only the second column = from mid-week (j2) */
+function LAobj(o){var x={};for(var k in o)if(o[k])x[k]=o[k];return x}
+function LAcell(sh,r,c1,c2){var split=!!c2&&sh.anc(r,c2)!==sh.anc(r,c1),j=sh.val(r,c1),j2=split?sh.val(r,c2):"";
+  var ct=function(c){return sh.anc(r+1,c)===sh.anc(r,c)?"":sh.val(r+1,c)},c=ct(c1),cb=c2?ct(c2):"";
+  if(split&&j2&&j2!==j)return j?LAobj({j:j,c:c,j2:j2,c2:cb}):LAobj({j2:j2,c2:cb||c});
+  if(!j&&!j2)return null;return LAobj({j:j||j2,c:c||cb})}
+function LAgridOf(sh,hd,sheet,d1904,fname,lastMod){var lc=hd.lc,dr=hd.dr,wk={},r,i;
+  hd.cols.forEach(function(c){var d=LAser(sh.cells[dr+","+c].n,d1904),mo=d&&LAmon(d);if(!mo)return;var a=wk[mo]||(wk[mo]=[]);if(!a.length||c===a[a.length-1]+1)a.push(c)});
+  var weeks=Object.keys(wk).sort();if(weeks.length>200)throw new Error("Over 200 weeks in "+sheet+": is this the look-ahead?");
+  var r0=0,rl=0;for(r=dr+1;r<=sh.maxR;r++)if(sh.val(r,lc)){if(!r0)r0=r;rl=r}
+  if(!r0)throw new Error("No crews under the header of "+sheet+": the look-ahead looks empty.");
+  var crews=[],un=[],used={},splits=0,cells=0,unk={},idx=0,named=0;
+  for(r=r0;r<=sh.maxR;r+=2){idx++;var lab=sh.val(r,lc),cs={},any=!1;
+    for(i=0;i<weeks.length;i++){var cc=wk[weeks[i]],x=LAcell(sh,r,cc[0],cc.length>1?cc[cc.length-1]:0);if(x){cs[weeks[i]]=x;any=!0;if(x.j&&x.j2)splits++}}
+    var n=Object.keys(cs).length,sl=lc>1?sh.raw(r,1):null,no=sl&&sl.n!=null&&sl.n===Math.floor(sl.n)&&sl.n>=1&&sl.n<=999?sl.n:null;
+    if(lab||(no!=null&&(any||r<=rl))){if(no==null||used[no]){no=idx;while(used[no])no++}used[no]=1;
+      var pm=/^(.*?)\s*\(([^)]*)\)\s*(?:[-–—]\s*(.*))?$/.exec(lab);
+      crews.push({slot:no,label:lab.slice(0,120),foreman:(pm?LAsp(pm[1]):lab).slice(0,120),supervisor:(pm?LAsp(pm[2]):"").slice(0,120),pm:(pm?LAsp(pm[3]||""):"").slice(0,120),cells:cs});cells+=n;if(lab)named++}
+    else if(any&&un.length<40){un.push({row:r,cells:cs});cells+=n;
+      for(var uw in cs)[cs[uw].j,cs[uw].j2].forEach(function(j){if(LAsp(j))unk[LAkey(j)]=1})}}
+  if(!named)throw new Error("No crews in "+sheet+".");if(crews.length>80)throw new Error("Over 80 crews in "+sheet+": is this the look-ahead?");
+  /* the date it is as of: the sheet's TODAY() cell (Excel keeps the day it was last saved), else a date in the file's name, else
+     the file's own date */
+  var asOf="",from="",k;
+  for(k in sh.cells){var o=sh.cells[k];if(+k.split(",")[0]<=dr&&o.f&&/TODAY\s*\(\s*\)/i.test(o.f)&&o.n!=null){asOf=LAser(o.n,d1904);from="sheet";break}}
+  if(!asOf){var iso=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(fname),us=/(\d{1,2})[.\-_ ](\d{1,2})[.\-_ ](\d{4}|\d{2})(?!\d)/.exec(fname),y=0,mo=0,dd=0;
+    if(iso){y=+iso[1];mo=+iso[2];dd=+iso[3]}else if(us){y=+us[3];if(y<100)y+=2000;mo=+us[1];dd=+us[2]}
+    if(y&&mo>=1&&mo<=12&&dd>=1&&dd<=31){var t=new Date(Date.UTC(y,mo-1,dd)).toISOString().slice(0,10);if(+t.slice(8,10)===dd){asOf=t;from="file name"}}}
+  if(!asOf){asOf=LCdfC.format(lastMod||Date.now());from="file date"}
+  var today=SCtoday();if(LCdiff(asOf,today)>400||LCdiff(today,asOf)>14)throw new Error("The workbook says it is as of "+LCday(asOf)+" (from "+LAFROM[from]+"), which is not a believable date.");
+  return{grid:{v:1,as_of:asOf,as_of_from:from,sheet:sheet.slice(0,100),weeks:weeks,crews:crews,unassigned:un},
+    info:{sheet:sheet,crews:named,unnamed:crews.length-named,unassigned:un.length,unjobs:Object.keys(unk).length,weeks:weeks.length,first:weeks[0],last:weeks[weeks.length-1],cells:cells,splits:splits}}}
+/* the first visible sheet with FOREMAN in its header */
+async function LAread(buf,fname,lastMod){var zp=await LAunzip(buf),wb=await zp.text("xl/workbook.xml");if(!wb)throw new Error("Not an Excel workbook: it has no workbook inside.");
+  var wd=LAxml(wb),pr=LAels(wd,"workbookPr")[0],d1904=!!pr&&/^(1|true)$/i.test(pr.getAttribute("date1904")||""),rels={},sst=[];
+  var rt=await zp.text("xl/_rels/workbook.xml.rels");if(rt)LAels(LAxml(rt),"Relationship").forEach(function(x){rels[x.getAttribute("Id")]=x.getAttribute("Target")||""});
+  var ss=await zp.text("xl/sharedStrings.xml");if(ss)sst=LAels(LAxml(ss),"si").map(LAsi);
+  var sheets=LAels(wd,"sheet").filter(function(s){var v=s.getAttribute("state");return!v||v==="visible"});
+  for(var i=0;i<sheets.length;i++){var s=sheets[i],tg=rels[s.getAttribute("r:id")||s.getAttributeNS(LAXR,"id")];if(!tg)continue;
+    var sx=await zp.text(tg.charAt(0)==="/"?tg.slice(1):"xl/"+tg.replace(/^\.\//,""));if(!sx)continue;
+    var sh=LAsheet(LAxml(sx),sst),hd=LAhdr(sh);if(hd)return LAgridOf(sh,hd,s.getAttribute("name")||"Sheet "+(i+1),d1904,fname,lastMod)}
+  throw new Error("No look-ahead in this workbook: none of its visible sheets has FOREMAN in its header (rows 1 to 15). Is this the 6-week look-ahead?")}
 
 /* the only thing that changes every second is the clock: it re-renders itself, nothing else */
 function MZClock(){var a=(0,M.useState)(new Date),y=a[0],E=a[1];(0,M.useEffect)(function(){var N=setInterval(function(){E(new Date)},1e3);return function(){clearInterval(N)}},[]);
