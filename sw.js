@@ -2,6 +2,10 @@
      · v301: Command Center Fuel: the PURCHASE ORDERS headers filter like Excel. WHEN takes a day or a from/to range, any date on
        file; WHO, UNIT, FUEL, JOBSITE and STATION open a checklist with search, OK and Clear. Phones get the same buttons above the list.
        Orders gets the same: WHEN, FOREMAN, PROV, JOBSITE, SUPERVISOR, STATUS and LANE.
+     · v300: Pedidos: Hector Segura left Muniz. Off the built-in name list (PERSONAL) and the office PO screen's "who picks it up" list (CHOFERES).
+     · v299: Pedidos: the "PO … ya lo tiene · pasa a recoger" notice is a small dark card at the bottom (above any bottom bar), not a
+       green band over the header and search. It hides after 6 s, goes away with a swipe in any direction or the ✕, and tapping it
+       opens MIS PEDIDOS. Once per PO per phone, and an office phone viewing as a foreman does not get it.
      · v298: Command Center: type-to-search lists in forms (Add item, cost code, names, units, places) open a themed list that
        matches the other dropdowns, in place of the browser's own popup; every typed word is searched, accents ignored.
      · v297: Pedidos: every catalog photo shows the item itself. A content check of all 595 photos failed 107: 75 are replaced by
