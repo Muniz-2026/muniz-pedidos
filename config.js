@@ -55,7 +55,6 @@ window.MUNIZ_CONFIG = {
   PERSONAL: [
     "ABRAHAM GONZALES",
     "ULISES LARA",
-    "HECTOR SEGURA",
     "ENRIQUE CHAPA",          /* coordinador de operaciones */
     "JULIO MARTINEZ",         /* mayordomo · cubre a Ruben Cano */
     "CRISTIAN ALEXIS SANCHEZ", /* mayordomo · en lugar de Omar Alfredo Hernandez desde el 30 nov (V-OHE) */
@@ -288,7 +287,7 @@ window.MUNIZ_CONFIG = {
      Desde v211 el boton "SOY CHOFER" ya no esta en la pantalla de inicio (nadie lo uso);
      esta lista solo sale en la pantalla del PO de la oficina: "¿Quién lo recoge?". */
   CHOFERES: {
-    "HECTOR SEGURA": "",
+    /* Hector Segura se fue en dic 2026 (parche250) */
   },
 
   /* Telefonos de los mayordomos (para avisarles aprobado / no autorizado) */
