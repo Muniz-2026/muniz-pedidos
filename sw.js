@@ -1,4 +1,7 @@
-/* MUÑIZ Pedidos - service worker  ·  v300
+/* MUÑIZ Pedidos - service worker  ·  v301
+     · v301: Command Center Fuel: the PURCHASE ORDERS headers filter like Excel. WHEN takes a day or a from/to range, any date on
+       file; WHO, UNIT, FUEL, JOBSITE and STATION open a checklist with search, OK and Clear. Phones get the same buttons above the list.
+       Orders gets the same: WHEN, FOREMAN, PROV, JOBSITE, SUPERVISOR, STATUS and LANE.
      · v300: Pedidos: Hector Segura left Muniz. Off the built-in name list (PERSONAL) and the office PO screen's "who picks it up" list (CHOFERES).
      · v299: Pedidos: the "PO … ya lo tiene · pasa a recoger" notice is a small dark card at the bottom (above any bottom bar), not a
        green band over the header and search. It hides after 6 s, goes away with a swipe in any direction or the ✕, and tapping it
@@ -143,7 +146,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v300";
+const CACHE = "muniz-pedidos-v301";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"

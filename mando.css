@@ -2785,3 +2785,60 @@ html[data-theme] .la-hr.off{opacity:.62}
   html[data-theme] .la-cb,html[data-theme] .la-b{min-height:60px}
   html[data-theme] .la-side .sc-map{height:52vh;min-height:280px}
 }
+
+/* v301 · Fuel → PURCHASE ORDERS column filters, like an Excel sheet: the header names open a filter (WHEN a day or a range, WHO / UNIT /
+   FUEL / JOBSITE / STATION a checklist with search). Plain ink; the only color is the accent on a column that is filtered. */
+html[data-theme] .mz-fh{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;cursor:pointer;font:inherit;letter-spacing:inherit;color:inherit;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+html[data-theme] .mz-fh i{display:inline-block;width:8px;height:5px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8L6 6.2l4.5-4.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.8L6 6.2l4.5-4.4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+html[data-theme] .mz-fh:hover,html[data-theme] .mz-fh.open{color:var(--ink);background:var(--pop-hover)}
+html[data-theme] .mz-fh:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+html[data-theme] .mz-fh.on{color:var(--accent-ink)}
+html[data-theme] .mz-fh.on i{opacity:1}
+html[data-theme] .mz-fp{color:var(--ink);font:400 13px/1.35 var(--sans);overflow:hidden;text-align:left;letter-spacing:0}
+html.mz-motion .mz-fp{animation:mzDrop .16s var(--ease-out) both}
+html[data-theme] .mz-fp-h{padding:12px 14px 6px;font:600 11px/1.2 var(--sans);letter-spacing:.045em;text-transform:uppercase;color:var(--th)}
+html[data-theme] .mz-fp-b{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:4px 12px 10px}
+html[data-theme] .mz-fp-f{display:grid;gap:4px;font:500 12.5px/1.2 var(--sans);color:var(--ink2)}
+html[data-theme] .mz-fp-f .inp,html[data-theme] .mz-fp-q{width:100%;box-sizing:border-box;min-height:34px;font-size:13.5px}
+html[data-theme] .mz-fp-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-theme] .mz-fp-or,html[data-theme] .mz-fp-n{font:400 12.5px/1.3 var(--sans);color:var(--dim)}
+html[data-theme] .mz-fp-n{padding:2px 2px}
+html[data-theme] .mz-fp-l{flex:1;min-height:80px;max-height:300px;overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--pop-line);border-bottom:1px solid var(--pop-line);margin:0 -12px;padding:4px 6px}
+html[data-theme] .mz-fp-o{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;cursor:pointer;min-height:32px;box-sizing:border-box}
+html[data-theme] .mz-fp-o:hover{background:var(--pop-hover)}
+html[data-theme] .mz-fp-o input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--accent)}
+html[data-theme] .mz-fp-v{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
+html[data-theme] .mz-fp-v em{display:block;font-style:normal;font-weight:400;font-size:12.5px;color:var(--dim)}
+html[data-theme] .mz-fp-all .mz-fp-v{font-weight:400;color:var(--ink2)}
+html[data-theme] .mz-fp-c{flex:none;font:500 12.5px var(--sans);font-variant-numeric:tabular-nums;color:var(--dim)}
+html[data-theme] .mz-fp-1{all:unset;flex:none;cursor:pointer;font:500 12px var(--sans);color:var(--accent-ink);padding:2px 6px;border-radius:5px;visibility:hidden}
+html[data-theme] .mz-fp-o:hover .mz-fp-1,html[data-theme] .mz-fp-1:focus-visible{visibility:visible}
+html[data-theme] .mz-fp-a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--pop-line)}
+html[data-theme] .mz-fp-a .btn:disabled{opacity:.45;cursor:default}
+html[data-theme] .mz-fb{display:none}
+html[data-theme] .mz-fb.on{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}
+html[data-theme] .mz-fb-ph{display:none}
+html[data-theme] .mz-fb-on{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+html[data-theme] .mz-fb-n{font:500 13px var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);margin-right:6px}
+html[data-theme] .mz-fb-c{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:4px 9px;border:1px solid var(--line2);border-radius:999px;font:400 12.5px/1.2 var(--sans);color:var(--ink)}
+html[data-theme] .mz-fb-c b{font-weight:600;color:var(--dim)}
+html[data-theme] .mz-fb-c span{color:var(--dim)}
+html[data-theme] .mz-fb-c:hover{background:var(--pop-hover)}
+html[data-theme] .mz-fb-x{all:unset;cursor:pointer;font:500 12.5px var(--sans);color:var(--accent-ink);padding:4px 4px}
+html[data-theme] .mz-fb-x:hover{text-decoration:underline}
+@media (max-width:640px){
+  html[data-theme] .mz-fb{display:block;padding:10px 12px;border-bottom:1px solid var(--line)}
+  html[data-theme] .mz-fb-ph{display:flex;flex-wrap:wrap;gap:6px}
+  html[data-theme] .mz-fb-ph .mz-fh{margin:0;min-height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;font:500 13px var(--sans);color:var(--ink2)}
+  html[data-theme] .mz-fb-ph .mz-fh.on{color:var(--accent-ink);border-color:var(--accent)}
+  html[data-theme] .mz-fb.on .mz-fb-on{margin-top:10px}
+  html[data-theme] .mz-fb-c,html[data-theme] .mz-fb-x{min-height:36px;font-size:13px}
+  html[data-theme] .mz-fp{font-size:15px}
+  html[data-theme] .mz-fp-o{min-height:44px}
+  html[data-theme] .mz-fp-o input{width:18px;height:18px}
+  html[data-theme] .mz-fp-1{visibility:visible;font-size:13px;padding:8px 6px}
+  html[data-theme] .mz-fp-c,html[data-theme] .mz-fp-v em,html[data-theme] .mz-fp-or,html[data-theme] .mz-fp-n,html[data-theme] .mz-fp-f{font-size:13px}
+  html[data-theme] .mz-fp-f .inp,html[data-theme] .mz-fp-q{min-height:44px;font-size:16px}
+  html[data-theme] .mz-fp-a .btn{min-height:44px;min-width:64px}
+}
+html[data-theme] .mz-fp-b{overflow:auto;overscroll-behavior:contain}
