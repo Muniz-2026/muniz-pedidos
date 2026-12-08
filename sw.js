@@ -1,4 +1,8 @@
-/* MUÑIZ Pedidos - service worker  ·  v305
+/* MUÑIZ Pedidos - service worker  ·  v306
+     · v306: Pedidos HAULING: after the yard, "¿Qué camión va?" (V-FEC, V-JCE, V-JLI, V-RLO or CAMIÓN RENTADO); the PO carries
+       the truck (patch253), whose GPS gives the job: Marcelo's = the job site it unloads at next, Pilot Knob = the one it came
+       from. Command Center HAUL gets a fifth side, POs: the H POs with truck, job and cost code, SET CODE (the office's code
+       wins), filters, search and ↓ EXCEL in the PO Number List layout. Activity names the Hauling screens and buttons.
      · v305: Pedidos HAULING: after TU PO ES, LISTO asks "¿Ya lo anotaron en el ticket?" (SÍ, YA QUEDÓ / VOLVER AL PO), like fuel.
      · v304: Pedidos: a HAULING card on Tito's menu (under COMBUSTIBLE). Tap it, pick MARCELO'S or PILOT KNOB, and the phone
        shows a PO number H1001, H1002… (create_haul_po, patch252; needs the office PIN). Nobody else sees the card.
@@ -153,7 +157,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v305";
+const CACHE = "muniz-pedidos-v306";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"

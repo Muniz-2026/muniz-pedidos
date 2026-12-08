@@ -66,7 +66,7 @@ try{window.MZguard=Object.assign(window.MZguard||{},{idleMin:MZidleMin,setIdle:f
    haul and project tables) refreshes every hour while you're elsewhere, and at its normal pace
    the moment you open the room that shows it. The first load always brings everything. */
 var MZNEED={unitDay:["fuel","fleet","projects","haul"],ledger:["ledger","projects"],tickets:["fuel","haul","projects"],poLog:["ledger","orders","projects"],stationStops:["situation"],fuelGps:["fuel","situation"],fuelTest:["fuel"],
-  haulStops:["haul","projects","situation"],haulDays:["haul"],siteDays:["projects"],pmProj:["projects"],pmSched:["projects"],crewDay:["projects"],removedPeople:["people"],permits:["permits","projects"],locates:["permits"],scope:["projects","permits"],look:["projects"],dtix:["projects","situation"],pcosts:["projects"],idleDay:["fuel"],idleSess:["fuel","situation"],idleWho:["fuel"],fiAlerts:["fuel"],stmts:["ledger"],stmtChk:["ledger"],places:["haul"],pyVotes:["haul"],costCodes:["haul"],jobCodeMap:["haul"],codeFrom:["haul"],codeMap:["haul"],geoKinds:["haul"],sdAlerts:["haul","situation"],catalog:["catalog","orders"],ctStats:["catalog"],ctUnlisted:["catalog"],ctDemand:["catalog"],ctHist:["catalog"],ctAlt:["catalog"],ctSugg:["catalog"]};
+  haulStops:["haul","projects","situation"],haulDays:["haul"],siteDays:["projects"],pmProj:["projects"],pmSched:["projects"],crewDay:["projects"],removedPeople:["people"],permits:["permits","projects"],locates:["permits"],scope:["projects","permits"],look:["projects"],dtix:["projects","situation"],pcosts:["projects"],idleDay:["fuel"],idleSess:["fuel","situation"],idleWho:["fuel"],fiAlerts:["fuel"],stmts:["ledger"],stmtChk:["ledger"],places:["haul"],haulPos:["haul"],pyVotes:["haul"],costCodes:["haul"],jobCodeMap:["haul"],codeFrom:["haul"],codeMap:["haul"],geoKinds:["haul"],sdAlerts:["haul","situation"],catalog:["catalog","orders"],ctStats:["catalog"],ctUnlisted:["catalog"],ctDemand:["catalog"],ctHist:["catalog"],ctAlt:["catalog"],ctSugg:["catalog"]};
 function MZivl(name,ms){var need=MZNEED[name];if(!need)return ms;var r=window.MZroomNow||"";return need.indexOf(r)>=0?ms:Math.max(ms*6,3600e3)}
 try{window.MZguard=window.MZguard||{};window.MZguard.ivl=MZivl}catch(e){}
 function MZmul(S){var k=1;try{var r=(S.data.rules||[]).find(function(x){return x.key==="poll_multiplier"});var v=parseFloat(r&&r.value);if(v>=1&&v<=30)k=v}catch(e){}
@@ -161,6 +161,9 @@ function Cm(e){let[t,n]=(0,M.useState)({loading:!0}),[r,l]=(0,M.useState)(0),mem
   ["haulDays",300e3,2,()=>He($e("haul_days?select=*&day=gte."+new Date(Date.now()-62*864e5).toISOString().slice(0,10)+"&order=day.desc&limit=2000",c))],
   ["haulStops",300e3,2,()=>He(go("haul_stops?select=*&day=gte."+new Date(Date.now()-46*864e5).toISOString().slice(0,10)+"&order=arrive.asc",c,6))],
   ["places",900e3,3,()=>He($e("haul_places?select=*",c))],
+  /* v306 · Haul → POs: the H POs with their truck, job and cost code (haul_po_codes, patch253); before patch253 runs (404)
+     the POs alone (haul_pos, patch252) */
+  ["haulPos",120e3,2,()=>He($e("haul_po_codes?select=*&order=id.desc&limit=1000",c).then(r=>Array.isArray(r)?r:Promise.reject(r)).catch(()=>$e("haul_pos?select=*&order=id.desc&limit=1000",c))).then(r=>{window.__mzHPbad=!Array.isArray(r);return r})],
   /* v241 · payroll: the crew emails' job number at every crew-day's work stop (all days, with the label), the jobsite log's
      job names, the jobsite → code map and every geofence's kind (also those without coordinates) */
   ["pyVotes",3600e3,3,()=>He(go("gps_job_votes?select=street,block,lat,lon,label,day&lat=not.is.null&label=not.is.null&order=day.desc",c,3))],
@@ -189,7 +192,7 @@ function Cm(e){let[t,n]=(0,M.useState)({loading:!0}),[r,l]=(0,M.useState)(0),mem
  const commit=()=>{const d=S.data;try{window.MZrules=d.rules||E0("rules")}catch(x){}if(!alive||!d.orders||!d.fuel)return;
   (0,M.startTransition)(()=>n({loading:!1,fuel:MZmap(S,"fuel",d.fuel,A=>({...A,ts:new Date(A.created_at).getTime()})),orders:MZmap(S,"orders",d.orders,A=>({...A,ts:new Date(A.submitted_at||A.requested_at||A.created_at).getTime()})),
    fuelTest:d.fuelTest||E0("fuelTest"),ev:d.ev||E0("ev"),veh:d.veh||E0("veh"),ppl:d.ppl||E0("ppl"),tickets:d.tickets||E0("tickets"),fleet:d.fleet||E0("fleet"),fleetio:d.fleetio||E0("fleetio"),fleetioOdo:d.fleetioOdo||E0("fleetioOdo"),fleetioLog:d.fleetioLog||E0("fleetioLog"),fuelGps:d.fuelGps||E0("fuelGps"),lastPo:(d.lastPo||E0("lastPo"))[0]||null,unitDay:d.unitDay||E0("unitDay"),oev:d.oev||E0("oev"),
-   rules:d.rules||E0("rules"),pmProj:d.pmProj||E0("pmProj"),pmSched:d.pmSched||E0("pmSched"),crewDay:d.crewDay||E0("crewDay"),crewPat:(window.__mzPat!==d.crewPat&&d.crewPat&&(window.__mzPat=d.crewPat,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzPat||E0("crewPat")),nights:d.nights||E0("nights"),removedPeople:d.removedPeople||E0("removedPeople"),permits:d.permits||E0("permits"),locates:d.locates||E0("locates"),scope:d.scope||E0("scope"),look:d.look||E0("look"),dtix:d.dtix||E0("dtix"),pcosts:d.pcosts||E0("pcosts"),idleDay:d.idleDay||E0("idleDay"),idleSess:d.idleSess||E0("idleSess"),idleWho:d.idleWho||E0("idleWho"),stmts:d.stmts||E0("stmts"),stmtChk:d.stmtChk||E0("stmtChk"),siteDays:d.siteDays||E0("siteDays"),haulDays:d.haulDays||E0("haulDays"),haulStops:d.haulStops||E0("haulStops"),places:d.places||E0("places"),geofences:d.geofences||E0("geofences"),pyVotes:d.pyVotes,costCodes:d.costCodes,jobCodeMap:d.jobCodeMap||E0("jobCodeMap"),codeFrom:d.codeFrom||E0("codeFrom"),codeMap:d.codeMap||E0("codeMap"),truckDrivers:d.truckDrivers||E0("truckDrivers"),dayCodes:d.dayCodes||E0("dayCodes"),jobList:d.jobList||E0("jobList"),geoKinds:d.geoKinds||E0("geoKinds"),spots:(window.__mzSpots!==d.spots&&(window.__mzSpots=d.spots||E0("spots"),setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzSpots),jobPlaces:(window.__mzCrew!==d.crewDay&&(window.__mzCrew=d.crewDay,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs!==d.jobPlaces&&(window.__mzJobs=d.jobPlaces,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs),stationStops:d.stationStops||E0("stationStops"),ledger:d.ledger||E0("ledger"),poLog:d.poLog||E0("poLog"),sdAlerts:d.sdAlerts||E0("sdAlerts"),fiAlerts:d.fiAlerts||E0("fiAlerts"),appLive:d.appLive||E0("appLive"),catalog:d.catalog,ctStats:d.ctStats||E0("ctStats"),ctUnlisted:d.ctUnlisted||E0("ctUnlisted"),ctDemand:d.ctDemand||E0("ctDemand"),ctHist:d.ctHist||E0("ctHist"),ctAlt:d.ctAlt||E0("ctAlt"),ctSugg:d.ctSugg||E0("ctSugg"),sync:S.sync||Date.now(),err:S.err||""}))};
+   rules:d.rules||E0("rules"),pmProj:d.pmProj||E0("pmProj"),pmSched:d.pmSched||E0("pmSched"),crewDay:d.crewDay||E0("crewDay"),crewPat:(window.__mzPat!==d.crewPat&&d.crewPat&&(window.__mzPat=d.crewPat,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzPat||E0("crewPat")),nights:d.nights||E0("nights"),removedPeople:d.removedPeople||E0("removedPeople"),permits:d.permits||E0("permits"),locates:d.locates||E0("locates"),scope:d.scope||E0("scope"),look:d.look||E0("look"),dtix:d.dtix||E0("dtix"),pcosts:d.pcosts||E0("pcosts"),idleDay:d.idleDay||E0("idleDay"),idleSess:d.idleSess||E0("idleSess"),idleWho:d.idleWho||E0("idleWho"),stmts:d.stmts||E0("stmts"),stmtChk:d.stmtChk||E0("stmtChk"),siteDays:d.siteDays||E0("siteDays"),haulDays:d.haulDays||E0("haulDays"),haulStops:d.haulStops||E0("haulStops"),places:d.places||E0("places"),haulPos:d.haulPos,geofences:d.geofences||E0("geofences"),pyVotes:d.pyVotes,costCodes:d.costCodes,jobCodeMap:d.jobCodeMap||E0("jobCodeMap"),codeFrom:d.codeFrom||E0("codeFrom"),codeMap:d.codeMap||E0("codeMap"),truckDrivers:d.truckDrivers||E0("truckDrivers"),dayCodes:d.dayCodes||E0("dayCodes"),jobList:d.jobList||E0("jobList"),geoKinds:d.geoKinds||E0("geoKinds"),spots:(window.__mzSpots!==d.spots&&(window.__mzSpots=d.spots||E0("spots"),setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzSpots),jobPlaces:(window.__mzCrew!==d.crewDay&&(window.__mzCrew=d.crewDay,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs!==d.jobPlaces&&(window.__mzJobs=d.jobPlaces,setTimeout(()=>{try{window.dispatchEvent(new Event("mz-spots"))}catch(x){}},0)),window.__mzJobs),stationStops:d.stationStops||E0("stationStops"),ledger:d.ledger||E0("ledger"),poLog:d.poLog||E0("poLog"),sdAlerts:d.sdAlerts||E0("sdAlerts"),fiAlerts:d.fiAlerts||E0("fiAlerts"),appLive:d.appLive||E0("appLive"),catalog:d.catalog,ctStats:d.ctStats||E0("ctStats"),ctUnlisted:d.ctUnlisted||E0("ctUnlisted"),ctDemand:d.ctDemand||E0("ctDemand"),ctHist:d.ctHist||E0("ctHist"),ctAlt:d.ctAlt||E0("ctAlt"),ctSugg:d.ctSugg||E0("ctSugg"),sync:S.sync||Date.now(),err:S.err||""}))};
  const retry=d=>{S.at[d[0]]=Date.now()-Math.max(0,MZivl(d[0],d[1])*(d[0]==="rules"?1:MZmul(S))-6e4)};
  let pp=!1;const emit=(type,detail)=>{try{window.dispatchEvent(new CustomEvent(type,{detail:detail}))}catch(x){}};
  const round=async()=>{if(!alive||busy)return;if(document.hidden&&!S.first){timer=0;return}busy=!0;const forPull=!!S.pullNow;S.pullNow=!1;
@@ -2071,7 +2074,7 @@ function Hl({d:e,now:t,t:tok,onMap:om,onChanged:rf,onSide:onSide}){
    trucks comes before the map on narrow screens. #dump in the URL opens this side.
    ============================================================================= */
 var SDCOL={red:"#FF453A",amber:"#FF9F0A",green:"#30D158",gray:"#8E8E93",blue:"#0A84FF"};
-function SDside(){try{var v=localStorage.getItem("muniz_haul_side");return v==="dump"||v==="foremen"||v==="dispatch"?v:"truckers"}catch(x){return"truckers"}}
+function SDside(){try{var v=localStorage.getItem("muniz_haul_side");return v==="dump"||v==="foremen"||v==="dispatch"||v==="pos"?v:"truckers"}catch(x){return"truckers"}}
 function SDisDump(u){return !!u&&(String(u.group_name||"")==="Small Dump Trucks"||/^D-\d{4}$/.test(String(u.vehicle_id||"")))}
 function SDunit(u){var id=String(u.vehicle_id||"");if(/^D-/.test(id))return"#"+id.slice(2);var d=String(u.name||"").replace(/\D/g,"");return d?"#"+d.slice(-4):(id||"?")}
 function SDmin(m){m=Math.max(0,Math.round(Number(m)||0));if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;if(h<48)return h+" h"+(r?" "+r+" min":"");return Math.round(h/24)+" d"}
@@ -2092,7 +2095,8 @@ function SDswitch(p){return PJh("div",{className:"sd-switch",role:"tablist"},
   PJh("button",{className:"sd-sw"+(p.side==="truckers"?" on":""),onClick:function(){p.onSide&&p.onSide("truckers")}},"TRUCKERS"),
   PJh("button",{className:"sd-sw"+(p.side==="dump"?" on":""),onClick:function(){p.onSide&&p.onSide("dump")}},"SMALL DUMPS"),
   PJh("button",{className:"sd-sw"+(p.side==="foremen"?" on":""),onClick:function(){p.onSide&&p.onSide("foremen")}},"FOREMEN"),
-  PJh("button",{className:"sd-sw"+(p.side==="dispatch"?" on":""),onClick:function(){p.onSide&&p.onSide("dispatch")}},"DISPATCH"))}
+  PJh("button",{className:"sd-sw"+(p.side==="dispatch"?" on":""),onClick:function(){p.onSide&&p.onSide("dispatch")}},"DISPATCH"),
+  PJh("button",{className:"sd-sw"+(p.side==="pos"?" on":""),onClick:function(){p.onSide&&p.onSide("pos")}},"POs"))}
 /* ===== DISPATCH · the four big dump trucks: the board (spec2 §10, §12.2, §12.4h–j, §12.5) ==============================
    v285 (Nov 30): the side opens on ROUTES, one table of the trucks' days (the ROUTES block below); the board's other parts
    open from its buttons, one at a time. The text below describes those parts.
@@ -3393,11 +3397,87 @@ function DSsrch(p){return PJh(UmSec,{go:function(){DSgoSeek(null,p.go)},label:"D
     PJh("span",{className:"rf"},r?DSreqWhat(r)+" · "+DSreqWhere(r):"open it in Haul → DISPATCH"),PJh("span",{className:"dim"},r?"for "+DSname(r.requested_for):""),PJh("span",{className:"dim"},r?r.status+(x.world==="practice"?" · practice":""):""))}))}
 function DSgoSeek(x,go){if(x)MZseekW={k:"dispatch",req:x.req_no,world:x.world,at:Date.now()};try{localStorage.setItem("muniz_haul_side","dispatch")}catch(e){}
   go("haul");try{window.dispatchEvent(new CustomEvent("mz-haul-side",{detail:"dispatch"}))}catch(e){}}
-/* the Haul room: one switch, four sides (v241: FOREMEN; DISPATCH: the board above, inside DSguard) */
+/* ===== v306 · HAUL → POs · the H POs (Marcelo's and Pilot Knob) with their truck, job and cost code ========================
+   Tito (Dec 8): "the PO will be assigned to the cost code of the job site that the truck goes to unload the material they
+   picked up". The phone makes the PO (HAULING → the yard → the truck, pedidos_menu.js 2.19); the database finds the job from
+   that truck's GPS (haul_po_codes, patch253): a Marcelo's load goes to the job site where the truck unloads next, a Pilot
+   Knob load (debris) to the job site the truck came from. A hired truck has no GPS of ours: the office picks the job. The
+   office's code (SET CODE: po_code_set, as for the material and fuel POs) wins over the GPS; the same codes reach
+   po_cost_codes (kind H). ↓ EXCEL = the PO Number List layout of the other two exports. Before patch253 runs the list
+   still shows the POs (haul_pos), without truck or code. */
+var HPYARD={MARCELOS:"Marcelo's",PILOTKNOB:"Pilot Knob"};
+function HPtruck(id){return !id?"":id==="RENTADO"?"Hired truck":String(id)}
+function HPdriver(id){try{var l=((window.MUNIZ_CONFIG||{}).HAULING||{}).CAMIONES||[];for(var i=0;i<l.length;i++)if(l[i]&&l[i].id===id&&id!=="RENTADO")return String(l[i].sub||"")}catch(x){}return""}
+/* the job site the GPS found, beside the job's name when it says something the name doesn't */
+function HPsite(c){var l=String(c.cost_line||""),j=String(c.cost_job||"").toLowerCase();return !!l&&(!j||l.toLowerCase().indexOf(j)<0)}
+function HProws(L){if(!Array.isArray(L))return null;
+  return L.map(function(r){return{r:r,ts:Date.parse(r.created_at)||0,c:"cost_how" in r?r:null}}).sort(function(a,b){return b.ts-a.ts})}
+function __mzHaulXlsx(rows,title,fname){
+  if(!rows.length){MZtoast("No hauling POs in this list to export.","info");return}
+  var tc=function(v){return String(v||"").toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()})};
+  var list=rows.slice().sort(function(a,b){return a.ts-b.ts}),miss=list.filter(function(x){return !x.r.void&&!(x.c&&x.c.cost_code)}).length;
+  var b=new Blob([__mzFuelXlsxBytes(list,title,{sheet:"Hauling POs",table:"HaulingPOs",map:function(x){var c=x.c||{},r=x.r,tk=HPtruck(r.truck);
+      return{po:r.po,ts:x.ts,project:c.cost_job||c.cost_line||"",code:c.cost_code||"",purchaser:tc(r.person),vendor:r.yard_name||HPYARD[r.yard]||r.yard,desc:(r.void?"VOID · ":"")+"Hauling"+(tk?" · "+tk:"")}}})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(b),a.download=fname,document.body.appendChild(a),a.click(),MZtoast("Downloading "+fname+" · "+list.length+" PO"+(list.length===1?"":"s")+(miss?" · "+miss+" without a cost code":" · all with a cost code"),"ok"),setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4e3)}
+/* SET CODE: the office's cost code for one H PO (po_code_set_one, kind H); "back to the GPS" takes the office's code away */
+async function __mzHaulCode(x,tok,onDone){
+  var at=tok&&tok.access_token||tok,codes=null,r=x.r,c=x.c||{};
+  try{codes=await $e("cost_codes?select=tab,code,contract,job&usable=is.true&order=tab.asc,code.asc",at)}catch(e){}
+  if(!Array.isArray(codes)||!codes.length){MZtoast("Cost codes not available.","err");return}
+  var opts=codes.map(function(k){return[k.code,k.code+" · "+k.job+" ("+k.tab+")"]});
+  if(c.cost_src==="OFFICE")opts.unshift(["-","Take the office's code away (back to the GPS)"]);
+  var v=await MZform({title:"Cost code · "+r.po+" · "+(HPYARD[r.yard]||r.yard)+(r.truck?" · "+HPtruck(r.truck):""),
+    sub:(c.cost_how?c.cost_how+"\n":"")+"The office's code wins over the GPS, as on the material and fuel POs.",
+    fields:[{k:"code",label:"Job (cost code)",type:"list",options:opts,placeholder:"type a code or a job name",value:c.cost_code&&opts.some(function(o){return o[0]===c.cost_code})?c.cost_code:""}],ok:"Save code"});
+  if(!v||!v.code)return;
+  try{await Gi("po_code_set_one",{p_kind:"H",p_id:r.id,p_code:v.code==="-"?null:v.code,p_note:"Haul → POs"},at);MZtoast(r.po+" → "+(v.code==="-"?"the GPS":v.code),"ok");onDone&&onDone()}
+  catch(e){MZtoast(__mzErr(e),"err")}}
+function HPmetric(label,value,sub,tone){return PJh("div",{className:"metric"},PJh("div",{className:"ml"},label),PJh("div",{className:"mv",style:tone?{color:tone}:void 0},value),sub?PJh("div",{className:"ms"},sub):null)}
+function HProom({d:e,now:t,t:tok,onChanged:rf,onSide:onSide}){
+  var a1=(0,M.useState)(30),rng=a1[0],setRng=a1[1],a2=(0,M.useState)("all"),yd=a2[0],setYd=a2[1],a3=(0,M.useState)(""),q=a3[0],setQ=a3[1];
+  var all=(0,M.useMemo)(function(){return HProws(e.haulPos)},[e.haulPos]);
+  var list=all||[],hasCodes=list.some(function(x){return !!x.c}),qq=q.trim().toLowerCase(),day0=new Date(t);day0.setHours(0,0,0,0);
+  var shown=list.filter(function(x){var r=x.r,c=x.c||{};return(rng===0||x.ts>=t-rng*864e5)&&(yd==="all"||r.yard===yd)&&
+    (!qq||[r.po,r.truck,HPtruck(r.truck),HPdriver(r.truck),r.person,r.yard_name,c.cost_code,c.cost_job,c.cost_line,r.void?"void":null].some(function(v){return String(v||"").toLowerCase().indexOf(qq)>=0}))});
+  var live=list.filter(function(x){return !x.r.void}),today=live.filter(function(x){return x.ts>=day0.getTime()}),wk=live.filter(function(x){return x.ts>=t-7*864e5});
+  var need=live.filter(function(x){return x.c&&!x.c.cost_code}),gps=live.filter(function(x){return x.c&&x.c.cost_code&&x.c.cost_src!=="OFFICE"}),off=live.filter(function(x){return x.c&&x.c.cost_code&&x.c.cost_src==="OFFICE"});
+  var ny=function(k){return today.filter(function(x){return x.r.yard===k}).length};
+  var set=function(x){if(x.r.void)return;if(!hasCodes){MZtoast("Cost codes for hauling POs come with patch253.","info");return}__mzHaulCode(x,tok,rf)};
+  return PJh("div",{className:"room room-haul hp-room"},
+    PJh(SDswitch,{side:"pos",onSide:onSide}),
+    PJh("div",{className:"strip hp-kpis"},
+      HPmetric("H POs TODAY",all?today.length:"—",all?ny("MARCELOS")+" Marcelo's · "+ny("PILOTKNOB")+" Pilot Knob":""),
+      HPmetric("LAST 7 DAYS",all?wk.length:"—",all?"void ones left out":""),
+      HPmetric("NEED A COST CODE",hasCodes?need.length:"—",hasCodes?(need.length?"the office picks it: SET CODE":"none waiting"):all?"after patch253":"",need.length?_.amber:null),
+      HPmetric("CODED BY GPS",hasCodes?gps.length:"—","the truck's job site"),
+      HPmetric("SET BY THE OFFICE",hasCodes?off.length:"—","wins over the GPS")),
+    PJh(G,{flush:!0,title:"HAULING POs · MARCELO'S AND PILOT KNOB",right:PJh("span",{className:"dim xs"},"Marcelo's: the job site the truck unloads at next · Pilot Knob: the job site it came from")},
+      PJh("div",{className:"toolbar hp-tools"},
+        PJh("div",{className:"segs"},[[7,"7D"],[30,"30D"],[0,"ALL"]].map(function(o){return PJh("button",{key:o[0],className:rng===o[0]?"on":"",onClick:function(){setRng(o[0])}},o[1])})),
+        PJh("div",{className:"segs"},[["all","ALL"],["MARCELOS","MARCELO'S"],["PILOTKNOB","PILOT KNOB"]].map(function(o){return PJh("button",{key:o[0],className:yd===o[0]?"on":"",onClick:function(){setYd(o[0])}},o[1])})),
+        PJh("input",{className:"inp hp-q",type:"search",value:q,placeholder:"PO, truck, job, code…","aria-label":"Search the hauling POs",onChange:function(v){setQ(v.target.value)}}),
+        PJh("button",{className:"btn sm",title:"The POs in this list, PO Number List layout (same as the Fuel and Material exports)",onClick:function(){__mzHaulXlsx(shown,"HAULING PO'S","muniz_hauling_pos_"+qt(t)+".xlsx")}},"↓ EXCEL")),
+      all===null?PJh(ve,null,e.haulPos==null&&!window.__mzHPbad?"Loading the hauling POs…":"The hauling POs didn't load. They come back on the next refresh."):
+      PJh("div",{className:"tblwrap"},
+        PJh("table",{className:"tbl big hp-tbl"},
+          PJh(ht,{cols:["PO","WHEN","YARD","TRUCK","ASKED BY","JOB","COST CODE",""]}),
+          PJh("tbody",null,shown.map(function(x){var r=x.r,c=x.c,dv=HPdriver(r.truck);
+            return PJh("tr",{key:r.id,className:r.void?"dead":void 0,onClick:function(){set(x)},title:c&&c.cost_how||void 0},
+              PJh("td",{className:"mono hp-po"},PJh("b",null,r.po),r.void?PJh(V,{c:_.dim,dim:!0},"VOID"):null),
+              PJh("td",{className:"dim hp-when"},Br(x.ts)),
+              PJh("td",{className:"hp-yard"},HPYARD[r.yard]||r.yard_name||r.yard),
+              PJh("td",{className:"hp-truck"},r.truck?PJh("span",{className:r.truck==="RENTADO"?void 0:"mono"},HPtruck(r.truck)):PJh("span",{className:"dim"},"no truck"),dv?PJh("span",{className:"dim hp-drv"},PJh("span",{className:"hp-sep"}," · "),PJfirst(dv)):null),
+              PJh("td",{className:"hp-who"},z(r.person)),
+              PJh("td",{className:"hp-job"},PJh("div",{className:"hp-job1"},c&&c.cost_job?PJh("b",null,c.cost_job):c&&c.cost_line?PJh("span",null,c.cost_line):PJh("span",{className:"dim"},"—"),c&&c.cost_job&&HPsite(c)?PJh("span",{className:"dim"}," · "+c.cost_line):null),
+                c&&c.cost_how&&!r.void?PJh("div",{className:"dim xs hp-how"},c.cost_how):null),
+              PJh("td",{className:"hp-code"},r.void?PJh("span",{className:"dim"},"—"):c&&c.cost_code?PJh("span",null,PJh("b",{className:"mono"},c.cost_code),PJh("span",{className:"dim xs"}," "+(c.cost_src==="OFFICE"?"office":"GPS"))):c?PJh(V,{c:_.amber,dim:!0},"NEEDS CODE"):PJh("span",{className:"dim"},"—")),
+              PJh("td",{className:"hp-act"},!r.void&&hasCodes?PJh("button",{className:"btn sm",onClick:function(ev){ev.stopPropagation();set(x)}},"SET CODE"):null))}),
+            shown.length?null:PJh("tr",{className:"hp-none"},PJh("td",{colSpan:8},PJh(ve,null,list.length?"No hauling PO matches.":"No hauling POs yet. The phone makes them: HAULING → the yard → the truck → PO."))))))))}
+/* the Haul room: one switch, five sides (v241: FOREMEN; DISPATCH: the board above, inside DSguard; v306: POs) */
 function HlRoot(p){var a=(0,M.useState)(function(){return SDside()}),side=a[0],set0=a[1];
-  var setSide=function(v){v=v==="dump"||v==="foremen"||v==="dispatch"?v:"truckers";try{localStorage.setItem("muniz_haul_side",v)}catch(x){}set0(v)};
-  (0,M.useEffect)(function(){var f=function(ev){var v=ev&&ev.detail;if(v==="dump"||v==="truckers"||v==="foremen"||v==="dispatch")setSide(v)};window.addEventListener("mz-haul-side",f);return function(){window.removeEventListener("mz-haul-side",f)}},[]);
-  return side==="dispatch"?PJh(DSguardOf(),Object.assign({},p,{onSide:setSide})):side==="dump"?PJh(SDroom,Object.assign({},p,{onSide:setSide})):side==="foremen"?PJh(FMroom,Object.assign({},p,{onSide:setSide})):PJh(Hl,Object.assign({},p,{onSide:setSide}))}
+  var setSide=function(v){v=v==="dump"||v==="foremen"||v==="dispatch"||v==="pos"?v:"truckers";try{localStorage.setItem("muniz_haul_side",v)}catch(x){}set0(v)};
+  (0,M.useEffect)(function(){var f=function(ev){var v=ev&&ev.detail;if(v==="dump"||v==="truckers"||v==="foremen"||v==="dispatch"||v==="pos")setSide(v)};window.addEventListener("mz-haul-side",f);return function(){window.removeEventListener("mz-haul-side",f)}},[]);
+  return side==="pos"?PJh(HProom,Object.assign({},p,{onSide:setSide})):side==="dispatch"?PJh(DSguardOf(),Object.assign({},p,{onSide:setSide})):side==="dump"?PJh(SDroom,Object.assign({},p,{onSide:setSide})):side==="foremen"?PJh(FMroom,Object.assign({},p,{onSide:setSide})):PJh(Hl,Object.assign({},p,{onSide:setSide}))}
 /* v277 · ROUTES TODAY on the small dumps map (Tito, Nov 20: "The same way on Haul tab when I am looking at the truckers I want to be
    able see routes in the map the same for small dumps"): each small dump truck's GPS trail since midnight, read the way the TRUCKERS
    console reads its trails (gps_positions, again every minute while this side is open; not while the page is hidden or untouched for
@@ -4008,7 +4088,7 @@ var ACSCR={inicio:"Name list",menu:"Menu",para:"Ordering for someone",prov:"Stor
   lista:"Cart","lista/mandar":"“Did you send it?”",listo:"Sent · waiting",hecho:"Order registered",revisar:"Approval link",recoger:"Pickup link",final:"Ticket link",
   "fuel/est":"Fuel · station","fuel/fuel":"Fuel · fuel type","fuel/veh":"Fuel · plate & odometer","fuel/po":"Fuel · PO on screen",
   "fuel/bye":"Fuel · “Did they write it down?”","fuel/dup":"Fuel · already has a PO","fuel/nombre":"Fuel · name list","fuel/para":"Fuel · for whom",
-  "fuel/oficina":"Fuel · office","fuel/inicio":"Fuel",mis:"My orders",bandeja:"Inbox","camion/parada":"Truck · next stop","camion/pedir":"Truck · request"};
+  "fuel/oficina":"Fuel · office","fuel/inicio":"Fuel",mis:"My orders",bandeja:"Inbox","camion/parada":"Truck · next stop","camion/pedir":"Truck · request","haul/yard":"Hauling · yard","haul/truck":"Hauling · truck","haul/po":"Hauling · PO on screen"};
 var ACBTN={/* v283 CAMIÓN */"CAMIÓN":"Truck (menu card)","PROBLEMA":"Trucker: problem","PROBLEMA · NO SE PUEDE CARGAR":"Problem: cannot load","PROBLEMA · LA OBRA NO ESTÁ LISTA":"Problem: site not ready","PROBLEMA · PROBLEMA CON EL CAMIÓN":"Problem: truck trouble","PROBLEMA · OTRO":"Problem: other","PROBLEMA · CANCELAR":"Problem: cancel","AVISAR A LA OFICINA":"Trucker: send the problem to the office","ACTIVAR AVISOS":"Trucker: turn on notifications","CÓMO LLEGAR":"Trucker: open the stop in the maps","PRÁCTICA · LLEGUÉ":"Practice truck: arrived","PRÁCTICA · LISTO":"Practice truck: done","MATERIAL":"Truck request: material","RECOGER CONCRETO":"Truck request: haul concrete","RECOGER TIERRA":"Truck request: haul dirt","MATERIAL · BASE":"Material: base","MATERIAL · ARENA":"Material: sand","MATERIAL · TIERRA NEGRA":"Material: topsoil","MATERIAL · LOAM":"Material: loam","MATERIAL · PIEDRA":"Material: stone","MATERIAL · MULCH":"Material: mulch","MATERIAL · COLD MIX":"Material: cold mix","MATERIAL · OTRO":"Material: other","# CARGAS":"# loads","MÁS CARGAS":"More than 3 loads","CARGAS −":"One load less","CARGAS +":"One load more","HAY PARTE":"Haul: part of a load","HAY LLENO":"Haul: a full load","HAY MÁS DE UNO":"Haul: more than one load","MÁQUINA · SÍ":"Loader on site: yes","MÁQUINA · NO":"Loader on site: no","AQUÍ DONDE ESTOY":"Where: here (my truck)","OBRA DE LA LISTA":"Where: a listed site","OTRO LUGAR":"Where: another place (typed)","MÁS OBRAS":"Where: show every listed site","CUÁNDO · YA":"When: now","A LAS #":"When: at an hour","CUADRILLA PARADA · SÍ":"Crew stopped: yes","CUADRILLA PARADA · NO":"Crew stopped: no","CAMIÓN · SIGUIENTE":"Truck request: next","PEDIR CAMIÓN":"Send the truck request","CAMIÓN · LISTO":"Truck request: done","OTRO CAMIÓN":"Another truck request","CANCELAR PEDIDO":"Cancel a truck request","PARA QUIÉN":"Truck request: for whom","PARA MÍ":"Truck request: for myself","PRÁCTICA · SWITCH":"Truck request: practice switch (office)","PRÁCTICA · PEDIR CAMIÓN":"Practice truck: request a truck",
   "LATAS":"Paint: cans (fewer than a box)","CAJA DE ##":"Paint: a box of 12","NOMBRE":"a name on the list","ARTÍCULO":"an item card (adds one)","ARTÍCULO · −":"an item card's − (one less)","ARTÍCULO · 🔍":"an item card's photo",
   "Regresar":"Back","Atras":"Back","Atrás":"Back","←":"Back","Mis pedidos":"My orders","📋 MIS PEDIDOS":"My orders","MATERIALES":"Materials","COMBUSTIBLE":"Fuel",
@@ -4024,7 +4104,8 @@ var ACBTN={/* v283 CAMIÓN */"CAMIÓN":"Truck (menu card)","PROBLEMA":"Trucker: 
   "🪵 Madera":"Lumber","🧃 Consumibles":"Consumables","🎨 Pintura y marcado":"Paint & marking","🔩 Clavos, alambre y amarre":"Nails, wire & ties",
   "📏 Varilla y estacas":"Rebar & stakes","⭕ Discos y abrasivos":"Discs & abrasives","🛠️ Acabado de concreto":"Concrete finishing","🧪 Quimicos y parches":"Chemicals & patching",
   "🔨 Herramienta de mano":"Hand tools","⚡ Herramienta electrica":"Power tools","🦺 Seguridad (EPP)":"Safety (PPE)","🧱 Albanileria":"Masonry",
-  /* v262 · Nov 10 audit: labels the EVERY BUTTON list showed with no English */ "Cambiar para quién es el pedido":"Change who the order is for","🚛 MANDAR LISTA PARA RECOGER":"Send the pickup list","COPIAR EMAIL":"Copy the email","COPIAR LISTA CORTA":"Copy the short list","el mayordomo":"The foreman picks it up","🎓 MODO PRÁCTICA":"Practice mode","BORRAR":"Clear","ES+EN":"Spanish + English names","🔊 ESCUCHAR EL PEDIDO":"Hear the order read out","Habla conmigo":"Reason: talk to me","No se necesita ahorita":"Reason: not needed right now","Ya lo tienes en el trailer":"Reason: already in your trailer","LEO'S":"Station: Leo's","TEX-CON":"Station: Tex-Con","JSM SUBCONTRATISTA (NINO)":"JSM subcontractor (Nino), a name on the list","ACE":"Store: ACE","CMC":"Store: CMC","RSS":"Store: RSS","WHITE CAP":"Store: White Cap"};
+  /* v262 · Nov 10 audit: labels the EVERY BUTTON list showed with no English */ "Cambiar para quién es el pedido":"Change who the order is for","🚛 MANDAR LISTA PARA RECOGER":"Send the pickup list","COPIAR EMAIL":"Copy the email","COPIAR LISTA CORTA":"Copy the short list","el mayordomo":"The foreman picks it up","🎓 MODO PRÁCTICA":"Practice mode","BORRAR":"Clear","ES+EN":"Spanish + English names","🔊 ESCUCHAR EL PEDIDO":"Hear the order read out","Habla conmigo":"Reason: talk to me","No se necesita ahorita":"Reason: not needed right now","Ya lo tienes en el trailer":"Reason: already in your trailer","LEO'S":"Station: Leo's","TEX-CON":"Station: Tex-Con","JSM SUBCONTRATISTA (NINO)":"JSM subcontractor (Nino), a name on the list","ACE":"Store: ACE","CMC":"Store: CMC","RSS":"Store: RSS","WHITE CAP":"Store: White Cap",
+  /* v306 · HAULING (the menu card, then the yard, then the truck: pedidos_menu.js 2.17–2.19) */ "HAULING":"Hauling (menu card)","MARCELO'S":"Hauling: Marcelo's","PILOT KNOB":"Hauling: Pilot Knob","CAMIÓN RENTADO":"Hauling: hired truck","INTENTA OTRA VEZ":"Try again"};
 var ACROLE={MAYORDOMO:"Foreman",SUPERVISOR:"Supervisor",GERENTE:"PM",PERSONAL:"Crew",CHOFER:"Driver",OFICINA:"Office",SUBCONTRATISTA:"Subcontractor"};
 /* v218 · one date formatter each, made once: toLocale…String with a time zone builds a new one on every call, and the
    ACTIVITY room formats thousands of rows (1.6 s of a phone's time on opening the room) */

@@ -2876,3 +2876,68 @@ html[data-theme] .mz-fc-d.pk.e{border-radius:0 7px 7px 0}
   html[data-theme] .mz-fc-d{height:44px;font-size:15px}
   html[data-theme] .mz-fp-a .btn{font-size:13px}
 }
+
+/* ===== v306 · Haul → POs (HProom): the H POs with their truck, job and cost code. Wide screens: one table whose short
+   columns take what they need and JOB takes the rest (the "how it was found" line is cut with … and shows whole on
+   hover); under 1160 px each PO reads as a card (PO · yard · when / truck · who · code / job / SET CODE); phones: text
+   13 px and up, 44 px taps. ===== */
+html[data-theme] .hp-room .hp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+html[data-theme] .hp-room .hp-q{height:32px;flex:1 1 200px;min-width:160px;max-width:320px}
+html[data-theme] .hp-tbl th{white-space:nowrap}
+html[data-theme] .hp-tbl td{vertical-align:top}
+html[data-theme] .hp-tbl :is(.hp-po,.hp-when,.hp-yard,.hp-truck,.hp-who,.hp-code,.hp-act){white-space:nowrap}
+html[data-theme] .hp-tbl .hp-po .tag{display:block;width:max-content;margin:5px 0 0}
+html[data-theme] .hp-tbl .hp-drv{display:block;margin-top:3px}
+html[data-theme] .hp-tbl .hp-drv .hp-sep{display:none}
+html[data-theme] .hp-tbl .hp-code .xs{display:block;margin-top:3px}
+html[data-theme] .hp-tbl .hp-code .tag{white-space:nowrap}
+/* five numbers in one row from 641 px up (the first one isn't the double-width one here) */
+@media (min-width:641px){html[data-theme] .hp-room .hp-kpis .metric:first-child{grid-column:span 1}}
+html[data-theme] .hp-tbl .hp-job{width:100%}
+html[data-theme] .hp-tbl .hp-job1{min-width:180px}
+html[data-theme] .hp-tbl .hp-how{margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:0;min-width:100%}
+html[data-theme] .hp-tbl .hp-act{text-align:right}
+html[data-theme] .hp-tbl tr.dead .hp-act{visibility:hidden}
+html[data-theme] .hp-tbl tr.dead{cursor:default}
+@media (max-width:1160px){
+  html[data-theme] .hp-tbl thead{display:none}
+  html[data-theme] .hp-tbl,html[data-theme] .hp-tbl tbody{display:block;width:100%}
+  html[data-theme] .hp-tbl tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;padding:14px 20px;border-bottom:1px solid var(--hair);align-items:baseline}
+  html[data-theme] .hp-tbl tbody tr:last-child{border-bottom:0}
+  html[data-theme] .hp-tbl td{display:block;padding:0!important;border:0!important;min-width:0;white-space:normal}
+  html[data-theme] .hp-tbl .hp-po{grid-column:1;grid-row:1;font-size:15px;white-space:nowrap}
+  html[data-theme] .hp-tbl .hp-po .tag{display:inline-block;margin:0 0 0 6px;vertical-align:1px}
+  html[data-theme] .hp-tbl .hp-yard{grid-column:2;grid-row:1;font-weight:600;font-size:15px}
+  html[data-theme] .hp-tbl .hp-when{grid-column:3;grid-row:1;text-align:right;white-space:nowrap}
+  html[data-theme] .hp-tbl .hp-truck{grid-column:1;grid-row:2;white-space:nowrap}
+  html[data-theme] .hp-tbl .hp-drv{display:inline;margin:0}
+  html[data-theme] .hp-tbl .hp-drv .hp-sep{display:inline}
+  html[data-theme] .hp-tbl .hp-who{grid-column:2;grid-row:2;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-theme] .hp-tbl .hp-code{grid-column:3;grid-row:2;text-align:right;white-space:nowrap}
+  html[data-theme] .hp-tbl .hp-code .xs{display:inline;margin:0}
+  html[data-theme] .hp-tbl .hp-job{grid-column:1/3;grid-row:3;width:auto}
+  html[data-theme] .hp-tbl .hp-job1{min-width:0}
+  html[data-theme] .hp-tbl .hp-how{white-space:normal;width:auto;min-width:0}
+  html[data-theme] .hp-tbl .hp-act{grid-column:3;grid-row:3;align-self:center}
+  html[data-theme] .hp-tbl .hp-act:empty{display:none}
+  html[data-theme] .hp-tbl tr.hp-none{display:block;padding:0}
+}
+@media (max-width:640px){
+  html[data-theme] .hp-room .hp-kpis .metric :is(.ml,.ms){font-size:13px}
+  html[data-theme] .hp-room .ph :is(.pt,.xs){font-size:13px}
+  html[data-theme] .hp-room .ph{flex-wrap:wrap;gap:6px}
+  html[data-theme] .hp-room .ph .pr{flex:1 1 100%}
+  html[data-theme] .hp-room .hp-tools{padding:12px}
+  html[data-theme] .hp-room .hp-tools .segs button{min-height:44px;padding:8px 14px;font-size:13px}
+  html[data-theme] .hp-room .hp-tools .btn{min-height:44px;font-size:13px}
+  html[data-theme] .hp-room .hp-q{height:44px;flex:1 1 100%;max-width:none;font-size:16px}
+  html[data-theme] .hp-tbl tr{gap:5px 10px;padding:14px 16px}
+  html[data-theme] .hp-tbl td{font-size:13px}
+  html[data-theme] .hp-tbl td .xs,html[data-theme] .hp-tbl .tag{font-size:13px}
+  html[data-theme] .hp-tbl .hp-po,html[data-theme] .hp-tbl .hp-yard{font-size:15px}
+  html[data-theme] .hp-tbl .hp-job{grid-column:1/-1}
+  html[data-theme] .hp-tbl .hp-act{grid-column:1/-1;grid-row:4;align-self:auto}
+  html[data-theme] .hp-tbl .hp-act .btn{min-height:44px;width:100%;font-size:13px}
+}
+/* v306 · the Haul switch has a fifth side (POs): on phones its buttons are 44 px tall and 13 px, like every tap there */
+@media (max-width:560px){html[data-theme] .sd-switch .sd-sw{min-height:44px;font-size:13px}}
