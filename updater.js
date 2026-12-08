@@ -1,4 +1,5 @@
-/* MUÑIZ Pedidos · actualizador  ·  v2.2
+/* MUÑIZ Pedidos · actualizador  ·  v2.3
+   v2.3 (v304): HAULING, escoger el patio (haul/yard), es un momento seguro; con el PO pidiéndose o en pantalla (haul/po) no.
    v2.2 (v283): la parada del chofer (camion/parada) es un momento seguro: al recargar vuelve igual, en su parada.
          Pedir un camión (camion/pedir) no: es un formulario (y camion.js levanta __mzBusy mientras está abierto).
    v2.1 (23 oct 2026): la bandeja del supervisor también se actualiza sola (bandeja.js levanta __mzBusy mientras una
@@ -32,7 +33,7 @@
      fuera a propósito. Una pantalla nueva de mz_track.js no recarga hasta que se agregue aquí */
   var SAFE = { inicio: 1, para: 1, prov: 1, menu: 1, pedir: 1, "pedir/foto": 1, listo: 1, hecho: 1, mis: 1,
                "fuel/inicio": 1, "fuel/nombre": 1, "fuel/est": 1, bandeja: 1,
-               "camion/parada": 1 };
+               "camion/parada": 1, "haul/yard": 1 };
   function screen() { try { return window.MZT && window.MZT.screen ? String(window.MZT.screen() || "") : ""; } catch (e) { return ""; } }
   window.__mzUpd = function () { return { build: BUILD, pub: PUB, stale: stale, pending: pending, reloading: reloading, busy: !!window.__mzBusy, had: had, screen: screen() }; };
   function typing() { try { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); } catch (e) { return false; } }
