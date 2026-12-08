@@ -1,5 +1,7 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.17
+   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.18
+   v2.18: HAULING como combustible: después de TU PO ES, LISTO (o ←) pregunta "¿Ya lo anotaron en el ticket?":
+          SÍ, YA QUEDÓ regresa al menú; VOLVER AL PO vuelve al número. v305.
    v2.17: HAULING (v304, patch252). En los nombres de config HAULING.PERFILES (hoy Tito) el menú trae una tarjeta más,
           HAULING: ¿A QUÉ PATIO? (MARCELO'S · PILOT KNOB) → un toque → TU PO ES H####. create_haul_po pide la clave de
           oficina. Sin la tarjeta para nadie más; MATERIALES y COMBUSTIBLE no cambian.
@@ -567,17 +569,43 @@
         if (!still()) { window.__mzBusy = false; return; }
         var at = new Date(j.at || Date.now()), hh = at.getHours(), mm = at.getMinutes();
         var hora = ((hh % 12) || 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " AM" : " PM");
-        mine.querySelector('[role="status"]').outerHTML =
-          '<div role="status" style="margin-top:24px;background:#fff;border:3px solid #7A4E1D;border-radius:22px;padding:22px 20px;text-align:center">' +
+        /* v2.18 · como en combustible: LISTO (o ←) no se va directo; pregunta "¿Ya lo anotaron en el ticket?" con
+           SÍ, YA QUEDÓ (al menú) y VOLVER AL PO. El PO sigue en pantalla, y __mzBusy arriba, hasta SÍ, YA QUEDÓ. */
+        var poHTML = function () { return '<div role="status" style="margin-top:24px;background:#fff;border:3px solid #7A4E1D;border-radius:22px;padding:22px 20px;text-align:center">' +
             '<div style="font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#7A4E1D">TU PO ES</div>' +
             '<div id="mz-haul-po" style="font:900 64px/1.05 ui-monospace,Menlo,Consolas,monospace;color:#1C1C1E;margin-top:10px;letter-spacing:.02em">' + fEsc(j.po) + '</div>' +
             '<div style="font:800 20px/1.2 -apple-system,system-ui,sans-serif;color:#1C1C1E;margin-top:12px">' + fEsc(j.yard_name || y.sub || y.t) + '</div>' +
             '<div style="font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:6px">' + fEsc(upk(name)) + ' · ' + hora + '</div>' +
           '</div>' +
           '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:14px;text-align:center">Dáselo al patio para que lo escriban en el ticket.</div>' +
-          '<button id="mz-haul-ok" style="margin-top:18px;width:100%;min-height:56px;border-radius:14px;border:0;background:#1C1C1E;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">LISTO</button>';
-        mine.querySelector("#mz-haul-ok").onclick = function () { haulDone(); back(); };
-        overlay.querySelector("#mz-haul-back").onclick = function () { haulDone(); back(); };
+          '<button id="mz-haul-ok" style="margin-top:18px;width:100%;min-height:56px;border-radius:14px;border:0;background:#1C1C1E;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">LISTO</button>'; };
+        var okHTML = function () {
+          return '<div role="status" style="margin-top:24px;background:#fff;border:3px solid #7A4E1D;border-radius:22px;padding:18px 20px;text-align:center">' +
+              '<div style="font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#7A4E1D">TU PO ES</div>' +
+              '<div style="font:900 40px/1.1 ui-monospace,Menlo,Consolas,monospace;color:#1C1C1E;margin-top:8px">' + fEsc(j.po) + '</div>' +
+              '<div style="font:700 15px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:4px">' + fEsc(y.t) + ' \u00b7 ' + hora + '</div>' +
+            '</div>' +
+            '<h2 id="mz-haul-q" style="margin:26px 0 0;font:800 26px/1.15 -apple-system,system-ui,sans-serif;color:#1C1C1E;text-align:center">\u00bfYa lo anotaron en el ticket?</h2>' +
+            '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:10px;text-align:center">No hace falta sacar otro. Si lo necesitas otra vez, est\u00e1 en HAULING \u2192 TU \u00daLTIMO PO.</div>' +
+            '<button id="mz-haul-yes" style="margin-top:22px;width:100%;min-height:64px;border-radius:14px;border:0;background:#248A3D;color:#fff;font:900 20px/1 -apple-system,system-ui,sans-serif;cursor:pointer">S\u00cd, YA QUED\u00d3</button>' +
+            '<button id="mz-haul-again-po" style="margin-top:10px;width:100%;min-height:52px;border-radius:14px;border:2px solid #C7C7CC;background:#fff;color:#1C1C1E;font:800 16px/1 -apple-system,system-ui,sans-serif;cursor:pointer">VOLVER AL PO</button>';
+        };
+        var body = document.createElement("div"); body.id = "mz-haul-body";
+        var st = mine.querySelector('[role="status"]'); st.parentNode.replaceChild(body, st);
+        var showPO = function () {
+          body.innerHTML = poHTML();
+          body.querySelector("#mz-haul-ok").onclick = showOK;
+          overlay.querySelector("#mz-haul-back").onclick = showOK;
+        };
+        var showOK = function () {
+          if (!still()) return;
+          body.innerHTML = okHTML();
+          body.querySelector("#mz-haul-yes").onclick = function () { haulDone(); back(); };
+          body.querySelector("#mz-haul-again-po").onclick = showPO;
+          overlay.querySelector("#mz-haul-back").onclick = showPO;
+          try { body.querySelector("#mz-haul-q").focus(); } catch (e) { }
+        };
+        showPO();
       })
       .catch(function (e) {
         var m = (e && e.message) || "";

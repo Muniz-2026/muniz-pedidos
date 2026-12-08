@@ -1,4 +1,5 @@
-/* MUÑIZ Pedidos - service worker  ·  v304
+/* MUÑIZ Pedidos - service worker  ·  v305
+     · v305: Pedidos HAULING: after TU PO ES, LISTO asks "¿Ya lo anotaron en el ticket?" (SÍ, YA QUEDÓ / VOLVER AL PO), like fuel.
      · v304: Pedidos: a HAULING card on Tito's menu (under COMBUSTIBLE). Tap it, pick MARCELO'S or PILOT KNOB, and the phone
        shows a PO number H1001, H1002… (create_haul_po, patch252; needs the office PIN). Nobody else sees the card.
      · v303: Command Center Fuel and Orders: the WHEN date filter is a small calendar that fits the box (the From/To date boxes
@@ -152,7 +153,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v304";
+const CACHE = "muniz-pedidos-v305";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
