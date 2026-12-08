@@ -1,5 +1,7 @@
 /* =====================================================================
-   MUÑIZ · ACTIVIDAD EN VIVO  ·  mz_track.js  ·  v1.4
+   MUÑIZ · ACTIVIDAD EN VIVO  ·  mz_track.js  ·  v1.5
+   v1.5 (v304): la pantalla HAULING (pedidos_menu.js 2.17, #mz-haul) se llama haul/yard (escoger el patio) o haul/po
+         (pidiendo el PO o el número en pantalla). updater.js recarga en haul/yard, nunca en haul/po.
    v1.4 (v283): la pantalla CAMIÓN (camion.js, #mz-cam) se llama camion/parada (el chofer) o camion/pedir (pedir un
          camión). updater.js recarga en camion/parada, nunca en camion/pedir.
    v1.3 (10 nov 2026): al tocar IR AL INICIO en un link que no abrió (link_rescue borra el link sin recargar) la pantalla
@@ -102,6 +104,8 @@
       if (panel) return panel.querySelector(".mzf-names") ? "fuel/nombre" : "fuel/" + ((fuelS && fuelS.open && fuelS.step) || "est");
       var cam = d.getElementById("mz-cam");          // v1.4: CAMIÓN (encima del menú; el combustible va encima de ella)
       if (cam) { var cs = cam.getAttribute("data-scr") || ""; return /^camion\/(parada|pedir)$/.test(cs) ? cs : "camion/pedir"; }
+      var hl = d.getElementById("mz-haul");            // v1.5: HAULING (encima del menú)
+      if (hl) { var hs = hl.getAttribute("data-scr") || ""; return hs === "haul/yard" ? hs : "haul/po"; }
       if (d.getElementById("mz-fpara-q")) return "fuel/para";
       if (d.getElementById("mz-para-back")) return "para";
       if (d.getElementById("mz-mat")) return "menu";

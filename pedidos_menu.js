@@ -1,5 +1,8 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.16
+   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.17
+   v2.17: HAULING (v304, patch252). En los nombres de config HAULING.PERFILES (hoy Tito) el menú trae una tarjeta más,
+          HAULING: ¿A QUÉ PATIO? (MARCELO'S · PILOT KNOB) → un toque → TU PO ES H####. create_haul_po pide la clave de
+          oficina. Sin la tarjeta para nadie más; MATERIALES y COMBUSTIBLE no cambian.
    v2.16: (1) el chofer de camión al que se le recarga la página (el teléfono la vuelve a traer, o llega una versión nueva
           mientras escoge la estación) regresa a COMBUSTIBLE, no a ¿A QUÉ TIENDA VAS? Antes show() lo marcaba "visto" al
           abrir el combustible y, como la marca vive en la sesión, después de recargar nada se abría. Un chofer no tiene
@@ -219,6 +222,7 @@
       '<div style="padding:18px 16px;display:flex;flex-direction:column;gap:16px;flex:1 0 auto">' +
         card("mz-mat", "#C2410C", "🧱", "MATERIALES", matSubHTML(name), "ENTRAR A PEDIDOS →") +
         card("mz-fuel", "#1E3A8A", "⛽", "COMBUSTIBLE", fuelSubHTML(name), lastFuelPO(name) ? "OTRO PO →" : "PO PARA COMBUSTIBLE →") +
+        (isHauler(name) ? card("mz-haul-card", "#7A4E1D", "🚚", "HAULING", haulSubHTML(name), lastHaulPO(name) ? "OTRO PO →" : "PO PARA HAULING →") : "") +   // v2.17
       '</div>';
     document.body.appendChild(overlay);
     hidePills();
@@ -228,6 +232,7 @@
       try { localStorage.setItem(K_FUEL_ME, JSON.stringify(name)); } catch (e) { }   // el wizard arranca en el paso 2 con el nombre puesto
       openFuel(name);
     };
+    var hb = overlay.querySelector("#mz-haul-card"); if (hb) hb.onclick = function () { showHaul(name); };   // v2.17 · HAULING
     overlay.querySelector("#mz-back").onclick = function () { hide(); clearSeen(); appBack(); };
     camCard(name);                                // v2.15: la tarjeta CAMIÓN, solo si dsp_hello lo dice
   }
@@ -450,6 +455,136 @@
     });
   }
   
+  /* ---------- v2.17 · HAULING (v304, patch252): un PO H#### para un viaje a Marcelo's o a Pilot Knob ----------
+     Solo para los nombres de config HAULING.PERFILES (hoy Tito). Toca HAULING → ¿A QUÉ PATIO? → toca uno → el PO.
+     El servidor (create_haul_po) pide la clave de oficina (la misma de MODO OFICINA, en sessionStorage) y numera
+     H1001, H1002… Mismo client_ref en cada reintento: un segundo toque o una señal que se cae no hacen otro PO.
+     Mientras el PO se pide o está en pantalla, __mzBusy: una versión nueva no recarga el app encima del número. */
+  var K_HAUL = "muniz_haul_hist";
+  var HAUL_PATIOS = [
+    { id: "MARCELOS", t: "MARCELO'S", sub: "Marcelo's Sand & Loam" },
+    { id: "PILOTKNOB", t: "PILOT KNOB", sub: "Pilot Knob Materials" }
+  ];
+  function haulCfg() { var c = window.MUNIZ_CONFIG || {}; return c.HAULING || { PERFILES: ["TITO CUETO"] }; }
+  function isHauler(name) {
+    try { var l = haulCfg().PERFILES || [], n = upk(name); for (var i = 0; i < l.length; i++) if (upk(l[i]) === n) return true; } catch (e) { }
+    return false;
+  }
+  function haulPatios() { var p = haulCfg().PATIOS; return Array.isArray(p) && p.length ? p : HAUL_PATIOS; }
+  function haulYard(id) { var p = haulPatios(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return { id: id, t: id, sub: "" }; }
+  function lastHaulPO(name) {
+    try {
+      var h = JSON.parse(localStorage.getItem(K_HAUL) || "[]"), n = upk(name), best = null;
+      for (var i = 0; i < h.length; i++) { var e = h[i]; if (e && e.po && upk(e.who) === n && (!best || e.ts > best.ts)) best = e; }
+      if (!best || Date.now() - best.ts > 12 * 3600e3) return null;
+      var min = Math.round((Date.now() - best.ts) / 60000);
+      best.ago = min < 1 ? "ahora mismo" : min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h";
+      return best;
+    } catch (e) { return null; }
+  }
+  function haulSubHTML(name) {
+    var p = lastHaulPO(name);
+    if (!p) return "PO para Marcelo's · Pilot Knob";
+    return '<span style="display:inline-block;background:#F6EFE7;border:2px solid #7A4E1D;border-radius:10px;padding:6px 10px;color:#1C1C1E">' +
+      '<span style="font:800 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;color:#7A4E1D">TU ÚLTIMO PO · ' + p.ago.toUpperCase() + '</span><br>' +
+      '<span style="font:900 26px/1.1 ui-monospace,Menlo,Consolas,monospace">' + fEsc(p.po) + '</span>' +
+      '<span style="font:700 13px/1.2 -apple-system,system-ui,sans-serif;color:#636366"> · ' + fEsc(haulYard(p.yard).t) + '</span></span>';
+  }
+  function haulSave(name, r) {
+    try {
+      var h = JSON.parse(localStorage.getItem(K_HAUL) || "[]"); if (!Array.isArray(h)) h = [];
+      for (var i = 0; i < h.length; i++) if (h[i] && h[i].po === r.po) return;
+      h.push({ po: r.po, yard: r.yard, who: upk(name), ts: Date.now() }); localStorage.setItem(K_HAUL, JSON.stringify(h.slice(-20)));
+    } catch (e) { }
+  }
+  function haulHead(name, title, sub) {
+    return '<div style="display:flex;align-items:center;gap:10px">' +
+        '<button id="mz-haul-back" aria-label="Regresar" style="width:52px;height:52px;flex:none;border-radius:14px;background:#1C1C1E;color:#fff;border:0;font:900 26px/1 system-ui;cursor:pointer">←</button>' +
+        '<div style="min-width:0"><h1 tabindex="-1" style="margin:0;font:800 22px/1.1 -apple-system,system-ui,sans-serif;color:#1C1C1E;outline:none">' + title + '</h1>' +
+        '<div style="font:600 13px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:3px">' + sub + '</div></div>' +
+      '</div>';
+  }
+  function haulWrap(scr, inner) {
+    return '<div id="mz-haul" data-scr="' + scr + '" style="position:fixed;inset:0;background:#F2F2F7;z-index:9997;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(14px,env(safe-area-inset-left,0px));font-family:-apple-system,system-ui,\'Segoe UI\',sans-serif">' + inner + '</div>';
+  }
+  function haulDone() { window.__mzBusy = false; if (window.__mzFlushReload) window.__mzFlushReload(); }
+  function showHaul(name) {
+    if (!overlay) return;
+    haulDone();
+    overlay.innerHTML = haulWrap("haul/yard",
+      haulHead(name, "HAULING", "¿A qué patio va? Toca uno y sale el PO a tu nombre.") +
+      '<div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">' +
+      haulPatios().map(function (p) {
+        return '<button data-haul="' + fEsc(p.id) + '" style="width:100%;min-height:96px;border-radius:18px;border:3px solid #7A4E1D;background:#fff;color:#1C1C1E;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+          '<span style="flex:1;min-width:0"><span style="display:block;font:800 30px/1.05 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#7A4E1D;overflow-wrap:anywhere">' + fEsc(p.t) + '</span>' +
+          (p.sub ? '<span style="display:block;font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:6px">' + fEsc(p.sub) + '</span>' : '') + '</span>' +
+          '<span style="flex:none;background:#7A4E1D;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;padding:14px 16px;border-radius:12px">PO →</span>' +
+        '</button>';
+      }).join("") +
+      '</div>');
+    overlay.querySelector("#mz-haul-back").onclick = function () { hide(); show(name); };
+    Array.prototype.forEach.call(overlay.querySelectorAll("[data-haul]"), function (b) {
+      b.onclick = function () { haulAsk(name, b.getAttribute("data-haul"), "H|" + upk(name) + "|" + Date.now() + "|" + Math.random().toString(36).slice(2, 8)); };
+    });
+    try { overlay.querySelector("h1").focus(); } catch (e) { }
+  }
+  function haulAsk(name, yard, ref) {
+    if (!overlay) return;
+    var y = haulYard(yard);
+    window.__mzBusy = true;                                // no recargar el app mientras se pide el PO
+    overlay.innerHTML = haulWrap("haul/po",
+      haulHead(name, "HAULING · " + fEsc(y.t), fEsc(name)) +
+      '<div role="status" style="margin-top:40px;text-align:center;font:800 20px/1.3 -apple-system,system-ui,sans-serif;color:#636366">PIDIENDO PO…</div>');
+    var back = function () { hide(); show(name); };
+    overlay.querySelector("#mz-haul-back").onclick = function () { haulDone(); showHaul(name); };
+    var sb = (window.MUNIZ_CONFIG || {}).SUPABASE || {}, url = String(sb.URL || "").trim().replace(/\/+$/, ""), key = String(sb.ANON_KEY || "").trim();
+    var pin = ""; try { pin = sessionStorage.getItem("muniz_of_pin") || ""; } catch (e) { }
+    var dev = ""; try { dev = localStorage.getItem("muniz_device_id") || ""; } catch (e) { }
+    var ac = null; try { ac = new AbortController(); setTimeout(function () { try { ac.abort(); } catch (e) { } }, 15000); } catch (e) { }
+    var mine = overlay.querySelector("#mz-haul");
+    function still() { return overlay && overlay.querySelector("#mz-haul") === mine; }
+    function fail(msg) {
+      if (!still()) return;
+      window.__mzBusy = false;
+      mine.setAttribute("data-scr", "haul/yard");
+      mine.querySelector('[role="status"]').outerHTML =
+        '<div role="alert" style="margin-top:28px;background:#FFF1F0;border:2px solid #D70015;border-radius:14px;padding:14px 16px;font:700 16px/1.35 -apple-system,system-ui,sans-serif;color:#1C1C1E">' + fEsc(msg) + '</div>' +
+        '<button id="mz-haul-again" style="margin-top:16px;width:100%;min-height:56px;border-radius:14px;border:0;background:#7A4E1D;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">INTENTA OTRA VEZ</button>';
+      mine.querySelector("#mz-haul-again").onclick = function () { haulAsk(name, yard, ref); };
+      if (window.__mzFlushReload) window.__mzFlushReload();
+    }
+    if (!url || !key) { fail("No hay conexión con la base de datos. Cierra el app y ábrelo otra vez."); return; }
+    if (!pin) { fail("Falta tu clave de oficina: regresa a los nombres, toca tu nombre y pon tu clave."); return; }
+    fetch(url + "/rest/v1/rpc/create_haul_po", {
+      method: "POST", signal: ac ? ac.signal : undefined,
+      headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ payload: { name: upk(name), pin: pin, yard: yard, client_ref: ref, device_id: dev } })
+    })
+      .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } if (!r.ok) throw new Error((j && (j.message || j.hint)) || "La base de datos no lo aceptó"); return j; }); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.po) { fail((j && j.error) || "La base de datos no lo aceptó"); return; }
+        haulSave(name, j);
+        if (!still()) { window.__mzBusy = false; return; }
+        var at = new Date(j.at || Date.now()), hh = at.getHours(), mm = at.getMinutes();
+        var hora = ((hh % 12) || 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " AM" : " PM");
+        mine.querySelector('[role="status"]').outerHTML =
+          '<div role="status" style="margin-top:24px;background:#fff;border:3px solid #7A4E1D;border-radius:22px;padding:22px 20px;text-align:center">' +
+            '<div style="font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#7A4E1D">TU PO ES</div>' +
+            '<div id="mz-haul-po" style="font:900 64px/1.05 ui-monospace,Menlo,Consolas,monospace;color:#1C1C1E;margin-top:10px;letter-spacing:.02em">' + fEsc(j.po) + '</div>' +
+            '<div style="font:800 20px/1.2 -apple-system,system-ui,sans-serif;color:#1C1C1E;margin-top:12px">' + fEsc(j.yard_name || y.sub || y.t) + '</div>' +
+            '<div style="font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:6px">' + fEsc(upk(name)) + ' · ' + hora + '</div>' +
+          '</div>' +
+          '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:14px;text-align:center">Dáselo al patio para que lo escriban en el ticket.</div>' +
+          '<button id="mz-haul-ok" style="margin-top:18px;width:100%;min-height:56px;border-radius:14px;border:0;background:#1C1C1E;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">LISTO</button>';
+        mine.querySelector("#mz-haul-ok").onclick = function () { haulDone(); back(); };
+        overlay.querySelector("#mz-haul-back").onclick = function () { haulDone(); back(); };
+      })
+      .catch(function (e) {
+        var m = (e && e.message) || "";
+        fail(/fetch|network|load|abort|failed/i.test(m) || !m ? "Sin señal. Intenta otra vez: sale el mismo PO, no uno nuevo." : m);
+      });
+  }
+
   /* v2.16 · el aviso corto del app (MZhint) vive DENTRO de app.js: desde este archivo window.MZhint no existe, y los tres
      avisos de aquí ("No abrió…") nunca se vieron. Este es el mismo aviso: el mismo elemento (#mz-hint), el mismo estilo
      (.mz-hint, pedidos-ui.css), arriba de la barra de abajo si la hay. Sin pantalla dueña (_scr vacío): el cambio de

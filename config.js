@@ -36,6 +36,18 @@ window.MUNIZ_CONFIG = {
     "CLAUDIA TAMAYO": "",
   },
 
+  /* ===== HAULING (v304) =====
+     Quien ve la tarjeta HAULING en el menu: toca un patio y sale un PO H####.
+     El PO lo pide la clave de oficina (create_haul_po). PATIOS: id = lo que
+     guarda la base de datos (MARCELOS o PILOTKNOB), t = el boton, sub = el nombre. */
+  HAULING: {
+    PERFILES: ["TITO CUETO"],
+    PATIOS: [
+      { id: "MARCELOS",  t: "MARCELO'S",  sub: "Marcelo's Sand & Loam" },
+      { id: "PILOTKNOB", t: "PILOT KNOB", sub: "Pilot Knob Materials" },
+    ],
+  },
+
   /* ===== UNA PERSONA, DOS NOMBRES =====
      Si alguien aparece con dos nombres distintos (en la flota, en el rol, en
      las facturas), aqui se dice cual es el mismo. Izquierda: el otro nombre.
