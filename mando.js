@@ -1027,31 +1027,51 @@ MZfday=(d,y)=>d?new Date(d+"T12:00:00").toLocaleDateString("en-US",y?{month:"sho
 MZfwhen=w=>{if(!w)return"";let y=(w.from||w.to||"").slice(0,4)!==String(new Date().getFullYear());return w.from&&w.from===w.to?MZfday(w.from,y):w.from&&w.to?`${MZfday(w.from)} – ${MZfday(w.to,y)}`:w.from?`from ${MZfday(w.from,y)}`:`until ${MZfday(w.to,y)}`},
 MZfsay=(k,x)=>k==="when"?MZfwhen(x):x.length===1?x[0]:x.length===2?x.join(", "):`${x.length} ${k==="who"?"people":k==="unit"?"units":k==="job"?"jobsites":k==="sup"?"supervisors":k==="prov"?"stores":"picked"}`;
 class MZFiltGuard extends M.Component{constructor(p){super(p);this.state={err:null}}static getDerivedStateFromError(e){return{err:e}}componentDidCatch(e){try{console.error("v302 filter",e);MZtoast("That filter couldn't open. The list is unchanged.","err")}catch(x){}try{this.props.onErr&&this.props.onErr()}catch(x){}}render(){return this.state.err?null:this.props.children}}
+/* v303 · WHEN filter = a small calendar that always fits the popup (v301/v302 used three native date boxes; in Edge the
+   "To" box ran off the right edge and the popup showed a sideways scrollbar). One click = that day, a second click = a range,
+   double-click = apply now. Days with no POs on file are dimmed. Layout essentials are inline so a stale mando.css still works. */
+var MZfcSay=(a,b)=>{let L=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});if(a&&b&&a>b)[a,b]=[b,a];return!a&&!b?"":a&&b&&a!==b?(a.slice(0,4)===b.slice(0,4)?`${MZfday(a)} – ${MZfday(b,!0)}`:`${MZfday(a,!0)} – ${MZfday(b,!0)}`):a&&b?L(a):a?`From ${L(a)}`:`Until ${L(b)}`};
+function MZFiltCal({from:a,to:b,month:m,setMonth:sm,has:H,pick:P}){
+  let y=+m.slice(0,4),mo=+m.slice(5,7)-1,pad=x=>String(x).padStart(2,"0"),st=new Date(y,mo,1).getDay(),nd=new Date(y,mo+1,0).getDate(),td=qt(Date.now()),
+  lo=a&&b?(a<b?a:b):a||b||"",hi=a&&b?(a<b?b:a):a||b||"",rg=lo&&hi&&lo!==hi,
+  go=d=>{let t=new Date(y,mo+d,1);sm(`${t.getFullYear()}-${pad(t.getMonth()+1)}`)},
+  cells=["S","M","T","W","T","F","S"].map((w,i)=>(0,s.jsx)("span",{className:"mz-fc-w","aria-hidden":"true",children:w},"w"+i));
+  for(let i=0;i<st;i++)cells.push((0,s.jsx)("span",{"aria-hidden":"true"},"e"+i));
+  for(let d=1;d<=nd;d++){let k=`${m}-${pad(d)}`,pk=k===lo||k===hi,inr=rg&&k>lo&&k<hi;
+    cells.push((0,s.jsx)("button",{type:"button","data-d":k,className:"mz-fc-d"+(H&&H.has(k)?"":" no")+(k===td?" td":"")+(inr?" in":"")+(pk?" pk":"")+(rg&&k===lo?" s":"")+(rg&&k===hi?" e":""),"aria-pressed":pk||inr?"true":"false","aria-label":new Date(k+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}),onClick:v=>P(k,v.detail),children:d},k))}
+  return(0,s.jsxs)("div",{className:"mz-fc",children:[
+    (0,s.jsxs)("div",{className:"mz-fc-m",style:{display:"flex",alignItems:"center",gap:6},children:[
+      (0,s.jsx)("button",{type:"button",className:"btn sm",title:"Previous month","aria-label":"Previous month",onClick:()=>go(-1),children:"‹"}),
+      (0,s.jsx)("b",{style:{flex:1,textAlign:"center"},children:new Date(y,mo,1).toLocaleDateString("en-US",{month:"long",year:"numeric"})}),
+      (0,s.jsx)("button",{type:"button",className:"btn sm",title:"Next month","aria-label":"Next month",onClick:()=>go(1),children:"›"})]}),
+    (0,s.jsx)("div",{className:"mz-fc-g","data-m":m,role:"group","aria-label":"Days",style:{display:"grid",gridTemplateColumns:"repeat(7,minmax(0,1fr))"},children:cells})]})}
 function MZFuelPop({col:e,anchor:t,rows:n,f:r,setF:l,close:o,defs:D,all:A}){
-  let DD=D||MZfcols,K=DD===MZfcols?MZfkeys:MZfk(DD),c=DD[e],k=c.k,box=(0,M.useRef)(null),[,tick]=(0,M.useState)(0),w0=r.when||{},
-  [from,sFrom]=(0,M.useState)(w0.from||""),[to,sTo]=(0,M.useState)(w0.to||""),[q,sq]=(0,M.useState)(""),
+  let DD=D||MZfcols,K=DD===MZfcols?MZfkeys:MZfk(DD),c=DD[e],k=c.k,box=(0,M.useRef)(null),nat=(0,M.useRef)(0),[,tick]=(0,M.useState)(0),w0=r.when||{},
+  [from,sFrom]=(0,M.useState)(w0.from||""),[to,sTo]=(0,M.useState)(w0.to||""),[q,sq]=(0,M.useState)(""),[pend,sPend]=(0,M.useState)(""),[mon,sMon]=(0,M.useState)(()=>(w0.from||w0.to||qt(Date.now())).slice(0,7)),
   vals=(0,M.useMemo)(()=>{if(k==="when")return[];let m=new Map(),sub={};n.forEach(x=>{if(!MZfpass(x,r,k,K))return;let v=String(c.v(x));m.set(v,(m.get(v)||0)+1);if(k==="unit"&&!sub[v]&&x.vehicle_desc)sub[v]=MZdd(MZen(x.vehicle_desc))});
     let a=[...m.entries()].map(([v,cnt])=>({v,cnt,sub:sub[v]||""}));(r[k]||[]).forEach(v=>{m.has(v)||a.push({v,cnt:0,sub:""})});return a.sort((A,B)=>A.v==="(blank)"?1:B.v==="(blank)"?-1:A.v.localeCompare(B.v,"en",{numeric:!0}))},[n,r,k]),
   [sel,sSel]=(0,M.useState)(()=>new Set(k==="when"?[]:Array.isArray(r[k])?r[k]:vals.map(x=>x.v))),
-  span=(0,M.useMemo)(()=>{let lo="",hi="";(A&&A.length?A:n).forEach(x=>{if(!x||x.ts==null||isNaN(x.ts))return;let d=qt(x.ts);if(!lo||d<lo)lo=d;if(!hi||d>hi)hi=d});return{lo,hi}},[A,n]);
+  span=(0,M.useMemo)(()=>{let lo="",hi="";(A&&A.length?A:n).forEach(x=>{if(!x||x.ts==null||isNaN(x.ts))return;let d=qt(x.ts);if(!lo||d<lo)lo=d;if(!hi||d>hi)hi=d});return{lo,hi}},[A,n]),
+  has=(0,M.useMemo)(()=>{let H=new Set();if(k!=="when")return H;let ad=x=>{if(!x||x.ts==null||isNaN(x.ts)||x.is_practice||!MZfpass(x,r,"when",K))return;H.add(qt(x.ts))};(A||[]).forEach(ad);n.forEach(ad);return H},[A,n,r,k]);
   (0,M.useEffect)(()=>{let dn=v=>{if(box.current&&!box.current.contains(v.target)&&!(t&&t.contains(v.target)))o()},es=v=>{if(v.key==="Escape"){v.stopPropagation();o()}},mv=()=>tick(x=>x+1);
     document.addEventListener("pointerdown",dn,!0);document.addEventListener("keydown",es,!0);window.addEventListener("scroll",mv,!0);window.addEventListener("resize",mv);
     return()=>{document.removeEventListener("pointerdown",dn,!0);document.removeEventListener("keydown",es,!0);window.removeEventListener("scroll",mv,!0);window.removeEventListener("resize",mv)}},[t]);
-  let R=t?t.getBoundingClientRect():{left:8,bottom:60,top:60},W=Math.min(k==="when"?280:320,innerWidth-16),L=Math.max(8,Math.min(R.left,innerWidth-W-8)),ph=innerWidth<=640,up=!ph&&innerHeight-R.bottom<360&&R.top>innerHeight-R.bottom,
-  pos=ph?{left:8,width:innerWidth-16,bottom:"calc(8px + env(safe-area-inset-bottom))",maxHeight:"80vh"}:up?{left:L,width:W,bottom:innerHeight-R.top+6,maxHeight:R.top-12}:{left:L,width:W,top:R.bottom+6,maxHeight:innerHeight-R.bottom-18},
+  (0,M.useLayoutEffect)(()=>{if(k!=="when"||!box.current)return;let h=0;[...box.current.children].forEach(x=>{h+=x.classList.contains("mz-fp-b")?x.scrollHeight:x.offsetHeight});if(Math.abs(h-nat.current)>2){nat.current=h;tick(x=>x+1)}});
+  let R=t?t.getBoundingClientRect():{left:8,bottom:60,top:60},W=Math.min(k==="when"?300:320,innerWidth-16),L=Math.max(8,Math.min(R.left,innerWidth-W-8)),ph=innerWidth<=640,nh=nat.current||430,fit=k==="when"&&!ph?(nh<=innerHeight-R.bottom-24?"dn":nh<=R.top-18?"up":"ov"):"",up=fit?fit==="up":!ph&&innerHeight-R.bottom<360&&R.top>innerHeight-R.bottom,
+  pos=ph?{left:8,width:innerWidth-16,bottom:"calc(8px + env(safe-area-inset-bottom))",maxHeight:"80vh"}:fit==="ov"?{left:L,width:W,top:Math.max(8,innerHeight-nh-8),maxHeight:innerHeight-16}:up?{left:L,width:W,bottom:innerHeight-R.top+6,maxHeight:R.top-12}:{left:L,width:W,top:R.bottom+6,maxHeight:innerHeight-R.bottom-18},
   qs=MZfnorm(q).split(/\s+/).filter(Boolean),vis=vals.filter(x=>qs.every(w=>MZfnorm(x.v+" "+x.sub).includes(w))),
   allOn=vis.length>0&&vis.every(x=>sel.has(x.v)),pick=q?vis.filter(x=>sel.has(x.v)).map(x=>x.v):vals.filter(x=>sel.has(x.v)).map(x=>x.v),
   put=v=>{l({...r,[k]:v});o()},
-  ok=()=>{if(k==="when"){let a=from,b=to;if(a&&b&&a>b)[a,b]=[b,a];put(a||b?{from:a,to:b}:null);return}if(!pick.length)return;put(pick.length===vals.length&&!q?null:pick)},
+  ow=(a,b)=>{if(a&&b&&a>b)[a,b]=[b,a];put(a||b?{from:a,to:b}:null)},
+  ok=()=>{if(k==="when"){ow(from,to);return}if(!pick.length)return;put(pick.length===vals.length&&!q?null:pick)},
+  pk=(d,c)=>{if(c===2&&(d===from||d===to)){ow(from,to);return}if(pend&&pend!==d){sFrom(pend<d?pend:d);sTo(pend<d?d:pend);sPend("")}else{sFrom(d);sTo(d);sPend(d)}},
   tog=v=>sSel(S=>{let N=new Set(S);N.has(v)?N.delete(v):N.add(v);return N}),
   togAll=()=>sSel(S=>{let N=new Set(S);vis.forEach(x=>allOn?N.delete(x.v):N.add(x.v));return N}),
   only=v=>{put([v])},
   body=k==="when"?[
-    (0,s.jsxs)("label",{className:"mz-fp-f",children:[(0,s.jsx)("span",{children:"Day"}),(0,s.jsx)("input",{className:"inp",type:"date",value:from&&from===to?from:"",onChange:v=>{sFrom(v.target.value);sTo(v.target.value)},onKeyDown:v=>{v.key==="Enter"&&ok()}})]},"d"),
-    (0,s.jsx)("div",{className:"mz-fp-or",children:"or between"},"or"),
-    (0,s.jsxs)("div",{className:"mz-fp-2",children:[(0,s.jsxs)("label",{className:"mz-fp-f",children:[(0,s.jsx)("span",{children:"From"}),(0,s.jsx)("input",{className:"inp",type:"date",value:from,onChange:v=>sFrom(v.target.value),onKeyDown:v=>{v.key==="Enter"&&ok()}})]}),
-      (0,s.jsxs)("label",{className:"mz-fp-f",children:[(0,s.jsx)("span",{children:"To"}),(0,s.jsx)("input",{className:"inp",type:"date",value:to,onChange:v=>sTo(v.target.value),onKeyDown:v=>{v.key==="Enter"&&ok()}})]})]},"r"),
-    span.lo?(0,s.jsx)("div",{className:"mz-fp-n",children:`On file: ${MZfday(span.lo,!0)} to ${MZfday(span.hi,!0)}`},"n"):null]
+    (0,s.jsx)("div",{className:`mz-fc-sum${from||to?"":" off"}`,"aria-live":"polite",children:from||to?MZfcSay(from,to):"Pick a day, or a first and last day"},"s"),
+    (0,s.jsx)(MZFiltCal,{from,to,month:mon,setMonth:sMon,has,pick:pk},"c"),
+    (0,s.jsx)("div",{className:"mz-fp-n",children:pend?"Pick a second day for a range, or OK.":span.lo?`On file: ${MZfday(span.lo,!0)} to ${MZfday(span.hi,!0)}`:"\u00A0"},"n")]
   :[(0,s.jsx)("input",{className:"inp mz-fp-q",type:"search",placeholder:`Search ${c.t.toLowerCase()}`,value:q,autoFocus:innerWidth>640,onChange:v=>sq(v.target.value),onKeyDown:v=>{v.key==="Enter"&&ok()}},"q"),
     (0,s.jsxs)("div",{className:"mz-fp-l",children:[vis.length?(0,s.jsxs)("label",{className:"mz-fp-o mz-fp-all",children:[(0,s.jsx)("input",{type:"checkbox",checked:allOn,onChange:togAll}),(0,s.jsx)("span",{className:"mz-fp-v",children:q?"(Select all results)":"(Select all)"})]}):(0,s.jsx)("div",{className:"mz-fp-n",children:"No match."}),
       vis.map(x=>(0,s.jsxs)("label",{className:"mz-fp-o",children:[(0,s.jsx)("input",{type:"checkbox",checked:sel.has(x.v),onChange:()=>tog(x.v)}),(0,s.jsxs)("span",{className:"mz-fp-v",children:[x.v,x.sub?(0,s.jsx)("em",{children:x.sub}):null]}),(0,s.jsx)("button",{type:"button",className:"mz-fp-1",title:`Show only ${x.v}`,onClick:v=>{v.preventDefault();only(x.v)},children:"only"}),(0,s.jsx)("span",{className:"mz-fp-c",children:x.cnt})]},x.v))]},"l")];
