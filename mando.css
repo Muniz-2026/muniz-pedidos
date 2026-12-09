@@ -395,6 +395,23 @@ html[data-theme] .bars .bv{width:58%;max-width:64px}
 html[data-theme] .bar:hover .bv{filter:brightness(1.06) saturate(1.05)}
 html[data-theme] .bnum{font:600 11px var(--sans);color:var(--dim);top:-17px}
 html[data-theme] .bar .bl,html[data-theme] .dcol .bl{font:500 10.5px var(--sans);color:var(--faint);margin-top:7px}
+/* v308 · bar charts (Ud): the labels sit in their own row under the bars, on one line (the bar_labels kit of Nov 20, "Yes, build
+   v278", never shipped until now). Before, each label sat inside its bar's column: at 30 days it wrapped after its dash ("10-" over
+   "22") and took 35 of the 90 px, so no bar passed 55 px (7 to 11 fuel POs a day drew the same height), while 11-11, narrow enough
+   for one line, dropped its bar 14 px; on a phone the labels made the chart wider than its card (the last 12 days cut off). Now a
+   bar's height is its value against the busiest one over the chart's full height, every bar stands on the same line, a column may
+   be narrower than its label. .bmo = the month under the first day and each 1st (Fuel). Under 560 px wide, a chart with more than
+   16 bars keeps every other label (.minor hides) and narrows its gaps. */
+.barsw{container:mzbars/inline-size}
+.bars{margin-bottom:21px}.bars.mon{margin-bottom:36px}.bar{min-width:0}
+.bar .bl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:7px;white-space:nowrap;line-height:14px;font-variant-numeric:tabular-nums}
+html[data-theme] .bars .bar .bl{line-height:14px}
+.bar .bmo{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:23px;white-space:nowrap;font:600 10px/13px var(--sans);letter-spacing:.06em;color:var(--dim)}
+@container mzbars (max-width:560px){
+  .bars.many,html[data-theme] .bars.many{gap:2px}
+  html[data-theme] .bars.many .bv{width:72%}
+  .bars.many .bar.minor .bl{visibility:hidden}
+}
 html[data-theme] .dual{gap:8px}
 html[data-theme] .dstk{border-radius:5px 5px 2px 2px;overflow:hidden}
 html[data-theme] .split .sb{height:8px;border-radius:999px;background:var(--track)}
@@ -1143,7 +1160,8 @@ html.mz-motion .mz-num{transition:opacity .4s ease}
 html.mz-motion .mz-hold{opacity:0}
 
 /* ---------- charts draw themselves ---------- */
-html.mz-motion .bv{transform-origin:50% 100%;animation:mzGrowY .95s var(--ease-out) both;transition:height .6s var(--ease-out),filter .2s ease}
+/* v308 · backwards, not both: a held end transform kept each bar on its own GPU layer, snapped one by one (bottoms 1 px apart) */
+html.mz-motion .bv{transform-origin:50% 100%;animation:mzGrowY .95s var(--ease-out) backwards;transition:height .6s var(--ease-out),filter .2s ease}
 html.mz-motion .bar:nth-child(1) .bv{animation-delay:0.050s}
 html.mz-motion .bar:nth-child(2) .bv{animation-delay:0.072s}
 html.mz-motion .bar:nth-child(3) .bv{animation-delay:0.094s}
@@ -2941,3 +2959,21 @@ html[data-theme] .hp-tbl tr.dead{cursor:default}
 }
 /* v306 · the Haul switch has a fifth side (POs): on phones its buttons are 44 px tall and 13 px, like every tap there */
 @media (max-width:560px){html[data-theme] .sd-switch .sd-sw{min-height:44px;font-size:13px}}
+/* v308 · Command Center: every number tile with a list behind it opens that list (K with go: .mz-kgo). It looks like the Live tiles
+   (.lv-tile.lv-go: pointer, hover, the › arrow); the tile whose list is showing keeps the Activity ring (.ac-k.on) until its chip's ✕
+   or the tile itself is clicked again. On a phone its label and sub-line are 13 px and each link in the sub-line is a 44 px tap. */
+html[data-theme] .metric.mz-kgo{transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease,transform .15s ease}
+html[data-theme] .metric.mz-kgo:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] .metric.mz-kgo.mz-on,html[data-theme] .metric.mz-kgo.mz-on:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+html[data-theme] .metric.mz-kgo .lv-sub.lv-go:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:3px}
+/* the chip bar a tile leaves in rooms without column filters (MZkbar: Fleet, People, Ledger) is the Fuel filter bar's .mz-fb */
+html[data-theme] .mz-ppk>div>.mz-fb{border-bottom:0}
+@media (max-width:640px){
+  html[data-theme] .metric.mz-kgo :is(.ml,.ms){font-size:13px}
+  html[data-theme] .metric.mz-kgo .lv-sub.lv-go{display:inline-flex;align-items:center;min-height:44px}
+  html[data-theme] .mz-fb.mz-kb .mz-fb-on{margin-top:0}
+  html[data-theme] .mz-fb-c,html[data-theme] .mz-fb-x{min-height:44px}
+}
+/* v308 · HQ star on the Fleet / Live map (MZhq), ported from the Nov 11 kit */
+.leaflet-marker-icon.mz-hq{background:none;border:0}
+.mz-hq svg{display:block;width:30px;height:30px;fill:var(--amber-f);stroke:var(--bg);stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
