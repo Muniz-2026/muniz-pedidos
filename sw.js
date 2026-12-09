@@ -1,4 +1,24 @@
-/* MUÑIZ Pedidos - service worker  ·  v306
+/* MUÑIZ Pedidos - service worker  ·  v307
+     · v307: Pedidos, fixes from a test with 5 first-time users (Dec 8). CASI LISTO says inside the card that the office already
+       has the order (S####) or that there is no signal, with no notice over its buttons. ¿ERES TÚ? the first time a phone uses a
+       name or switches names. Taps in the first instant of a screen don't count. Fuel step 3: tapping the grey GENERAR PO says
+       what is missing; 0 miles warns (never blocks); a reload while REGISTRANDO… no longer makes a second PO; the fuel tapped on
+       the station card stays picked. Hauling: ← during PIDIENDO PO… and the same truck again gives the same H PO. A name typed
+       with page code shows as text. Nobody approves their own order from the phone that sent it. Catalog: what can't be bought
+       goes last and says the office orders it; chips in one order with accents; "Toca el material para agregarlo". New name
+       needs first and last name. Spanish labels (SUPERVISORES, GERENTES DE PROYECTO, + INGLÉS), "Clave incorrecta", one time
+       format, no colored dots on the fuel cards. The phone's BACK button does what the screen's ← does (it left the app).
+       After a rerun of the 5 users (Dec 9): the catalog no longer jumps under a second tap; a double tap on SÍ, YA LO MANDÉ
+       no longer opens "add to the previous order"; the same items ordered again later the same day are a new order (they were
+       dropped as a repeat); a fuel request still in the air plus SACAR OTRO no longer makes a second PO; a fuel badge picks
+       that fuel only; Hauling asks for the office PIN itself after the app was closed (the tap did nothing) and keeps the
+       same H PO across a restart; names are letters only; "1 pieza", "obra"; the cart's − at 1 offers DESHACER; nobody
+       rejects their own order either.
+       After a third run (Dec 9): a double tap no longer lands on the next screen (VER MI PEDIDO, ENTRAR, MATERIALES, the
+       office PIN pad, Hauling); closing the app at ¿ERES TÚ? asks again; MATERIALES on an office name asks for the office PIN
+       first; PEDIDO ENVIADO shows the S number and updates in place, with MIS PEDIDOS and VOLVER AL MENÚ; a fuel PO still in
+       the air after a restart shows PO PENDIENTE (same request again); fuel chips 44 px, odometer tenths dropped, "millas";
+       store list ← goes to the menu; long text wraps; Spanish wording fixes.
      · v306: Pedidos HAULING: after the yard, "¿Qué camión va?" (V-FEC, V-JCE, V-JLI, V-RLO or CAMIÓN RENTADO); the PO carries
        the truck (patch253), whose GPS gives the job: Marcelo's = the job site it unloads at next, Pilot Knob = the one it came
        from. Command Center HAUL gets a fifth side, POs: the H POs with truck, job and cost code, SET CODE (the office's code
@@ -157,7 +177,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v306";
+const CACHE = "muniz-pedidos-v307";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
