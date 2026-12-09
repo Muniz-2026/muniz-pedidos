@@ -1,5 +1,7 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · iPhone motion · v2
+   MUÑIZ PEDIDOS · iPhone motion · v3
+   v3 (v307): the burst is only for the big check of the "sent" screen. ".mzf .ck" (the check boxes of the fuel choices)
+   threw colored dots over the fuel cards on every visit to step 2 (first-time-user QA, Dec 8).
    Small touches that make the app feel alive: counters bump when they change,
    the "sent" screen gets a burst of Muñiz colors, the splash fades out.
    Never touches app logic; if anything fails, the app works exactly as before.
@@ -48,7 +50,7 @@
     }
     new MutationObserver(function () {
       for (var k = live.length - 1; k >= 0; k--) if (!live[k].el.isConnected) drop(live[k]);   /* its check left: so do its dots */
-      var els = document.querySelectorAll(".w-24.h-24.rounded-full,.mzf .ck");
+      var els = document.querySelectorAll(".w-24.h-24.rounded-full");
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         if (seen ? seen.has(el) : el.__pz) continue;

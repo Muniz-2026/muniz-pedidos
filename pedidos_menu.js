@@ -1,5 +1,14 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.19
+   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.20
+   v2.20: prueba de 5 usuarios nuevos (8 dic, v307). (1) ¿ERES TÚ? la primera vez que este teléfono usa un nombre o cuando
+          cambia a otro (Tito, 8 dic: "Yes, first use or switch only"): SÍ, SOY YO sigue como siempre; NO, REGRESAR vuelve a
+          los nombres. Con el mismo nombre de todos los días sigue siendo un toque. Los nombres de oficina ya tienen su clave.
+          (2) Un toque en el primer instante de una pantalla (la lista de nombres, el menú, ¿ERES TÚ?, el patio, el camión) no
+          cuenta: era el segundo toque de un doble toque o el dedo que ya venía. (3) El nombre escrito a mano sale como texto
+          en la cabecera del menú (con código de página adentro, corría como código). (4) HAULING: ← mientras dice PIDIENDO
+          PO… y otra vez el mismo patio y camión manda el MISMO pedido (mismo client_ref): sale el mismo PO, no otro. (5) La
+          hora del PO como en combustible: 9:52 p.m. (6) El menú de un nombre de oficina dice OFICINA junto al nombre.
+          (7) El botón ATRÁS del teléfono (o deslizar hacia atrás) hace lo mismo que la ← de la pantalla; antes sacaba del app.
    v2.19: HAULING pregunta el camión después del patio (v306, patch253): ¿QUÉ CAMIÓN? con los 4 camiones grandes y
           CAMIÓN RENTADO. El PO lleva la unidad; el servidor saca el trabajo y el código de costo del GPS de ese camión
           (Marcelo's: la obra donde descarga después; Pilot Knob: la obra de donde venía). RENTADO: la oficina lo pone.
@@ -160,7 +169,7 @@
       if (!list.length) return "";
       return '<div style="font:800 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;color:' + color + ';margin:24px 2px 8px">' + title + '</div>' +
         '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-        list.map(function (n) { return '<button data-para="' + n + '" style="min-height:56px;border-radius:12px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px -6px rgba(0,0,0,.18);background:#fff;font:800 15px/1.15 -apple-system,system-ui,sans-serif;color:#1C1C1E;padding:6px">' + n + '</button>'; }).join("") + '</div>';
+        list.map(function (n) { return '<button data-para="' + fEsc(n) + '" style="min-height:56px;border-radius:12px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 12px -6px rgba(0,0,0,.18);background:#fff;font:800 15px/1.15 -apple-system,system-ui,sans-serif;color:#1C1C1E;padding:6px">' + fEsc(n) + '</button>'; }).join("") + '</div>';
     }
     overlay.innerHTML =
       '<div style="position:fixed;inset:0;background:#F2F2F7;z-index:9997;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(14px,env(safe-area-inset-left,0px))">' +
@@ -198,6 +207,7 @@
     if (overlay || panel || cam) return;
     pend = "";                                    // v2.13: el nombre tocado ya tiene su pantalla
     dlg(true);
+    if (needYo(name)) { showYo(name); return; }   // v2.20: ¿ERES TÚ? (primera vez de este nombre en este teléfono, o cambio)
     var cw = camTruck(name);                      // v2.15: chofer con el sistema en vivo, o el nombre de práctica → su parada
     if (cw && openCam(name, cw)) return;
     if (camPractice(name)) return;                // v2.15: el nombre de práctica nunca ve el menú (nada real: ni pedido ni PO)
@@ -222,7 +232,8 @@
       '<div style="background:#fff;border-bottom:1px solid #E3E3E8;padding:6px 8px;display:flex;align-items:center;gap:8px">' +
         '<button id="mz-back" aria-label="Regresar" style="width:48px;height:48px;flex:none;border:0;border-radius:12px;background:#1C1C1E;color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center">←</button>' +
         '<div style="flex:1;min-width:0"><h1 tabindex="-1" style="margin:0;font:800 17px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#1C1C1E;outline:none">¿QUÉ VAS A HACER?</h1>' +
-        '<div style="font:600 13px/1.25 -apple-system,system-ui,sans-serif;color:#636366;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + name + '</div></div>' +
+        '<div style="font:600 13px/1.25 -apple-system,system-ui,sans-serif;color:#636366;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + fEsc(name) +
+          (isOfficeName(name) ? '<span style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#1C1C1E;color:#fff;font-weight:800;letter-spacing:.04em">OFICINA</span>' : '') + '</div></div>' +
       '</div>' +
       '<div style="padding:18px 16px;display:flex;flex-direction:column;gap:16px;flex:1 0 auto">' +
         card("mz-mat", "#C2410C", "🧱", "MATERIALES", matSubHTML(name), "ENTRAR A PEDIDOS →") +
@@ -231,6 +242,7 @@
       '</div>';
     document.body.appendChild(overlay);
     hidePills();
+    guard(overlay);                               // v2.20
     overlay.querySelector("#mz-mat").onclick = function () { if (isOfficeName(name)) { showPara(name); return; } markSeen(name); hide(); };
     overlay.querySelector("#mz-fuel").onclick = function () {
       if (isOfficeName(name)) { showFuelPara(name); return; }     // oficina: ¿para quién es el combustible?
@@ -240,6 +252,53 @@
     var hb = overlay.querySelector("#mz-haul-card"); if (hb) hb.onclick = function () { showHaul(name); };   // v2.17 · HAULING
     overlay.querySelector("#mz-back").onclick = function () { hide(); clearSeen(); appBack(); };
     camCard(name);                                // v2.15: la tarjeta CAMIÓN, solo si dsp_hello lo dice
+  }
+
+  /* ---------- v2.20 · ¿ERES TÚ? (prueba del 8 dic: 4 de 5 usuarios nuevos quedaron con el nombre de otro) ----------
+     La primera vez que este teléfono usa un nombre, o cuando cambia a otro, antes del menú: el nombre grande, SÍ, SOY YO y
+     NO, REGRESAR. El nombre confirmado se guarda (muniz_yo); con ese mismo nombre nunca se vuelve a preguntar. Un teléfono
+     que ya tenía nombre antes de v307 lo toma como confirmado (nadie que ya usa el app ve esta pantalla por la versión).
+     Sin pregunta: los nombres de oficina (su clave ya dice quién es) y el nombre de práctica (nada es real). */
+  var K_YO = "muniz_yo";
+  function yoName() { try { return upk(JSON.parse(localStorage.getItem(K_YO) || "null") || ""); } catch (e) { return ""; } }
+  function yoSave(n) { try { localStorage.setItem(K_YO, JSON.stringify(upk(n))); } catch (e) { } }
+  try { if (localStorage.getItem(K_YO) === null && who()) yoSave(who()); } catch (e) { }
+  function needYo(n) { n = upk(n); return !!n && n !== yoName() && !isOfficeName(n) && !isPracticeName(n); }
+  /* un toque en el primer instante de una pantalla nuestra no cuenta (doble toque, o el dedo que ya venía): el.mzT0 = cuándo
+     se pintó la pantalla que está ahora (show, ¿ERES TÚ?, el patio y el camión de HAULING lo ponen al pintar) */
+  function guard(el) {
+    el.mzT0 = Date.now();
+    el.addEventListener("click", function (e) { if (Date.now() - (el.mzT0 || 0) < 450) { e.preventDefault(); e.stopPropagation(); } }, true);
+  }
+  function showYo(name) {
+    overlay = document.createElement("div");
+    overlay.id = "mz-yo";
+    overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.setAttribute("aria-label", "\u00bfEres t\u00fa?");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:9990;background:#F2F2F7;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:-apple-system,system-ui,'Segoe UI',sans-serif;color:#1C1C1E;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);";
+    overlay.innerHTML =
+      '<div style="height:8px;background:repeating-linear-gradient(45deg,#1C1C1E 0 14px,#FFB800 14px 28px)"></div>' +
+      '<div style="background:#fff;border-bottom:1px solid #E3E3E8;padding:6px 8px;display:flex;align-items:center;gap:8px">' +
+        '<button id="mz-yo-back" aria-label="Regresar" style="width:48px;height:48px;flex:none;border:0;border-radius:12px;background:#1C1C1E;color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center">\u2190</button>' +
+        '<div style="flex:1;min-width:0"><h1 tabindex="-1" style="margin:0;font:800 17px/1.2 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#1C1C1E;outline:none">\u00bfERES T\u00da?</h1></div>' +
+      '</div>' +
+      '<div style="padding:22px 16px;display:flex;flex-direction:column;gap:14px;flex:1 0 auto">' +
+        '<div style="background:#fff;border:3px solid #1C1C1E;border-radius:22px;padding:22px 20px;text-align:center">' +
+          '<div style="font:800 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#636366">TOCASTE ESTE NOMBRE</div>' +
+          '<div id="mz-yo-name" style="font:900 32px/1.1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#1C1C1E;margin-top:10px;overflow-wrap:anywhere">' + fEsc(upk(name)) + '</div>' +
+          '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:10px">Tus pedidos y tus PO salen con este nombre.</div>' +
+        '</div>' +
+        '<button id="mz-yo-si" style="width:100%;min-height:64px;border-radius:14px;border:0;background:#248A3D;color:#fff;font:900 20px/1 -apple-system,system-ui,sans-serif;cursor:pointer">S\u00cd, SOY YO</button>' +
+        '<button id="mz-yo-no" style="width:100%;min-height:52px;border-radius:14px;border:2px solid #C7C7CC;background:#fff;color:#1C1C1E;font:800 16px/1 -apple-system,system-ui,sans-serif;cursor:pointer">NO, REGRESAR</button>' +
+        '<div style="font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:#636366;text-align:center">Solo se pregunta cuando este tel\u00e9fono usa un nombre por primera vez.</div>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    hidePills();
+    guard(overlay);
+    var no = function () { hide(); clearSeen(); appBack(); };
+    overlay.querySelector("#mz-yo-back").onclick = no;
+    overlay.querySelector("#mz-yo-no").onclick = no;
+    overlay.querySelector("#mz-yo-si").onclick = function () { yoSave(name); hide(); show(name); };
+    try { overlay.querySelector("h1").focus(); } catch (e) { }
   }
 
   /* ---------- v2.15 · CAMIÓN (camion.js: los cuatro camiones grandes) ----------
@@ -352,9 +411,53 @@
       var txt = (b.textContent || "").trim(), lab = (b.getAttribute("aria-label") || "").toLowerCase();
       if (txt === "←" || txt === "‹" || /atr[aá]s|regresar|volver|back/.test(lab)) { b.click(); return true; }
     }
-    try { history.back(); } catch (e) { }
+    try { if (!bkArmed()) history.back(); } catch (e) { }   // v2.20: con la entrada de ATRÁS puesta, se queda en los nombres
     return false;
   }
+
+  /* v2.20 · el botón ATRÁS del teléfono hace lo mismo que la ← que se ve arriba (prueba del 8 dic: sacaba del app a la mitad
+     de un pedido). El app no hace historial: con un toque (el teléfono solo respeta lo que se agrega después de un toque)
+     se pone UNA entrada; ATRÁS la gasta, toca la ← de la pantalla de arriba (en la foto de un material, CERRAR) y la pone
+     otra vez. Sin ← a la vista (CASI LISTO, la clave, PEDIDO ENVIADO) se queda donde está; en la lista de nombres sale del
+     app, como antes. Los links (sms:, tel:) no ponen nada. */
+  var BK = "mzAtras";
+  function bkArmed() { try { return !!(history.state && history.state[BK]); } catch (e) { return false; } }
+  function bkArm() { try { if (!bkArmed()) { var st = {}; st[BK] = 1; history.pushState(st, "", location.href); } } catch (e) { } }
+  function bkSeen(el) {                                  // ¿se ve y nada lo tapa?
+    try {
+      var r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (!r.width || !r.height || x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return false;
+      var h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h));
+    } catch (e) { return false; }
+  }
+  function bkCenter() { try { return document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2); } catch (e) { return null; } }
+  function bkFind() {
+    var bs = document.querySelectorAll("button");
+    for (var i = 0; i < bs.length; i++) { var b = bs[i], t = (b.textContent || "").trim(); if ((t === "←" || t === "‹" || t === "CERRAR") && !b.disabled && bkSeen(b)) return b; }
+    if (overlay) {                                       // nuestra ← se va con la página si bajaron: vale si su pantalla es la de arriba
+      var ob = overlay.querySelector("button[aria-label='Regresar']"), c = bkCenter();
+      if (ob && c && overlay.contains(c)) return ob;
+    }
+    return null;
+  }
+  function bkRoot() {                                    // la lista de nombres, sin nada encima
+    if (overlay || panel || cam) return false;
+    var h = document.querySelector("#root h1"), c = bkCenter();
+    if (!h || !/^MU[ÑN]IZ\.?$/.test((h.textContent || "").trim()) || !c) return false;
+    for (var e = c; e && e !== document.body; e = e.parentElement) { if (e.getAttribute && e.getAttribute("role") === "dialog") return false; try { if (getComputedStyle(e).position === "fixed") return false; } catch (x) { } }
+    return true;
+  }
+  window.addEventListener("popstate", function () {
+    if (bkArmed()) return;                               // ADELANTE (casi nunca): nada
+    var b = bkFind();
+    if (b) { bkArm(); try { b.click(); } catch (e) { } return; }      // primero la entrada: appBack() ya no se sale con history.back()
+    if (bkRoot()) { try { history.back(); } catch (e) { } return; }
+    bkArm();                                             // nada que regresar en esta pantalla: se queda
+  });
+  document.addEventListener("click", function (e) {
+    try { if (!e.isTrusted) return; var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (a && !/^#/.test(a.getAttribute("href") || "")) return; } catch (x) { }
+    bkArm();
+  }, true);
 
   /* ---------- COMBUSTIBLE dentro del app: mismo documento, mismo estilo, una sola cabecera ---------- */
   var panel = null, fuelHandle = null, hiddenPills = [], cam = null, camHandle = null;   // cam: la pantalla CAMIÓN (v2.15)
@@ -524,6 +627,19 @@
     return '<div id="mz-haul" data-scr="' + scr + '" style="position:fixed;inset:0;background:#F2F2F7;z-index:9997;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(14px,env(safe-area-inset-left,0px));font-family:-apple-system,system-ui,\'Segoe UI\',sans-serif">' + inner + '</div>';
   }
   function haulDone() { window.__mzBusy = false; if (window.__mzFlushReload) window.__mzFlushReload(); }
+  /* v2.20 · el pedido de PO que sigue en el aire (o cuya respuesta no se vio): el mismo nombre, patio y camión dentro de 10
+     minutos manda el MISMO client_ref y create_haul_po da el mismo PO (prueba del 8 dic: ← durante PIDIENDO PO… y otra vez
+     el patio sacaba un segundo H). Se olvida al enseñar el PO. sessionStorage: también aguanta que se recargue la página. */
+  var K_HAUL_PEND = "muniz_haul_pend";
+  function haulRef(name, yard, truck) {
+    var k = upk(name) + "|" + yard + "|" + (truck || ""), p = null;
+    try { p = JSON.parse(sessionStorage.getItem(K_HAUL_PEND) || "null"); } catch (e) { }
+    if (p && p.k === k && p.ref && Date.now() - p.at < 600000) return p.ref;
+    p = { k: k, ref: "H|" + upk(name) + "|" + Date.now() + "|" + Math.random().toString(36).slice(2, 8), at: Date.now() };
+    try { sessionStorage.setItem(K_HAUL_PEND, JSON.stringify(p)); } catch (e) { }
+    return p.ref;
+  }
+  function haulForget(ref) { try { var p = JSON.parse(sessionStorage.getItem(K_HAUL_PEND) || "null"); if (p && p.ref === ref) sessionStorage.removeItem(K_HAUL_PEND); } catch (e) { } }
   function showHaul(name) {
     if (!overlay) return;
     haulDone();
@@ -539,6 +655,7 @@
       }).join("") +
       '</div>');
     overlay.querySelector("#mz-haul-back").onclick = function () { hide(); show(name); };
+    overlay.mzT0 = Date.now();                       // v2.20: el primer instante no cuenta (guard)
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-haul]"), function (b) {
       b.onclick = function () { showTruck(name, b.getAttribute("data-haul")); };
     });
@@ -562,8 +679,9 @@
       }).join("") +
       '</div>');
     overlay.querySelector("#mz-haul-back").onclick = function () { showHaul(name); };
+    overlay.mzT0 = Date.now();                       // v2.20: el primer instante no cuenta (guard)
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-truck]"), function (b) {
-      b.onclick = function () { haulAsk(name, yard, b.getAttribute("data-truck"), "H|" + upk(name) + "|" + Date.now() + "|" + Math.random().toString(36).slice(2, 8)); };
+      b.onclick = function () { var tk = b.getAttribute("data-truck"); haulAsk(name, yard, tk, haulRef(name, yard, tk)); };
     });
     try { overlay.querySelector("h1").focus(); } catch (e) { }
   }
@@ -606,8 +724,9 @@
         var tj = haulTruck(j.truck);
         haulSave(name, j);
         if (!still()) { window.__mzBusy = false; return; }
+        haulForget(ref);                               // v2.20: el PO ya se ve; el siguiente pedido es otro
         var at = new Date(j.at || Date.now()), hh = at.getHours(), mm = at.getMinutes();
-        var hora = ((hh % 12) || 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " AM" : " PM");
+        var hora = ((hh % 12) || 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " a.m." : " p.m.");
         /* v2.18 · como en combustible: LISTO (o ←) no se va directo; pregunta "¿Ya lo anotaron en el ticket?" con
            SÍ, YA QUEDÓ (al menú) y VOLVER AL PO. El PO sigue en pantalla, y __mzBusy arriba, hasta SÍ, YA QUEDÓ. */
         var poHTML = function () { return '<div role="status" style="margin-top:24px;background:#fff;border:3px solid #7A4E1D;border-radius:22px;padding:22px 20px;text-align:center">' +
@@ -740,6 +859,7 @@ function openFuel(name, por) {
     var b = ev.target && ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
     var txt = (b.textContent || "").replace(/\s+/g, " ").trim().toUpperCase();
     if (!txt || NOT_NAME.test(txt) || txt.length > 40 || !NAME_RE.test(txt)) return;
+    if (Date.now() - namesAt < 450) { ev.preventDefault(); ev.stopPropagation(); return; }   // v2.20: la lista apenas salió
     tapped = txt; tappedAt = Date.now();
     pend = txt;     // v2.13: el menú sale cuando el app pone la tienda, en ese mismo cuadro (now()); con la CLAVE, después de ella
   }, true);
@@ -769,9 +889,10 @@ function openFuel(name, por) {
      acaba de salir: la ← del menú quita el menú y toca la ← del app, y por un instante la tienda de abajo sigue ahí; el
      menú no vuelve. El nombre: el tocado (pend) y si no, el guardado; justo después de la CLAVE el guardado todavía es
      el de antes (el app lo guarda después de pintar). */
-  var onStores = false;
+  var onStores = false, onNames = false, namesAt = 0;
   function now() {
     var h = document.querySelector("#root h1"), st = !!h && TITLE.test(h.textContent || "");
+    var nm = !!h && /^MU[ÑN]IZ\.?$/.test((h.textContent || "").trim()); if (nm && !onNames) namesAt = Date.now(); onNames = nm;   // v2.20
     var came = st && !onStores; onStores = st;
     if (!came || overlay || panel || cam) return;                                       // sólo la tienda que acaba de salir
     var n = pend || who();

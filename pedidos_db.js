@@ -1,5 +1,11 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · REGISTRO EN LA BASE DE DATOS (Fase 2)  ·  v2.6
+   MUÑIZ PEDIDOS · REGISTRO EN LA BASE DE DATOS (Fase 2)  ·  v2.7
+   v2.7 (v307, prueba de 5 usuarios nuevos del 8 dic): (1) con CASI LISTO abierto, "la oficina ya tiene tu pedido" y "sin
+         señal" salen DENTRO de esa tarjeta, un renglón arriba de SÍ, YA LO MANDÉ; ya no sale aviso encima de sus botones
+         (en un teléfono chico tapaba NO — ABRIR MENSAJES OTRA VEZ). (2) En PEDIDO ENVIADO la pastilla MIS PEDIDOS sube a la
+         orilla de arriba: tapaba la palomita grande. (3) Nadie aprueba su propio pedido: el APROBAR de un pedido que salió
+         de este mismo teléfono no registra ni abre Mensajes (el teléfono de la oficina sí puede). (4) Clave equivocada:
+         "Clave incorrecta", no "Nombre o PIN incorrecto" (nadie escribió un nombre).
    v2.6 (v299): el aviso es una tarjeta chica abajo (encima de la barra de abajo), ya no una franja verde arriba que tapaba
          la cabecera y la búsqueda. Se va sola, se quita deslizándola o con la ✕. El "ya lo tiene · pasa a recoger" sale
          una vez por PO (6 s) y no sale en un teléfono de oficina que entra como mayordomo.
@@ -99,11 +105,13 @@
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } if (!r.ok) throw new Error(errText(t)); return j; }); })
       .then(function (j) {
         if (j && j.ok && j.name) { try { sessionStorage.setItem("muniz_of_pin", String(pin || "")); } catch (e) { } return String(j.name); }
-        window.__mzOfPinMsg = (j && j.error) ? String(j.error) : "Nombre o PIN incorrecto";
+        window.__mzOfPinMsg = pinMsg(j && j.error);
         return "";
       })
       .catch(function (e) { var m = (e && e.message) || ""; window.__mzOfPinMsg = /fetch|network|load|abort/i.test(m) || !m ? "Sin se\u00f1al. Intenta otra vez." : /timeout|statement|function|schema|permission|jwt|pgrst|syntax|column|relation|undefined/i.test(m) ? "La oficina no contest\u00f3. Intenta otra vez." : m; return ""; });
   };
+  // v2.7: la pantalla de la clave no pide nombre: "Nombre o PIN incorrecto" (office_unlock) se dice "Clave incorrecta"
+  function pinMsg(e) { e = String(e || ""); return !e || /nombre o pin incorrecto/i.test(e) ? "Clave incorrecta. Intenta otra vez." : e; }
   // la clave se agrega al mandar (sessionStorage), nunca se guarda con la cola en localStorage
   function withPin(item) {
     var p = item.payload || {};
@@ -190,8 +198,8 @@
     var out = ls(K_OUT, []);
     var id = stage + "|" + (payload.f || "") + "|" + (payload.ts || payload.po || "") + "|" + (payload.p || "");
     if (stage !== "TICKET") {
-      if (wasSent(id)) { if (!(notify && note({ id: id, state: "dup" })) && showToast) toast(stage === "SOLICITADO" ? "\u2713 Este pedido ya est\u00e1 registrado \u2014 no se manda dos veces" : "\u2713 Ya estaba registrado", "gray", 4000); return; }
-      if (out.some(function (i) { return i.id === id; })) { if (!(notify && note({ id: id, state: "queued" })) && showToast) toast("\u23f3 Ese pedido ya va en camino", "gray", 3000); return; }   // en la cola, esperando se\u00f1al
+      if (wasSent(id)) { if (!(notify && note({ id: id, state: "dup" })) && showToast && !casiOpen()) toast(stage === "SOLICITADO" ? "\u2713 Este pedido ya est\u00e1 registrado \u2014 no se manda dos veces" : "\u2713 Ya estaba registrado", "gray", 4000); return; }
+      if (out.some(function (i) { return i.id === id; })) { if (!(notify && note({ id: id, state: "queued" })) && showToast && !casiOpen()) toast("\u23f3 Ese pedido ya va en camino", "gray", 3000); return; }   // en la cola, esperando se\u00f1al
     }
     payload.client_ref = id;                                          // para que el servidor tambi\u00e9n pueda deduplicar
     out.push({ id: id, stage: stage, payload: payload, dev: deviceId(), t: Date.now(), toast: !!showToast, ev: !!notify, tries: 0 });
@@ -202,7 +210,7 @@
   var flushing = false;
   function flush() {
     if (flushing) return; var out = ls(K_OUT, []); if (!out.length) return;
-    if (navigator.onLine === false) { var hd = {}; out.forEach(function (i) { if (i.ev && note({ id: i.id, state: "offline" })) hd[i.id] = 1; }); if (out.some(function (i) { return i.toast && !hd[i.id]; })) toast("⏳ Sin señal — el pedido se registra solo al tener señal", "amber", 4500); return; }
+    if (navigator.onLine === false) { var hd = {}; out.forEach(function (i) { if (i.ev && note({ id: i.id, state: "offline" })) hd[i.id] = 1; }); if (out.some(function (i) { return i.toast && !hd[i.id]; })) casiOr(SIN_SENAL, "amber", function () { toast("⏳ Sin señal — el pedido se registra solo al tener señal", "amber", 4500); }); return; }
     flushing = true;
     var item = out[0];
     /* si este pedido ya sali\u00f3 una vez y no supimos si lleg\u00f3 (se fue la se\u00f1al a medias), primero
@@ -211,7 +219,7 @@
     check.then(function (there) {
       if (there) {
         var cur0 = ls(K_OUT, []).filter(function (i) { return i.id !== item.id; }); lsSet(K_OUT, cur0); markSent(item.id);
-        if (!(item.ev && note({ id: item.id, state: "ok", req: "" })) && item.toast) toast("\u2713 Pedido registrado en la oficina", "green", 4000);
+        if (!(item.ev && note({ id: item.id, state: "ok", req: "" })) && item.toast && !casiLine(YA_LO_TIENE, "green")) toast("\u2713 Pedido registrado en la oficina", "green", 4000);
         flushing = false; if (cur0.length) setTimeout(flush, 50); return;
       }
       sendItem(item);
@@ -257,10 +265,10 @@
           else if (item.stage === "SOLICITADO" && row && row.note) {
             // el motor de reglas ya decidió: verde (aprobado solo), rojo (rechazado / detenido) o amarillo (lo ve el supervisor)
             var lane = row.lane || "", tone = lane === "VERDE" ? "green" : lane === "ROJO" ? "red" : "amber";
-            toast(row.note + no, tone, 8000, lane !== "VERDE" ? "./bandeja.html#mis" : null);
+            if (!casiLine(row.note + no, tone)) toast(row.note + no, tone, 8000, lane !== "VERDE" ? "./bandeja.html#mis" : null);
           }
-          else if (item.stage === "SOLICITADO") toast("✓ Pedido registrado en la oficina" + no, "green", 5000);
-          else if (item.stage === "APROBADO") toast("✓ Aprobación registrada" + no, "green", 5000);
+          else if (item.stage === "SOLICITADO") { if (!casiLine(YA_LO_TIENE + no + ". Falta que mandes el mensaje.", "green")) toast("✓ Pedido registrado en la oficina" + no, "green", 5000); }
+          else if (item.stage === "APROBADO") { if (!casiLine("\u2713 La oficina ya tiene tu aprobaci\u00f3n" + no + ". Falta que mandes el mensaje.", "green")) toast("✓ Aprobación registrada" + no, "green", 5000); }
           else if (item.stage === "TICKET") toast("✓ PO " + (row && row.po ? row.po : "") + " ligado al pedido" + no, "green", 5000);
           else if (item.stage === "RECHAZADO") toast("✓ Rechazo registrado" + no, "gray", 3500);
         }
@@ -272,7 +280,7 @@
       } else if (item.ev) note({ id: item.id, state: "retry" });
       // 5xx o sin cuerpo: se queda en la cola y se reintenta
     }).catch(function () {
-      if (!(item.ev && note({ id: item.id, state: "offline" })) && item.toast) toast("⏳ Sin señal — el pedido se registra solo al tener señal", "amber", 4500);
+      if (!(item.ev && note({ id: item.id, state: "offline" })) && item.toast) casiOr(SIN_SENAL, "amber", function () { toast("⏳ Sin señal — el pedido se registra solo al tener señal", "amber", 4500); });
     }).finally(function () {
       flushing = false;
       var left = ls(K_OUT, []);
@@ -374,6 +382,55 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(toastHide, ms || 4000);
   }
 
+  /* ---------- v2.7 (v307) · CASI LISTO: lo que pasó con el registro va DENTRO de la tarjeta ----------
+     Prueba del 8 dic (los 5 usuarios nuevos): la tarjeta decía que el texto no se ha mandado y, al mismo tiempo, un aviso
+     verde decía "Pedido registrado en la oficina" encima de NO — ABRIR MENSAJES OTRA VEZ. Ahora, con la tarjeta abierta, un
+     solo renglón arriba de SÍ, YA LO MANDÉ dice que la oficina ya lo tiene (con su número S####) y que falta el mensaje; sin
+     señal dice que la oficina lo recibe cuando vuelva. Sin la tarjeta (otra pantalla) sale el aviso de siempre. */
+  var YA_LO_TIENE = "\u2713 La oficina ya tiene tu pedido", SIN_SENAL = "\u23f3 Sin se\u00f1al: la oficina lo recibe cuando vuelva la se\u00f1al.";
+  function casiOpen() { try { return document.querySelector("#root [role=dialog][aria-label='Casi listo']"); } catch (e) { return null; } }
+  function casiLine(msg, tone) {
+    var d = casiOpen(); if (!d) return false;
+    try {
+      if (!document.getElementById("mz-casi-css")) {
+        var st = document.createElement("style"); st.id = "mz-casi-css";
+        st.textContent = "#mz-casi-ok{margin-top:18px;width:100%;max-width:20rem;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--mz-tone);" +
+          "background:rgba(255,255,255,.06);color:#fff;font:700 15px/1.35 -apple-system,system-ui,sans-serif;text-align:left;--mz-tone:var(--pz-green,#30D158)}" +
+          "#mz-casi-ok[data-tone=amber]{--mz-tone:#FFB800}#mz-casi-ok[data-tone=red]{--mz-tone:#FF453A}";
+        (document.head || document.documentElement).appendChild(st);
+      }
+      var el = d.querySelector("#mz-casi-ok");
+      if (!el) { el = document.createElement("div"); el.id = "mz-casi-ok"; el.setAttribute("role", "status"); var b = d.querySelector(":scope > button"); d.insertBefore(el, b || null); }
+      el.setAttribute("data-tone", tone || "green"); el.textContent = msg; casiSeq++;
+      return true;
+    } catch (e) { return false; }
+  }
+  /* sin señal, el registro se intenta en el mismo instante del toque, antes de que se pinte CASI LISTO: se espera la tarjeta
+     hasta 1.2 s y solo si no aparece sale el aviso de siempre. Un renglón más nuevo (casiSeq) gana: el viejo ya no se pone. */
+  var casiSeq = 0;
+  function casiOr(msg, tone, fb) {
+    var my = ++casiSeq, n = 0; if (casiLine(msg, tone)) return;
+    var iv = setInterval(function () {
+      if (my !== casiSeq) { clearInterval(iv); return; }
+      if (casiLine(msg, tone)) { clearInterval(iv); return; }
+      if (++n >= 12) { clearInterval(iv); fb(); }
+    }, 100);
+  }
+  /* v2.7 · nadie aprueba su propio pedido (prueba del 8 dic: el link de aprobar de su propio texto le abría la revisión del
+     supervisor en su teléfono y la aprobaba sin clave). Si ESTE teléfono mandó el pedido (o lo tiene en la cola), su
+     APROBAR no se registra ni abre Mensajes. El teléfono de la oficina (muniz_oficina) sí puede: pide y aprueba por otros. */
+  function selfOrder(tok) {
+    try {
+      if (officePhone() || !tok || !tok.f) return false;
+      var id = "SOLICITADO|" + tok.f + "|" + (tok.ts || "") + "|" + (PROVS[tok.p] ? tok.p : "ACE");
+      return wasSent(id) || ls(K_OUT, []).some(function (i) { return i && i.id === id; });
+    } catch (e) { return false; }
+  }
+  var SELF_MSG = "\u26d4 Este pedido sali\u00f3 de este tel\u00e9fono. Lo aprueba tu supervisor desde el suyo.";
+  function selfCheck() { try { var h = hashToken(); if (h && h.kind === "r" && selfOrder(h.tok)) toast(SELF_MSG, "red", 9000); } catch (e) { } }
+  window.addEventListener("hashchange", selfCheck);
+  setTimeout(selfCheck, 1200);
+
   /* ---------- el toque que importa ---------- */
   document.addEventListener("click", function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest("a[href^='sms:'], button") : null;
@@ -404,6 +461,7 @@
 
     var stage = STAGE[sms.kind]; if (!stage) return;
     var tok = sms.tok; tok.to = sms.to;
+    if (stage === "APROBADO" && selfOrder(tok)) { ev.preventDefault(); ev.stopPropagation(); toast(SELF_MSG, "red", 9000); return; }   // v2.7
 
     // la oficina pide a nombre de alguien: desde v1.8 el app usa su propio botón (registerPara) y aquí ya no llega
     // un link de Mensajes en ese modo. Si llegara, se registra igual y no se abre Mensajes.
@@ -419,7 +477,7 @@
   }, true);
 
   /* ---------- puerta permanente a MIS PEDIDOS (el app no tiene esta pantalla) ---------- */
-  var misBtn = null, misKey = "";
+  var misBtn = null, misKey = "", misTop = 70;
   function misPedidosButton() {
     if (document.hidden) return;   // nadie lo ve; al volver a la pantalla refreshMine lo vuelve a pintar
     try {
@@ -452,6 +510,9 @@
       var inApp = !!document.querySelector("#root [data-mz-mis]");   // el app ya lo trae en su cabecera
       var want = (/^#[rtp]=/.test(hash) || names || inApp || document.getElementById("boot")) ? "none" : "flex";
       if (misBtn.style.display !== want) misBtn.style.display = want;
+      // v2.7: en PEDIDO ENVIADO tapaba la palomita grande: ahí va a la orilla de arriba, encima de ella
+      var top = document.querySelector("#root .px-4.pt-10.text-center > .w-24.h-24.rounded-full") ? 8 : 70;
+      if (misTop !== top) { misTop = top; misBtn.style.top = "calc(env(safe-area-inset-top,0px) + " + top + "px)"; }
     } catch (e) { }
   }
   // cuántos pedidos míos siguen esperando (para el numerito). Solo lectura, por teléfono.
