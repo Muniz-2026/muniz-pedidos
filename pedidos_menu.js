@@ -1,5 +1,8 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.18
+   MUÑIZ PEDIDOS · MENÚ DESPUÉS DEL NOMBRE  ·  v2.19
+   v2.19: HAULING pregunta el camión después del patio (v306, patch253): ¿QUÉ CAMIÓN? con los 4 camiones grandes y
+          CAMIÓN RENTADO. El PO lleva la unidad; el servidor saca el trabajo y el código de costo del GPS de ese camión
+          (Marcelo's: la obra donde descarga después; Pilot Knob: la obra de donde venía). RENTADO: la oficina lo pone.
    v2.18: HAULING como combustible: después de TU PO ES, LISTO (o ←) pregunta "¿Ya lo anotaron en el ticket?":
           SÍ, YA QUEDÓ regresa al menú; VOLVER AL PO vuelve al número. v305.
    v2.17: HAULING (v304, patch252). En los nombres de config HAULING.PERFILES (hoy Tito) el menú trae una tarjeta más,
@@ -474,6 +477,17 @@
   }
   function haulPatios() { var p = haulCfg().PATIOS; return Array.isArray(p) && p.length ? p : HAUL_PATIOS; }
   function haulYard(id) { var p = haulPatios(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return { id: id, t: id, sub: "" }; }
+  /* v2.19 · los camiones de HAULING (config HAULING.CAMIONES; un config.js viejo sin la lista usa esta). id = la unidad
+     que guarda la base de datos (como en la flota); RENTADO = un camión de fuera, sin GPS nuestro. */
+  var HAUL_CAMIONES = [
+    { id: "V-FEC", t: "V-FEC", sub: "Francis Echevestre" },
+    { id: "V-JCE", t: "V-JCE", sub: "Jose de la Cerda" },
+    { id: "V-JLI", t: "V-JLI", sub: "Jose Antonio Licea" },
+    { id: "V-RLO", t: "V-RLO", sub: "Rogelio Lopez" },
+    { id: "RENTADO", t: "CAMIÓN RENTADO", sub: "No es de Muñiz: la oficina pone el trabajo" }
+  ];
+  function haulCamiones() { var p = haulCfg().CAMIONES; return Array.isArray(p) && p.length ? p : HAUL_CAMIONES; }
+  function haulTruck(id) { if (!id) return null; var p = haulCamiones(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return { id: id, t: id, sub: "" }; }
   function lastHaulPO(name) {
     try {
       var h = JSON.parse(localStorage.getItem(K_HAUL) || "[]"), n = upk(name), best = null;
@@ -490,13 +504,13 @@
     return '<span style="display:inline-block;background:#F6EFE7;border:2px solid #7A4E1D;border-radius:10px;padding:6px 10px;color:#1C1C1E">' +
       '<span style="font:800 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.06em;color:#7A4E1D">TU ÚLTIMO PO · ' + p.ago.toUpperCase() + '</span><br>' +
       '<span style="font:900 26px/1.1 ui-monospace,Menlo,Consolas,monospace">' + fEsc(p.po) + '</span>' +
-      '<span style="font:700 13px/1.2 -apple-system,system-ui,sans-serif;color:#636366"> · ' + fEsc(haulYard(p.yard).t) + '</span></span>';
+      '<span style="font:700 13px/1.2 -apple-system,system-ui,sans-serif;color:#636366"> · ' + fEsc(haulYard(p.yard).t) + (p.truck ? ' · ' + fEsc(haulTruck(p.truck).t) : '') + '</span></span>';
   }
   function haulSave(name, r) {
     try {
       var h = JSON.parse(localStorage.getItem(K_HAUL) || "[]"); if (!Array.isArray(h)) h = [];
       for (var i = 0; i < h.length; i++) if (h[i] && h[i].po === r.po) return;
-      h.push({ po: r.po, yard: r.yard, who: upk(name), ts: Date.now() }); localStorage.setItem(K_HAUL, JSON.stringify(h.slice(-20)));
+      h.push({ po: r.po, yard: r.yard, truck: r.truck || "", who: upk(name), ts: Date.now() }); localStorage.setItem(K_HAUL, JSON.stringify(h.slice(-20)));
     } catch (e) { }
   }
   function haulHead(name, title, sub) {
@@ -514,7 +528,7 @@
     if (!overlay) return;
     haulDone();
     overlay.innerHTML = haulWrap("haul/yard",
-      haulHead(name, "HAULING", "¿A qué patio va? Toca uno y sale el PO a tu nombre.") +
+      haulHead(name, "HAULING", "¿A qué patio va? Toca uno y después el camión.") +
       '<div style="display:flex;flex-direction:column;gap:14px;margin-top:20px">' +
       haulPatios().map(function (p) {
         return '<button data-haul="' + fEsc(p.id) + '" style="width:100%;min-height:96px;border-radius:18px;border:3px solid #7A4E1D;background:#fff;color:#1C1C1E;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer">' +
@@ -526,19 +540,42 @@
       '</div>');
     overlay.querySelector("#mz-haul-back").onclick = function () { hide(); show(name); };
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-haul]"), function (b) {
-      b.onclick = function () { haulAsk(name, b.getAttribute("data-haul"), "H|" + upk(name) + "|" + Date.now() + "|" + Math.random().toString(36).slice(2, 8)); };
+      b.onclick = function () { showTruck(name, b.getAttribute("data-haul")); };
     });
     try { overlay.querySelector("h1").focus(); } catch (e) { }
   }
-  function haulAsk(name, yard, ref) {
+  /* v2.19 · ¿QUÉ CAMIÓN? (haul/truck, un momento seguro para actualizar: todavía no se pide nada). Un toque pide el PO. */
+  function showTruck(name, yard) {
     if (!overlay) return;
+    haulDone();
     var y = haulYard(yard);
+    overlay.innerHTML = haulWrap("haul/truck",
+      haulHead(name, "HAULING · " + fEsc(y.t), "¿Qué camión va? El PO toma el trabajo del GPS del camión.") +
+      '<div style="display:flex;flex-direction:column;gap:12px;margin-top:20px">' +
+      haulCamiones().map(function (c) {
+        var fuera = c.id === "RENTADO", col = fuera ? "#3A3A3C" : "#7A4E1D";
+        return '<button data-truck="' + fEsc(c.id) + '" style="width:100%;min-height:76px;border-radius:16px;border:3px ' + (fuera ? "dashed #8E8E93" : "solid #7A4E1D") + ';background:#fff;color:#1C1C1E;padding:12px 16px;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer">' +
+          '<span style="flex:1;min-width:0"><span style="display:block;font:800 26px/1.05 ' + (fuera ? "-apple-system,system-ui,sans-serif" : "ui-monospace,Menlo,Consolas,monospace") + ';color:' + col + ';overflow-wrap:anywhere">' + fEsc(c.t) + '</span>' +
+          (c.sub ? '<span style="display:block;font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:4px">' + fEsc(c.sub) + '</span>' : '') + '</span>' +
+          '<span style="flex:none;background:' + col + ';color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;padding:14px 16px;border-radius:12px">PO →</span>' +
+        '</button>';
+      }).join("") +
+      '</div>');
+    overlay.querySelector("#mz-haul-back").onclick = function () { showHaul(name); };
+    Array.prototype.forEach.call(overlay.querySelectorAll("[data-truck]"), function (b) {
+      b.onclick = function () { haulAsk(name, yard, b.getAttribute("data-truck"), "H|" + upk(name) + "|" + Date.now() + "|" + Math.random().toString(36).slice(2, 8)); };
+    });
+    try { overlay.querySelector("h1").focus(); } catch (e) { }
+  }
+  function haulAsk(name, yard, truck, ref) {
+    if (!overlay) return;
+    var y = haulYard(yard), tk = haulTruck(truck);
     window.__mzBusy = true;                                // no recargar el app mientras se pide el PO
     overlay.innerHTML = haulWrap("haul/po",
-      haulHead(name, "HAULING · " + fEsc(y.t), fEsc(name)) +
+      haulHead(name, "HAULING · " + fEsc(y.t), fEsc(name) + (tk ? " · " + fEsc(tk.t) : "")) +
       '<div role="status" style="margin-top:40px;text-align:center;font:800 20px/1.3 -apple-system,system-ui,sans-serif;color:#636366">PIDIENDO PO…</div>');
     var back = function () { hide(); show(name); };
-    overlay.querySelector("#mz-haul-back").onclick = function () { haulDone(); showHaul(name); };
+    overlay.querySelector("#mz-haul-back").onclick = function () { haulDone(); showTruck(name, yard); };
     var sb = (window.MUNIZ_CONFIG || {}).SUPABASE || {}, url = String(sb.URL || "").trim().replace(/\/+$/, ""), key = String(sb.ANON_KEY || "").trim();
     var pin = ""; try { pin = sessionStorage.getItem("muniz_of_pin") || ""; } catch (e) { }
     var dev = ""; try { dev = localStorage.getItem("muniz_device_id") || ""; } catch (e) { }
@@ -548,11 +585,11 @@
     function fail(msg) {
       if (!still()) return;
       window.__mzBusy = false;
-      mine.setAttribute("data-scr", "haul/yard");
+      mine.setAttribute("data-scr", "haul/truck");
       mine.querySelector('[role="status"]').outerHTML =
         '<div role="alert" style="margin-top:28px;background:#FFF1F0;border:2px solid #D70015;border-radius:14px;padding:14px 16px;font:700 16px/1.35 -apple-system,system-ui,sans-serif;color:#1C1C1E">' + fEsc(msg) + '</div>' +
         '<button id="mz-haul-again" style="margin-top:16px;width:100%;min-height:56px;border-radius:14px;border:0;background:#7A4E1D;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">INTENTA OTRA VEZ</button>';
-      mine.querySelector("#mz-haul-again").onclick = function () { haulAsk(name, yard, ref); };
+      mine.querySelector("#mz-haul-again").onclick = function () { haulAsk(name, yard, truck, ref); };
       if (window.__mzFlushReload) window.__mzFlushReload();
     }
     if (!url || !key) { fail("No hay conexión con la base de datos. Cierra el app y ábrelo otra vez."); return; }
@@ -560,11 +597,13 @@
     fetch(url + "/rest/v1/rpc/create_haul_po", {
       method: "POST", signal: ac ? ac.signal : undefined,
       headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ payload: { name: upk(name), pin: pin, yard: yard, client_ref: ref, device_id: dev } })
+      body: JSON.stringify({ payload: { name: upk(name), pin: pin, yard: yard, truck: truck || "", client_ref: ref, device_id: dev } })
     })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } if (!r.ok) throw new Error((j && (j.message || j.hint)) || "La base de datos no lo aceptó"); return j; }); })
       .then(function (j) {
         if (!j || !j.ok || !j.po) { fail((j && j.error) || "La base de datos no lo aceptó"); return; }
+        if (!j.truck && truck) j.truck = truck;            // patch252 (sin camión todavía): el teléfono lo recuerda igual
+        var tj = haulTruck(j.truck);
         haulSave(name, j);
         if (!still()) { window.__mzBusy = false; return; }
         var at = new Date(j.at || Date.now()), hh = at.getHours(), mm = at.getMinutes();
@@ -575,6 +614,7 @@
             '<div style="font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#7A4E1D">TU PO ES</div>' +
             '<div id="mz-haul-po" style="font:900 64px/1.05 ui-monospace,Menlo,Consolas,monospace;color:#1C1C1E;margin-top:10px;letter-spacing:.02em">' + fEsc(j.po) + '</div>' +
             '<div style="font:800 20px/1.2 -apple-system,system-ui,sans-serif;color:#1C1C1E;margin-top:12px">' + fEsc(j.yard_name || y.sub || y.t) + '</div>' +
+            (tj ? '<div id="mz-haul-truck" style="font:800 17px/1.25 -apple-system,system-ui,sans-serif;color:#7A4E1D;margin-top:6px">' + fEsc(tj.t) + (tj.sub && tj.id !== "RENTADO" ? ' · ' + fEsc(tj.sub) : '') + '</div>' : '') +
             '<div style="font:600 15px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:6px">' + fEsc(upk(name)) + ' · ' + hora + '</div>' +
           '</div>' +
           '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:14px;text-align:center">Dáselo al patio para que lo escriban en el ticket.</div>' +
@@ -583,7 +623,7 @@
           return '<div role="status" style="margin-top:24px;background:#fff;border:3px solid #7A4E1D;border-radius:22px;padding:18px 20px;text-align:center">' +
               '<div style="font:800 15px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#7A4E1D">TU PO ES</div>' +
               '<div style="font:900 40px/1.1 ui-monospace,Menlo,Consolas,monospace;color:#1C1C1E;margin-top:8px">' + fEsc(j.po) + '</div>' +
-              '<div style="font:700 15px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:4px">' + fEsc(y.t) + ' \u00b7 ' + hora + '</div>' +
+              '<div style="font:700 15px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:4px">' + fEsc(y.t) + (tj ? ' \u00b7 ' + fEsc(tj.t) : '') + ' \u00b7 ' + hora + '</div>' +
             '</div>' +
             '<h2 id="mz-haul-q" style="margin:26px 0 0;font:800 26px/1.15 -apple-system,system-ui,sans-serif;color:#1C1C1E;text-align:center">\u00bfYa lo anotaron en el ticket?</h2>' +
             '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:10px;text-align:center">No hace falta sacar otro. Si lo necesitas otra vez, est\u00e1 en HAULING \u2192 TU \u00daLTIMO PO.</div>' +
