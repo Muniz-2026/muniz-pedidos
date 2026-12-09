@@ -10,6 +10,8 @@
        (v4 removed one line too many and broke the name-list and store-card styles; v5 rebuilds from v3.)
    v3: a long list (the names, the catalog) appears whole instead of rising 12 cards at a time
        (that left a hole at the top); confetti dots stay invisible until they fly.
+   Third run (Dec 9): fuel step 2 no longer pops and rings every check box (empty ones too) on each visit: only the box
+       just ticked does (.mz-pop, set by fuel.js for 3 s after the tap). An older fuel.js sets no .mz-pop: plain boxes.
    ===================================================================== */
 :root{
   --pz-bg:#F2F2F7; --pz-card:#FFFFFF; --pz-ink:#1C1C1E; --pz-ink2:#3A3A3C; --pz-dim:#6E6E73; --pz-faint:#8E8E93;
@@ -94,7 +96,7 @@ button[style*="border:3px solid"] [style*="border-radius:14px"]{border-radius:99
 @media (prefers-reduced-motion:no-preference){
   /* v5: no screen, list or bar fades or rises in; every screen is complete in the frame it opens.
      Only the success check pops and buttons give a little when pressed. */
-  .w-24.h-24.rounded-full,.mzf .ck{animation:pzPop .75s var(--pz-spring) both,pzRing 1.3s .35s ease-out 2}
+  .w-24.h-24.rounded-full,.mzf .ck.mz-pop{animation:pzPop .75s var(--pz-spring) both,pzRing 1.3s .35s ease-out 2}
   .pz-bump{animation:pzBump .55s var(--pz-ease)}
 }
 .pz-burst{position:fixed;width:9px;height:9px;border-radius:3px;pointer-events:none;opacity:0;z-index:100000;animation:pzBurst .9s cubic-bezier(.2,.7,.3,1) forwards}

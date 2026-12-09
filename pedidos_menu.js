@@ -16,6 +16,23 @@
           mismo patio y camión dentro de 10 min sigue dando el mismo PO. (10) "obra" en vez de "trabajo" (un lector literal
           leía "trabajo" como su chamba). (11) ¿ERES TÚ? dice VAS A USAR ESTE NOMBRE (no siempre se tocó) y abajo, que
           también se pregunta al cambiar de nombre.
+          Tercera vuelta (9 dic): (12) Cerrar la app en ¿ERES TÚ? sin contestar ya no confirma ese nombre. Al abrir ¿ERES TÚ?
+          queda la pregunta pendiente en el teléfono (muniz_yo_pend, el nombre); con ella puesta, el nombre guardado no se
+          toma como confirmado (eso es solo para teléfonos de antes de v307) y al abrir otra vez la app pregunta otra vez.
+          SÍ, SOY YO la quita; NO, REGRESAR la deja y quita el nombre recién agregado (window.__mzDropNewName de app.js, si
+          está). (13) HAULING: el PO grande y "¿Ya lo anotaron en el ticket?" no cuentan el toque de su primer instante (un
+          doble o triple toque en el camión saltaba el PO; uno en LISTO, la pregunta). Sigue siendo un solo PO. VOLVER AL PO
+          ahora dice NO, VOLVER AL PO. (14) Clave de HAULING: un SEGUIR vacío hasta 1.5 s después de una clave mala deja
+          "Clave incorrecta…" (antes la cambiaba por "Escribe tu clave…"); con REVISANDO… SEGUIR no hace nada.
+          (15) MATERIALES de un nombre de oficina sin la clave en esta sesión (la app se cerró y se abrió) la pide primero,
+          en la pantalla de HAULING con el título y el color de MATERIALES, y sigue a ¿PARA QUIÉN ES? como siempre. Antes
+          PEDIR PARA registraba el pedido sin aprobación. HAULING y COMBUSTIBLE no cambian. (16) window.__mzShowMenu():
+          pone el menú del nombre de ahora encima de la tienda aunque ya se haya visto (app.js: la ← de la tienda y VOLVER
+          AL MENÚ en PEDIDO ENVIADO). Contesta false y no hace nada con un chofer, el nombre de práctica, la CLAVE de oficina,
+          el combustible o CAMIÓN abiertos, sin nombre, en la lista de nombres, o cuando la ← del app la toca este archivo
+          (appBack: la ← del menú va a los nombres). (17) Cuando una pantalla nuestra se quita y deja ver el app,
+          window.__mzScrAt = la hora: app.js no cuenta los toques en #root por 450 ms (un doble toque en MATERIALES abría
+          el catálogo de ACE). Las dos listas ¿PARA QUIÉN ES? tampoco cuentan su primer instante. Los avisos dicen "la app".
    v2.19: HAULING pregunta el camión después del patio (v306, patch253): ¿QUÉ CAMIÓN? con los 4 camiones grandes y
           CAMIÓN RENTADO. El PO lleva la unidad; el servidor saca el trabajo y el código de costo del GPS de ese camión
           (Marcelo's: la obra donde descarga después; Pilot Knob: la obra de donde venía). RENTADO: la oficina lo pone.
@@ -188,6 +205,7 @@
         grid("MAYORDOMOS", "#1C1C1E", g.may) + grid("SUPERVISORES", "#0071E3", g.sup) + grid("GERENTES DE PROYECTO", "#7A4E1D", g.pm) +
         '<button id="mz-para-me" style="margin-top:22px;width:100%;min-height:48px;border-radius:12px;border:2px dashed #C7C7CC;background:transparent;font:800 13px/1 system-ui,sans-serif;color:#6E6E73">PARA LA OFICINA (a mi nombre)</button>' +
       '</div>';
+    overlay.mzT0 = Date.now();                    // v2.20 (17): el segundo toque de MATERIALES no escoge a nadie (guard)
     overlay.querySelector("#mz-para-back").onclick = function () { hide(); if (!fromApp) show(name); };   // desde la franja PARA del app: ← regresa al pedido
     overlay.querySelector("#mz-para-me").onclick = function () { setPara(""); markSeen(name); hide(); };
     Array.prototype.forEach.call(overlay.querySelectorAll("[data-para]"), function (b) {
@@ -198,7 +216,7 @@
      Aquí sólo queda la lista ¿PARA QUIÉN ES?; la franja azul PARA: … de la cabecera del app la abre con esto. */
   window.__mzOpenPara = function () {
     var n = who() || tapped; if (!n) return;
-    if (!overlay) { dlg(true); overlay = document.createElement("div"); document.body.appendChild(overlay); }
+    if (!overlay) { dlg(true); overlay = document.createElement("div"); document.body.appendChild(overlay); guard(overlay); }   // v2.20 (17)
     showPara(n, true);
   };
 
@@ -250,7 +268,10 @@
     document.body.appendChild(overlay);
     hidePills();
     guard(overlay);                               // v2.20
-    overlay.querySelector("#mz-mat").onclick = function () { if (isOfficeName(name)) { showPara(name); return; } markSeen(name); hide(); };
+    overlay.querySelector("#mz-mat").onclick = function () {
+      if (isOfficeName(name)) { if (!haulPin()) { showOfPin(name, "", "mat"); return; } showPara(name); return; }   // v2.20 (15): sin clave, primero la clave
+      markSeen(name); hide();
+    };
     overlay.querySelector("#mz-fuel").onclick = function () {
       if (isOfficeName(name)) { showFuelPara(name); return; }     // oficina: ¿para quién es el combustible?
       try { localStorage.setItem(K_FUEL_ME, JSON.stringify(name)); } catch (e) { }   // el wizard arranca en el paso 2 con el nombre puesto
@@ -260,16 +281,34 @@
     overlay.querySelector("#mz-back").onclick = function () { hide(); clearSeen(); appBack(); };
     camCard(name);                                // v2.15: la tarjeta CAMIÓN, solo si dsp_hello lo dice
   }
+  /* v2.20 (16) · app.js pide el menú del nombre de ahora, encima de la tienda (su ← y VOLVER AL MENÚ en PEDIDO ENVIADO), aunque
+     ya se haya visto en esta sesión. true = el menú está en pantalla (o antes ¿ERES TÚ?, si ese nombre no se ha confirmado);
+     false = no hizo nada y el app sigue con lo suyo: sin nombre, un chofer o el nombre de práctica (no tienen menú), con la
+     CLAVE de oficina, el combustible o CAMIÓN abiertos, en la lista de nombres, o cuando la ← del app la tocó appBack() (la
+     ← del menú, NO de ¿ERES TÚ?…: van a los nombres). El app tiene que estar en la tienda (o pasar a ella en el mismo toque):
+     en otra pantalla check() quita el menú. */
+  window.__mzShowMenu = function () {
+    try {
+      var n = who();
+      if (!n || Date.now() - backAt < 600 || panel || cam || pinOpen() || isDriver(n) || isPracticeName(n) || camTruck(n)) return false;
+      if (hasText(/Toca tu nombre/i, "h1,h2,h3,div,p")) return false;
+      if (overlay) return !!overlay.querySelector("#mz-mat, #mz-yo-si");    // ya está encima (no se llega: tapa el app)
+      show(n);
+      return !!overlay;
+    } catch (e) { return false; }
+  };
 
   /* ---------- v2.20 · ¿ERES TÚ? (prueba del 8 dic: 4 de 5 usuarios nuevos quedaron con el nombre de otro) ----------
      La primera vez que este teléfono usa un nombre, o cuando cambia a otro, antes del menú: el nombre grande, SÍ, SOY YO y
      NO, REGRESAR. El nombre confirmado se guarda (muniz_yo); con ese mismo nombre nunca se vuelve a preguntar. Un teléfono
      que ya tenía nombre antes de v307 lo toma como confirmado (nadie que ya usa el app ve esta pantalla por la versión).
      Sin pregunta: los nombres de oficina (su clave ya dice quién es) y el nombre de práctica (nada es real). */
-  var K_YO = "muniz_yo";
+  var K_YO = "muniz_yo", K_YO_PEND = "muniz_yo_pend";
   function yoName() { try { return upk(JSON.parse(localStorage.getItem(K_YO) || "null") || ""); } catch (e) { return ""; } }
-  function yoSave(n) { try { localStorage.setItem(K_YO, JSON.stringify(upk(n))); } catch (e) { } }
-  try { if (localStorage.getItem(K_YO) === null && who()) yoSave(who()); } catch (e) { }
+  function yoSave(n) { try { localStorage.setItem(K_YO, JSON.stringify(upk(n))); localStorage.removeItem(K_YO_PEND); } catch (e) { } }
+  /* tercera vuelta (12): con la pregunta pendiente (¿ERES TÚ? se abrió y nadie dijo SÍ) el nombre guardado NO se confirma
+     solo: cerrar la app en ¿ERES TÚ? confirmaba el nombre equivocado y nunca volvía a preguntar */
+  try { if (localStorage.getItem(K_YO) === null && localStorage.getItem(K_YO_PEND) === null && who()) yoSave(who()); } catch (e) { }
   function needYo(n) { n = upk(n); return !!n && n !== yoName() && !isOfficeName(n) && !isPracticeName(n); }
   /* un toque en el primer instante de una pantalla nuestra no cuenta (doble toque, o el dedo que ya venía): el.mzT0 = cuándo
      se pintó la pantalla que está ahora (show, ¿ERES TÚ?, el patio y el camión de HAULING lo ponen al pintar) */
@@ -301,7 +340,11 @@
     document.body.appendChild(overlay);
     hidePills();
     guard(overlay);
-    var no = function () { hide(); clearSeen(); appBack(); };
+    try { localStorage.setItem(K_YO_PEND, JSON.stringify(upk(name))); } catch (e) { }   // (12) pendiente hasta SÍ, SOY YO
+    var no = function () {                       // (12) la pregunta sigue pendiente: al abrir otra vez la app, pregunta otra vez
+      hide(); clearSeen(); appBack();
+      try { if (typeof window.__mzDropNewName === "function") window.__mzDropNewName(upk(name)); } catch (e) { }   // app.js: el nombre recién agregado se va
+    };
     overlay.querySelector("#mz-yo-back").onclick = no;
     overlay.querySelector("#mz-yo-no").onclick = no;
     overlay.querySelector("#mz-yo-si").onclick = function () { yoSave(name); hide(); show(name); };
@@ -335,7 +378,7 @@
     if (camApi() && openCam(name, "practice")) return true;
     if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { if (!overlay && !panel && !cam) show(name); }); return true; }
     dlg(false); clearSeen(); appBack();
-    aviso("La práctica de camión no abrió. Cierra el app y ábrelo otra vez.");
+    aviso("La práctica de camión no abrió. Cierra la app y ábrela otra vez.");
     return true;
   }
   var camWait = {};
@@ -379,7 +422,7 @@
     var C = camApi(); if (!C || cam || panel || typeof C.mountRequest !== "function") return;
     cam = camPanel("camion/pedir"); dlg(true); hidePills();
     try { camHandle = C.mountRequest(cam, { who: upk(name), office: isOfficeName(name), onClose: function () { closeCam(); } }); }
-    catch (e) { closeCam(); aviso("No abrió CAMIÓN. Cierra el app y ábrelo otra vez."); }
+    catch (e) { closeCam(); aviso("No abrió CAMIÓN. Cierra la app y ábrela otra vez."); }
   }
   function closeCam() {
     var C = camApi();
@@ -411,12 +454,19 @@
   }
 
   /* el app no crea historial al tocar un nombre: para regresar, tocamos SU flecha ← (la de la pantalla de la tienda) */
+  var backAt = 0;                                      // (16) cuándo appBack() tocó la ← del app: esa ← va a los nombres, no al menú
+  /* (17) un toque que este archivo hace en el app (su ←, CERRAR) no es el segundo toque de un doble toque: app.js no lo
+     descarta por __mzScrAt (la ← del menú quita el menú, y en ese mismo instante toca la ← del app) */
+  function rootClick(b, fresh) {
+    var s = window.__mzScrAt || 0; window.__mzScrAt = 0;
+    try { b.click(); } finally { window.__mzScrAt = fresh ? Date.now() : Math.max(s, window.__mzScrAt || 0); }
+  }
   function appBack() {
     var btns = document.querySelectorAll("button, a");
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i]; if (overlay && overlay.contains(b)) continue; if (panel && panel.contains(b)) continue; if (cam && cam.contains(b)) continue;
       var txt = (b.textContent || "").trim(), lab = (b.getAttribute("aria-label") || "").toLowerCase();
-      if (txt === "←" || txt === "‹" || /atr[aá]s|regresar|volver|back/.test(lab)) { b.click(); return true; }
+      if (txt === "←" || txt === "‹" || /atr[aá]s|regresar|volver|back/.test(lab)) { backAt = Date.now(); rootClick(b, true); return true; }
     }
     try { if (!bkArmed()) history.back(); } catch (e) { }   // v2.20: con la entrada de ATRÁS puesta, se queda en los nombres
     return false;
@@ -457,7 +507,7 @@
   window.addEventListener("popstate", function () {
     if (bkArmed()) return;                               // ADELANTE (casi nunca): nada
     var b = bkFind();
-    if (b) { bkArm(); try { b.click(); } catch (e) { } return; }      // primero la entrada: appBack() ya no se sale con history.back()
+    if (b) { bkArm(); try { rootClick(b, false); } catch (e) { } return; }      // primero la entrada: appBack() ya no se sale con history.back()
     if (bkRoot()) { try { history.back(); } catch (e) { } return; }
     bkArm();                                             // nada que regresar en esta pantalla: se queda
   });
@@ -535,6 +585,7 @@
         '<div id="mz-fpara-list"><div style="padding:28px 0;text-align:center;font:700 13px/1.3 system-ui,sans-serif;color:#6E6E73">Cargando nombres\u2026</div></div>' +
       '</div>';
     var listEl = overlay.querySelector("#mz-fpara-list"), q = overlay.querySelector("#mz-fpara-q");
+    overlay.mzT0 = Date.now();                    // v2.20 (17): el segundo toque de COMBUSTIBLE no escoge a nadie (guard)
     overlay.querySelector("#mz-fpara-back").onclick = function () { hide(); show(name); };
     overlay.querySelector("#mz-fpara-me").onclick = function () {
       try { localStorage.setItem(K_FUEL_ME, JSON.stringify(name)); } catch (e) { }
@@ -623,15 +674,15 @@
       h.push({ po: r.po, yard: r.yard, truck: r.truck || "", who: upk(name), ts: Date.now() }); localStorage.setItem(K_HAUL, JSON.stringify(h.slice(-20)));
     } catch (e) { }
   }
-  function haulHead(name, title, sub) {
+  function haulHead(name, title, sub, id) {       // id: v2.20 (15), la clave de MATERIALES usa la misma cabecera
     return '<div style="display:flex;align-items:center;gap:10px">' +
-        '<button id="mz-haul-back" aria-label="Regresar" style="width:52px;height:52px;flex:none;border-radius:14px;background:#1C1C1E;color:#fff;border:0;font:900 26px/1 system-ui;cursor:pointer">←</button>' +
+        '<button id="' + (id || "mz-haul") + '-back" aria-label="Regresar" style="width:52px;height:52px;flex:none;border-radius:14px;background:#1C1C1E;color:#fff;border:0;font:900 26px/1 system-ui;cursor:pointer">←</button>' +
         '<div style="min-width:0"><h1 tabindex="-1" style="margin:0;font:800 22px/1.1 -apple-system,system-ui,sans-serif;color:#1C1C1E;outline:none">' + title + '</h1>' +
         '<div style="font:600 13px/1.3 -apple-system,system-ui,sans-serif;color:#636366;margin-top:3px">' + sub + '</div></div>' +
       '</div>';
   }
-  function haulWrap(scr, inner) {
-    return '<div id="mz-haul" data-scr="' + scr + '" style="position:fixed;inset:0;background:#F2F2F7;z-index:9997;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(14px,env(safe-area-inset-left,0px));font-family:-apple-system,system-ui,\'Segoe UI\',sans-serif">' + inner + '</div>';
+  function haulWrap(scr, inner, id) {
+    return '<div id="' + (id || "mz-haul") + '" data-scr="' + scr + '" style="position:fixed;inset:0;background:#F2F2F7;z-index:9997;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 16px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) max(14px,env(safe-area-inset-left,0px));font-family:-apple-system,system-ui,\'Segoe UI\',sans-serif">' + inner + '</div>';
   }
   function haulDone() { window.__mzBusy = false; if (window.__mzFlushReload) window.__mzFlushReload(); }
   /* v2.20 · el pedido de PO que sigue en el aire (o cuya respuesta no se vio): el mismo nombre, patio y camión dentro de 10
@@ -649,31 +700,45 @@
   }
   function haulForget(ref) { try { var p = JSON.parse(localStorage.getItem(K_HAUL_PEND) || "null"); if (p && p.ref === ref) localStorage.removeItem(K_HAUL_PEND); } catch (e) { } }
   /* v2.20 (8) · la clave de oficina vive en la sesión (nunca en localStorage). Sin ella, HAULING la pide aquí (haul/pin:
-     para el registro de pantallas es haul/po, nada se recarga ahí) y sigue al patio. office_unlock la revisa (pedidos_db). */
+     para el registro de pantallas es haul/po, nada se recarga ahí) y sigue al patio. office_unlock la revisa (pedidos_db).
+     Tercera vuelta (15): la misma pantalla para MATERIALES de un nombre de oficina ("mat": #mz-ofpin, su título y su color),
+     que después sigue a ¿PARA QUIÉN ES? como siempre. Con la clave aceptada el app queda como después de su teclado de la
+     CLAVE (window.__OFOV: lo bloqueado se puede pedir). (14) Un SEGUIR vacío hasta 1.5 s después de una clave mala (el
+     segundo toque de un doble toque) no cambia "Clave incorrecta…"; con REVISANDO… SEGUIR no hace nada (busy). */
   function haulPin() { try { return sessionStorage.getItem("muniz_of_pin") || ""; } catch (e) { return ""; } }
-  function showHaulPin(name, msg) {
+  var OFPIN = { haul: { id: "mz-haul", scr: "haul/pin", t: "HAULING", c: "#7A4E1D" }, mat: { id: "mz-ofpin", scr: "mat/pin", t: "MATERIALES", c: "#C2410C" } };
+  function showHaulPin(name, msg) { showOfPin(name, msg, "haul"); }
+  function showOfPin(name, msg, k) {
     if (!overlay) return;
+    var o = OFPIN[k] || OFPIN.haul, id = o.id;
     haulDone();
-    overlay.innerHTML = haulWrap("haul/pin",
-      haulHead(name, "HAULING", "Pon tu clave de oficina. Se pide una vez cada que abres el app.") +
-      '<form id="mz-haul-pinf" autocomplete="off" style="margin-top:24px;display:flex;flex-direction:column;gap:12px">' +
-        '<input id="mz-haul-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Clave de oficina" style="width:100%;box-sizing:border-box;height:64px;border-radius:14px;border:3px solid #7A4E1D;background:#fff;color:#1C1C1E;text-align:center;font:900 30px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em">' +
-        '<div id="mz-haul-pinmsg" role="alert" style="min-height:20px;font:700 15px/1.35 -apple-system,system-ui,sans-serif;color:#D70015">' + fEsc(msg || "") + '</div>' +
-        '<button id="mz-haul-pinok" type="submit" style="width:100%;min-height:56px;border-radius:14px;border:0;background:#7A4E1D;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">SEGUIR</button>' +
-      '</form>');
-    overlay.querySelector("#mz-haul-back").onclick = function () { hide(); show(name); };
+    overlay.innerHTML = haulWrap(o.scr,
+      haulHead(name, o.t, "Pon tu clave de oficina. Se pide una vez cada que abres la app.", id) +
+      '<form id="' + id + '-pinf" autocomplete="off" style="margin-top:24px;display:flex;flex-direction:column;gap:12px">' +
+        '<input id="' + id + '-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Clave de oficina" style="width:100%;box-sizing:border-box;height:64px;border-radius:14px;border:3px solid ' + o.c + ';background:#fff;color:#1C1C1E;text-align:center;font:900 30px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em">' +
+        '<div id="' + id + '-pinmsg" role="alert" style="min-height:20px;font:700 15px/1.35 -apple-system,system-ui,sans-serif;color:#D70015">' + fEsc(msg || "") + '</div>' +
+        '<button id="' + id + '-pinok" type="submit" style="width:100%;min-height:56px;border-radius:14px;border:0;background:' + o.c + ';color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">SEGUIR</button>' +
+      '</form>', id);
+    overlay.querySelector("#" + id + "-back").onclick = function () { hide(); show(name); };
     overlay.mzT0 = Date.now();
-    var mine = overlay.querySelector("#mz-haul"), inp = mine.querySelector("#mz-haul-pin"), out = mine.querySelector("#mz-haul-pinmsg"), ok = mine.querySelector("#mz-haul-pinok"), busy = false;
-    mine.querySelector("#mz-haul-pinf").onsubmit = function (e) {
+    var mine = overlay.querySelector("#" + id), inp = mine.querySelector("#" + id + "-pin"), out = mine.querySelector("#" + id + "-pinmsg"), ok = mine.querySelector("#" + id + "-pinok"), busy = false;
+    var failAt = msg ? Date.now() : 0;                 // (14) cuándo se dijo "clave incorrecta"
+    mine.querySelector("#" + id + "-pinf").onsubmit = function (e) {
       try { e.preventDefault(); } catch (x) { }
-      if (busy) return;
+      if (busy) return;                                // REVISANDO…: nada
       var v = String(inp.value || "").replace(/\D/g, "");
+      if (!v && Date.now() - failAt < 1500) { try { inp.focus(); } catch (x) { } return; }   // (14) el segundo toque de un doble toque
       if (!v) { out.textContent = "Escribe tu clave de oficina."; try { inp.focus(); } catch (x) { } return; }
       busy = true; ok.disabled = true; ok.textContent = "REVISANDO\u2026"; out.textContent = "";
       var go = function (who) {
-        if (!overlay || overlay.querySelector("#mz-haul") !== mine) return;
+        if (!overlay || overlay.querySelector("#" + id) !== mine) return;
         busy = false; ok.disabled = false; ok.textContent = "SEGUIR";
-        if (who && haulPin()) { showHaul(name); return; }
+        if (who && haulPin()) {
+          if (window.__mzOfPin && isOfficeName(name)) window.__OFOV = true;   // (15) como el teclado de la CLAVE del app
+          if (k === "mat") showPara(name); else showHaul(name);
+          return;
+        }
+        failAt = Date.now();
         inp.value = ""; out.textContent = window.__mzOfPinMsg || "Clave incorrecta. Intenta otra vez."; try { inp.focus(); } catch (x) { }
       };
       if (window.__mzOfPin) window.__mzOfPin(upk(name), v).then(go, function () { go(""); });
@@ -753,7 +818,7 @@
       mine.querySelector("#mz-haul-again").onclick = function () { haulAsk(name, yard, truck, ref); };
       if (window.__mzFlushReload) window.__mzFlushReload();
     }
-    if (!url || !key) { fail("No hay conexión con la base de datos. Cierra el app y ábrelo otra vez."); return; }
+    if (!url || !key) { fail("No hay conexión con la base de datos. Cierra la app y ábrela otra vez."); return; }
     var badPin = function (m) {                         // v2.20 (8): el servidor no aceptó la clave: se pide otra vez
       if (!still() || !/clave|\bpin\b/i.test(String(m || ""))) return false;
       try { sessionStorage.removeItem("muniz_of_pin"); } catch (e) { }
@@ -794,18 +859,22 @@
             '<h2 id="mz-haul-q" style="margin:26px 0 0;font:800 26px/1.15 -apple-system,system-ui,sans-serif;color:#1C1C1E;text-align:center">\u00bfYa lo anotaron en el ticket?</h2>' +
             '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:10px;text-align:center">No hace falta sacar otro. Si lo necesitas otra vez, est\u00e1 en HAULING \u2192 TU \u00daLTIMO PO.</div>' +
             '<button id="mz-haul-yes" style="margin-top:22px;width:100%;min-height:64px;border-radius:14px;border:0;background:#248A3D;color:#fff;font:900 20px/1 -apple-system,system-ui,sans-serif;cursor:pointer">S\u00cd, YA QUED\u00d3</button>' +
-            '<button id="mz-haul-again-po" style="margin-top:10px;width:100%;min-height:52px;border-radius:14px;border:2px solid #C7C7CC;background:#fff;color:#1C1C1E;font:800 16px/1 -apple-system,system-ui,sans-serif;cursor:pointer">VOLVER AL PO</button>';
+            '<button id="mz-haul-again-po" style="margin-top:10px;width:100%;min-height:52px;border-radius:14px;border:2px solid #C7C7CC;background:#fff;color:#1C1C1E;font:800 16px/1 -apple-system,system-ui,sans-serif;cursor:pointer">NO, VOLVER AL PO</button>';
         };
         var body = document.createElement("div"); body.id = "mz-haul-body";
         var st = mine.querySelector('[role="status"]'); st.parentNode.replaceChild(body, st);
+        /* tercera vuelta (13): el PO y la pregunta no cuentan el toque de su primer instante (guard): un doble o triple toque
+           en el camión saltaba el PO grande hasta el menú, y un doble toque en LISTO saltaba la pregunta */
         var showPO = function () {
           body.innerHTML = poHTML();
+          if (overlay) overlay.mzT0 = Date.now();
           body.querySelector("#mz-haul-ok").onclick = showOK;
           overlay.querySelector("#mz-haul-back").onclick = showOK;
         };
         var showOK = function () {
           if (!still()) return;
           body.innerHTML = okHTML();
+          overlay.mzT0 = Date.now();
           body.querySelector("#mz-haul-yes").onclick = function () { haulDone(); back(); };
           body.querySelector("#mz-haul-again-po").onclick = showPO;
           overlay.querySelector("#mz-haul-back").onclick = showPO;
@@ -841,7 +910,7 @@
   }
 function openFuel(name, por) {
     if (panel) return;
-    if (!(window.MunizFuel && window.MunizFuel.mount)) { aviso("No abri\u00f3 combustible. Cierra el app y \u00e1brelo otra vez."); return; }
+    if (!(window.MunizFuel && window.MunizFuel.mount)) { aviso("No abri\u00f3 combustible. Cierra la app y \u00e1brela otra vez."); return; }
     dlg(true);
     panel = document.createElement("div");
     panel.setAttribute("role", "dialog"); panel.setAttribute("aria-modal", "true"); panel.setAttribute("aria-label", "Combustible");
@@ -873,7 +942,10 @@ function openFuel(name, por) {
       if (on) {
         if (!document.getElementById("mz-dialog-css")) { var c = document.createElement("style"); c.id = "mz-dialog-css"; c.textContent = "html.mz-dialog #root{visibility:hidden}"; document.head.appendChild(c); }
         H.classList.add("mz-dialog");
-      } else H.classList.remove("mz-dialog");
+      } else if (H.classList.contains("mz-dialog")) {
+        H.classList.remove("mz-dialog");
+        window.__mzScrAt = Date.now();         // v2.20 (17): el app se ve otra vez; app.js no cuenta sus toques por 450 ms (doble toque)
+      }
     } catch (e) { }
   }
   /* la pastilla flotante "MIS PEDIDOS" (pedidos_db.js) no debe verse encima del combustible */
