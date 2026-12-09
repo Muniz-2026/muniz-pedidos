@@ -4922,11 +4922,18 @@ function CTmatch(x,rows){var a=CTtok(x.descr),best=null;(rows||[]).forEach(funct
   var dA=only(A,B),dB=only(B,A),attr=dA.concat(dB).some(function(k){return CTATTR[k]});return{r:best.r,kind:!best.m.same||attr?"size":best.m.w>=.8?"same":"close",dA:dA.slice(0,5),dB:dB.slice(0,5)}}
 function CTbase(){return vt+"/storage/v1/object/public/catalog/"}
 function CTerr(x){var q=String(x&&x.message||x);try{q=JSON.parse(q).message||q}catch(y){}if(/catalog_items|does not exist|404/i.test(q)&&/relation|exist|404/i.test(q))return"Run parche122 first";if(/duplicate key/i.test(q))return"That vendor already has an item with this code";return q.slice(0,180)}
-var CTF={};
-function CTfotos(v,cb){if(CTF[v])return;CTF[v]="loading";fetch("./fotos_"+v.toLowerCase()+".json").then(function(r){return r.json()}).then(function(j){CTF[v]=j||{};cb&&cb()}).catch(function(){CTF[v]={}})}
-function CTthumb(r){if(!r)return"";if(r.photo_path)return(CTbase()+r.photo_path).replace(/(\.\w+)$/,"-t$1");var f=CTF[r.vendor];if(f&&typeof f==="object"&&f[r.code])return f[r.code];return r.image_url||""}
+var CTF={},CTFW=[];
+/* v308 · every room that asked while a vendor's photo file was loading hears when it is in (or failed), not only the first */
+function CTfotos(v,cb){if(CTF[v]&&CTF[v]!=="loading")return;if(cb)CTFW.push(cb);if(CTF[v])return;CTF[v]="loading";var done=function(){CTFW.splice(0).forEach(function(f){try{f()}catch(x){}})};
+  fetch("./fotos_"+v.toLowerCase()+".json").then(function(r){return r.json()}).then(function(j){CTF[v]=j&&typeof j==="object"?j:{};done()}).catch(function(){CTF[v]={};done()})}
+function CTfotoReady(){return CTVS.every(function(v){return CTF[v]&&CTF[v]!=="loading"})}
+function CTfoto(r){var f=r&&CTF[r.vendor];return f&&typeof f==="object"?f[String(r.code==null?"":r.code).trim()]||"":""}
+function CTthumb(r){if(!r)return"";if(r.photo_path)return(CTbase()+r.photo_path).replace(/(\.\w+)$/,"-t$1");return CTfoto(r)||r.image_url||""}
 function CTbig(r){if(!r)return"";if(r.photo_path)return CTbase()+r.photo_path;return CTthumb(r)}
-function CTnoPhoto(r){return!r.photo_path&&!r.legacy_photo&&!r.image_url}
+/* v308 · NO PHOTO = what the foreman's phone shows no photo for, in the phone's own order (app.js Ot): the uploaded photo
+   (photo_path) → the vendor's fotos_<vendor>.json by code → image_url → none. legacy_photo is not read: on Dec 9 it was wrong both
+   ways (the tile said 25, the phones showed 27 without a photo, and ACE Pico, which has one in fotos_ace.json, was on the list). */
+function CTnoPhoto(r){return!r.photo_path&&!CTfoto(r)&&!r.image_url}
 function CTimg(src){return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im)};im.onerror=function(){rej(new Error("That file isn't a picture the browser can read"))};im.src=src instanceof Blob?URL.createObjectURL(src):src})}
 async function CTresize(src,max){var im=await CTimg(src),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,max/Math.max(w,h,1));
   var c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
@@ -4971,7 +4978,7 @@ function CTcov(cov,ven){var vs=(ven==="ALL"?CTVS:[ven]).filter(function(v){retur
 function CTwho(e){return String(e||"").split("@")[0].replace(/[._]/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}
 function CTcsv(rows,stats,rank){rank=rank||{};var h=["vendor","code","name_es","name_en","category","category_app","search_words","price","max_qty","office_only","tag","in_app","photo","bought_2026","ordered_in_app","times_bought","last_bought","times_ordered_app","last_ordered_app","top_50","updated","updated_by"];
   var q=function(v){v=v==null?"":String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  var L=rows.map(function(r){var s=stats[r.id]||{};return[r.vendor,r.code,r.name_es,r.name_en,CTcat(r.category),r.category,r.aliases,r.price,r.max_qty,r.blocked?"yes":"",r.flag,r.active?"yes":"hidden",r.photo_path?"uploaded":r.legacy_photo?"old":r.image_url?"web link":"none",s.bought_lines||0,s.ordered_lines||0,s.times_bought!=null?s.times_bought:"",s.last_bought||"",s.times_ordered!=null?s.times_ordered:"",s.last_ordered||"",rank[r.id]||"",String(r.updated_at||"").slice(0,16).replace("T"," "),r.updated_by].map(q).join(",")});
+  var L=rows.map(function(r){var s=stats[r.id]||{};return[r.vendor,r.code,r.name_es,r.name_en,CTcat(r.category),r.category,r.aliases,r.price,r.max_qty,r.blocked?"yes":"",r.flag,r.active?"yes":"hidden",r.photo_path?"uploaded":CTfoto(r)?"old":r.image_url?"web link":CTfotoReady()?"none":"not checked",s.bought_lines||0,s.ordered_lines||0,s.times_bought!=null?s.times_bought:"",s.last_bought||"",s.times_ordered!=null?s.times_ordered:"",s.last_ordered||"",rank[r.id]||"",String(r.updated_at||"").slice(0,16).replace("T"," "),r.updated_by].map(q).join(",")});
   var b=new Blob(["\uFEFF"+[h.join(",")].concat(L).join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="Muniz_Catalog_"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
 /* v186 · products that look identical on the foreman's phone: same vendor, same Spanish name (name_es),
    ignoring capitals, accents and punctuation. CTdiff = the words only that product's vendor description has. */
@@ -5085,8 +5092,8 @@ function CTedit(p){var row=p.row,isNew=!row,tok=p.tok,all=p.all||[];
 /* the room */
 function CTroom({d:e,now:t,t:tok,onChanged:rf}){
   var V0=(0,M.useState)(function(){try{return localStorage.getItem("muniz_ct_view")||"all"}catch(x){return"all"}}),view=V0[0],setView0=V0[1];
-  var setView=function(v){try{localStorage.setItem("muniz_ct_view",v)}catch(x){}setView0(v);setLim(120)};
-  var A=(0,M.useState)("ALL"),ven=A[0],setVen=A[1],B=(0,M.useState)(""),q=B[0],setQ=B[1],C=(0,M.useState)("used"),sort=C[0],setSort=C[1],D0=(0,M.useState)(null),open=D0[0],setOpen=D0[1],E0=(0,M.useState)(0),tick=E0[1],F0=(0,M.useState)(120),lim=F0[0],setLim=F0[1],G0=(0,M.useState)(null),pick=G0[0],setPick=G0[1],H0=(0,M.useState)(""),pq=H0[0],setPq=H0[1],I0=(0,M.useState)({}),gone=I0[0],setGone=I0[1],J0=(0,M.useState)("all"),um=J0[0],setUm=J0[1],K1=(0,M.useState)(!1),cbusy=K1[0],setCbusy=K1[1];
+  var setView=function(v){try{localStorage.setItem("muniz_ct_view",v)}catch(x){}setView0(v);setLim(120);setKf(null)};
+  var A=(0,M.useState)("ALL"),ven=A[0],setVen=A[1],B=(0,M.useState)(""),q=B[0],setQ=B[1],C=(0,M.useState)("used"),sort=C[0],setSort=C[1],D0=(0,M.useState)(null),open=D0[0],setOpen=D0[1],E0=(0,M.useState)(0),tick=E0[1],F0=(0,M.useState)(120),lim=F0[0],setLim=F0[1],G0=(0,M.useState)(null),pick=G0[0],setPick=G0[1],H0=(0,M.useState)(""),pq=H0[0],setPq=H0[1],I0=(0,M.useState)({}),gone=I0[0],setGone=I0[1],J0=(0,M.useState)("all"),um=J0[0],setUm=J0[1],K1=(0,M.useState)(!1),cbusy=K1[0],setCbusy=K1[1],/* v308 · the tile whose products the list shows (NO PHOTO, NO SEARCH WORDS) */KF=(0,M.useState)(null),kf=KF[0],setKf=KF[1];
   (0,M.useEffect)(function(){CTVS.forEach(function(v){CTfotos(v,function(){tick(function(x){return x+1})})})},[]);
   var rows=e.catalog||[],stats={};(e.ctStats||[]).forEach(function(x){stats[x.item_id]=x});
   if(!Array.isArray(e.catalog))return PJh("div",{className:"room"},PJh(ve,null,"Loading the catalog\u2026"));if(!rows.length)return PJh("div",{className:"room"},PJh(ve,null,"The catalog came back empty. Reload the page in a minute."));
@@ -5094,7 +5101,12 @@ function CTroom({d:e,now:t,t:tok,onChanged:rf}){
   var nm={};act.forEach(function(r){var k=r.vendor+"|"+CTn(r.name_es);nm[k]=(nm[k]||0)+1});
   var sameN=function(r){return nm[r.vendor+"|"+CTn(r.name_es)]||0},noWords=function(r){return!String(r.aliases||"").trim()},needs=function(r){return CTnoPhoto(r)||sameN(r)>1||noWords(r)};
   var unl=(e.ctUnlisted||[]).filter(function(x){return!gone["u|"+x.vendor+"|"+x.code_key]}),dem=(e.ctDemand||[]).filter(function(x){return!gone["d|"+x.text_key]});
-  var nNo=act.filter(CTnoPhoto).length,nSame=act.filter(function(r){return sameN(r)>1}).length,nWords=act.filter(noWords).length;
+  var nNo=act.filter(CTnoPhoto).length,nSame=act.filter(function(r){return sameN(r)>1}).length,nWords=act.filter(noWords).length,fReady=CTfotoReady(),
+    KFP={nophoto:CTnoPhoto,nowords:noWords},KFL={nophoto:"No photo on the phone",nowords:"No search words"};
+  /* v308 · every tile opens what it counts: its tab, or All products filtered to it (a chip says so); all vendors, no search, so
+     the list has the tile's number. The same tile again, or the chip's ✕, shows every product. */
+  var kgo=function(k){return function(){var on=view==="all"&&kf===k;setView("all");setVen("ALL");setQ("");setKf(on?null:k);on||MZseeList(".ct-room .ct-bar")}},
+    vgo=function(vw){return function(){var on=view===vw&&!kf;setView(on?"all":vw);setVen("ALL");setQ("");setUm("all");on||MZseeList(".ct-room .ct-bar")}};
   var useN=function(r){var s=stats[r.id];if(!s)return 0;return s.times_used!=null?Number(s.times_used)||0:(Number(s.bought_lines)||0)+(Number(s.ordered_lines)||0)},
       lastU=function(r){var s=stats[r.id];if(!s)return"";var a=String(s.last_used||s.last_bought||"").slice(0,10),b=String(s.last_ordered||"").slice(0,10);return a>b?a:b},
       used=function(r){return useN(r)*1000+(r.freq||0)};
@@ -5102,7 +5114,7 @@ function CTroom({d:e,now:t,t:tok,onChanged:rf}){
   var rank={};CTVS.forEach(function(v){act.filter(function(r){return r.vendor===v&&useN(r)>0}).sort(function(x,y){return useN(y)-useN(x)||lastU(y).localeCompare(lastU(x))||x.name_es.localeCompare(y.name_es)}).slice(0,50).forEach(function(r,i){rank[r.id]=i+1})});
   var cov={};(e.ctStats||[]).forEach(function(x){var r=byId[x.item_id];if(r&&x.invoices_through&&String(x.invoices_through).slice(0,10)>(cov[r.vendor]||""))cov[r.vendor]=String(x.invoices_through).slice(0,10)});
   var qq=CTn(q).split(" ").filter(Boolean),hit=function(r){if(!qq.length)return!0;var alts=(altBy[r.id]||[]).map(function(x){return x.code}),h=" "+CTn([r.name_es,r.name_en,r.code,r.aliases,r.category,CTcat(r.category)].concat(alts).join(" "))+" ";return qq.every(function(w){var kw=CTkey(w);return h.indexOf(" "+w)>=0||kw.length>=3&&[r.code].concat(alts).some(function(c){return CTkey(c).indexOf(kw)>=0})})};
-  var list=(view==="hidden"?rows.filter(function(r){return!r.active}):act).filter(function(r){return(ven==="ALL"||r.vendor===ven)&&(view!=="fix"||needs(r))&&hit(r)});
+  var list=(view==="hidden"?rows.filter(function(r){return!r.active}):act).filter(function(r){return(ven==="ALL"||r.vendor===ven)&&(view!=="fix"||needs(r))&&(!kf||!KFP[kf]||KFP[kf](r))&&hit(r)});
   list.sort(sort==="az"?function(x,y){return x.name_es.localeCompare(y.name_es)}:sort==="recent"?function(x,y){return String(y.updated_at).localeCompare(String(x.updated_at))}:function(x,y){var rx=rank[x.id]||999,ry=rank[y.id]||999;if(rx!==ry)return rx-ry;var lx=lastU(x),ly=lastU(y);if(lx!==ly)return ly.localeCompare(lx);return useN(y)-useN(x)||x.name_es.localeCompare(y.name_es)});
   var openRow=open&&open.id?byId[open.id]:null;
   var after=function(){rf&&rf()};
@@ -5178,15 +5190,16 @@ function CTroom({d:e,now:t,t:tok,onChanged:rf}){
     (e.ctHist||[]).length?PJh("div",{className:"ct-list"},(e.ctHist||[]).slice(0,lim).map(function(x){var r=byId[x.item_id];return PJh("button",{key:x.id,className:"ct-row ct-chg",onClick:function(){r&&setOpen({id:r.id})}},
       PJh("span",{className:"ct-when mono"},CTwhen(x.at,t)),PJh("span",{className:"ct-main"},PJh("b",null,(r?r.name_es:x.code)+""),PJh("span",null,CTwho(x.by)+" \u00B7 "+(x.field==="created"?"added it":x.field==="photo_path"?"new photo":x.field.replace("name_es","name").replace("name_en","vendor description").replace("blocked","foreman access").replace("aliases","search words")+": "+(x.old_value==null?"\u2014":String(x.old_value).slice(0,60))+" \u2192 "+(x.new_value==null?"\u2014":String(x.new_value).slice(0,60))))))})):PJh(ve,null,"No changes yet."));
   else body=PJh(G,{title:(view==="fix"?"NEEDS ATTENTION":view==="hidden"?"HIDDEN FROM THE APP":"ALL PRODUCTS")+" \u00B7 "+list.length,right:PJh("div",{className:"segs"},[["used","Most bought"],["az","A\u2013Z"],["recent","Recently changed"]].map(function(o){return PJh("button",{key:o[0],className:sort===o[0]?"on":"",onClick:function(){setSort(o[0])}},o[1])}))},
+    kf&&KFP[kf]?PJh(MZkbar,{n:list.length,of:act.length,noun:"products",label:KFL[kf],clear:function(){setKf(null)}}):null,
     sort==="used"?CTcov(cov,ven):null,list.length?PJh("div",{className:"ct-list"},list.slice(0,lim).map(row),list.length>lim?PJh("button",{className:"btn ct-more",onClick:function(){setLim(lim+200)}},"Show "+Math.min(200,list.length-lim)+" more"):null):PJh(ve,{ok:view==="fix"},view==="fix"?"Nothing needs attention here.":"Nothing matches."));
   return PJh("div",{className:"room ct-room"},
     PJh("div",{className:"strip ct-kpis"},
-      PJh(K,{label:"PRODUCTS",value:act.length,sub:CTVS.map(function(v){return(CTV[v]||v)+" "+act.filter(function(r){return r.vendor===v}).length}).join(" \u00B7 ")}),
-      PJh(K,{label:"BOUGHT, NOT ORDERABLE",value:unl.length,tone:unl.length?_.red:_.green,sub:"codes on 2026 invoices"}),
-      PJh(K,{label:"COULDN'T FIND",value:dem.length,tone:dem.length?_.amber:_.green,sub:"words foremen used"}),
-      PJh(K,{label:"NO PHOTO",value:nNo,tone:nNo?_.amber:_.green,sub:"products"}),
-      PJh(K,{label:"LOOK IDENTICAL",value:nSame,tone:nSame?_.amber:_.green,sub:"share a name with another"}),
-      PJh(K,{label:"NO SEARCH WORDS",value:nWords,sub:"products"})),
+      PJh(K,{label:"PRODUCTS",value:act.length,sub:CTVS.map(function(v){return(CTV[v]||v)+" "+act.filter(function(r){return r.vendor===v}).length}).join(" \u00B7 "),go:vgo("all"),on:!1,tip:"Show every product"}),
+      PJh(K,{label:"BOUGHT, NOT ORDERABLE",value:unl.length,tone:unl.length?_.red:_.green,sub:"codes on 2026 invoices",go:vgo("unlisted"),on:view==="unlisted",tip:"Show the codes bought on 2026 invoices that foremen can't order"}),
+      PJh(K,{label:"COULDN'T FIND",value:dem.length,tone:dem.length?_.amber:_.green,sub:"words foremen used",go:vgo("demand"),on:view==="demand",tip:"Show what foremen searched for or typed and didn't find"}),
+      PJh(K,{label:"NO PHOTO",value:fReady?nNo:"\u2026",tone:!fReady?_.dim:nNo?_.amber:_.green,sub:fReady?"on the foreman's phone":"reading the photo files\u2026",go:kgo("nophoto"),on:kf==="nophoto",tip:"Show the products foremen see without a photo"}),
+      PJh(K,{label:"LOOK IDENTICAL",value:nSame,tone:nSame?_.amber:_.green,sub:"share a name with another",go:vgo("same"),on:view==="same",tip:"Show the products that share a name on the foreman's phone"}),
+      PJh(K,{label:"NO SEARCH WORDS",value:nWords,sub:"products",go:kgo("nowords"),on:kf==="nowords",tip:"Show the products with no search words"})),
     PJh("div",{className:"ct-bar"},
       PJh("div",{className:"segs ct-tabs"},tabs.map(function(o){return PJh("button",{key:o[0],className:view===o[0]?"on":"",onClick:function(){setView(o[0])}},o[1],o[2]!=null?PJh("span",{className:"ct-n"},o[2]):null)})),
       PJh("div",{className:"ct-tools"},
