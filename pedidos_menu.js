@@ -9,6 +9,13 @@
           PO… y otra vez el mismo patio y camión manda el MISMO pedido (mismo client_ref): sale el mismo PO, no otro. (5) La
           hora del PO como en combustible: 9:52 p.m. (6) El menú de un nombre de oficina dice OFICINA junto al nombre.
           (7) El botón ATRÁS del teléfono (o deslizar hacia atrás) hace lo mismo que la ← de la pantalla; antes sacaba del app.
+          Segunda vuelta (9 dic): (8) HAULING sin la clave de oficina (el app se cerró y abrió directo en la tienda): la pide
+          ahí mismo y sigue al patio. Antes fallaba con un aviso que decía "toca tu nombre", la revisión de pantalla lo
+          tomaba por la lista de nombres y quitaba todo (un toque que no hacía nada). hasText() solo lee la pantalla del
+          app (#root). (9) El pedido de PO en el aire se recuerda en localStorage: después de cerrar y abrir el app, el
+          mismo patio y camión dentro de 10 min sigue dando el mismo PO. (10) "obra" en vez de "trabajo" (un lector literal
+          leía "trabajo" como su chamba). (11) ¿ERES TÚ? dice VAS A USAR ESTE NOMBRE (no siempre se tocó) y abajo, que
+          también se pregunta al cambiar de nombre.
    v2.19: HAULING pregunta el camión después del patio (v306, patch253): ¿QUÉ CAMIÓN? con los 4 camiones grandes y
           CAMIÓN RENTADO. El PO lleva la unidad; el servidor saca el trabajo y el código de costo del GPS de ese camión
           (Marcelo's: la obra donde descarga después; Pilot Knob: la obra de donde venía). RENTADO: la oficina lo pone.
@@ -283,13 +290,13 @@
       '</div>' +
       '<div style="padding:22px 16px;display:flex;flex-direction:column;gap:14px;flex:1 0 auto">' +
         '<div style="background:#fff;border:3px solid #1C1C1E;border-radius:22px;padding:22px 20px;text-align:center">' +
-          '<div style="font:800 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#636366">TOCASTE ESTE NOMBRE</div>' +
+          '<div style="font:800 13px/1 -apple-system,system-ui,sans-serif;letter-spacing:.08em;color:#636366">VAS A USAR ESTE NOMBRE</div>' +
           '<div id="mz-yo-name" style="font:900 32px/1.1 -apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#1C1C1E;margin-top:10px;overflow-wrap:anywhere">' + fEsc(upk(name)) + '</div>' +
           '<div style="font:600 15px/1.35 -apple-system,system-ui,sans-serif;color:#3A3A3C;margin-top:10px">Tus pedidos y tus PO salen con este nombre.</div>' +
         '</div>' +
         '<button id="mz-yo-si" style="width:100%;min-height:64px;border-radius:14px;border:0;background:#248A3D;color:#fff;font:900 20px/1 -apple-system,system-ui,sans-serif;cursor:pointer">S\u00cd, SOY YO</button>' +
         '<button id="mz-yo-no" style="width:100%;min-height:52px;border-radius:14px;border:2px solid #C7C7CC;background:#fff;color:#1C1C1E;font:800 16px/1 -apple-system,system-ui,sans-serif;cursor:pointer">NO, REGRESAR</button>' +
-        '<div style="font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:#636366;text-align:center">Solo se pregunta cuando este tel\u00e9fono usa un nombre por primera vez.</div>' +
+        '<div style="font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:#636366;text-align:center">Solo se pregunta la primera vez que usas un nombre en este tel\u00e9fono, o si cambias de nombre.</div>' +
       '</div>';
     document.body.appendChild(overlay);
     hidePills();
@@ -587,7 +594,7 @@
     { id: "V-JCE", t: "V-JCE", sub: "Jose de la Cerda" },
     { id: "V-JLI", t: "V-JLI", sub: "Jose Antonio Licea" },
     { id: "V-RLO", t: "V-RLO", sub: "Rogelio Lopez" },
-    { id: "RENTADO", t: "CAMIÓN RENTADO", sub: "No es de Muñiz: la oficina pone el trabajo" }
+    { id: "RENTADO", t: "CAMIÓN RENTADO", sub: "No es de Muñiz: la oficina pone la obra" }
   ];
   function haulCamiones() { var p = haulCfg().CAMIONES; return Array.isArray(p) && p.length ? p : HAUL_CAMIONES; }
   function haulTruck(id) { if (!id) return null; var p = haulCamiones(); for (var i = 0; i < p.length; i++) if (p[i].id === id) return p[i]; return { id: id, t: id, sub: "" }; }
@@ -629,19 +636,54 @@
   function haulDone() { window.__mzBusy = false; if (window.__mzFlushReload) window.__mzFlushReload(); }
   /* v2.20 · el pedido de PO que sigue en el aire (o cuya respuesta no se vio): el mismo nombre, patio y camión dentro de 10
      minutos manda el MISMO client_ref y create_haul_po da el mismo PO (prueba del 8 dic: ← durante PIDIENDO PO… y otra vez
-     el patio sacaba un segundo H). Se olvida al enseñar el PO. sessionStorage: también aguanta que se recargue la página. */
+     el patio sacaba un segundo H). Se olvida al enseñar el PO. localStorage (segunda vuelta, 9 dic): también aguanta que
+     se cierre el app; con sessionStorage, cerrar y abrir daba un segundo H. */
   var K_HAUL_PEND = "muniz_haul_pend";
   function haulRef(name, yard, truck) {
     var k = upk(name) + "|" + yard + "|" + (truck || ""), p = null;
-    try { p = JSON.parse(sessionStorage.getItem(K_HAUL_PEND) || "null"); } catch (e) { }
+    try { p = JSON.parse(localStorage.getItem(K_HAUL_PEND) || "null"); } catch (e) { }
     if (p && p.k === k && p.ref && Date.now() - p.at < 600000) return p.ref;
     p = { k: k, ref: "H|" + upk(name) + "|" + Date.now() + "|" + Math.random().toString(36).slice(2, 8), at: Date.now() };
-    try { sessionStorage.setItem(K_HAUL_PEND, JSON.stringify(p)); } catch (e) { }
+    try { localStorage.setItem(K_HAUL_PEND, JSON.stringify(p)); } catch (e) { }
     return p.ref;
   }
-  function haulForget(ref) { try { var p = JSON.parse(sessionStorage.getItem(K_HAUL_PEND) || "null"); if (p && p.ref === ref) sessionStorage.removeItem(K_HAUL_PEND); } catch (e) { } }
+  function haulForget(ref) { try { var p = JSON.parse(localStorage.getItem(K_HAUL_PEND) || "null"); if (p && p.ref === ref) localStorage.removeItem(K_HAUL_PEND); } catch (e) { } }
+  /* v2.20 (8) · la clave de oficina vive en la sesión (nunca en localStorage). Sin ella, HAULING la pide aquí (haul/pin:
+     para el registro de pantallas es haul/po, nada se recarga ahí) y sigue al patio. office_unlock la revisa (pedidos_db). */
+  function haulPin() { try { return sessionStorage.getItem("muniz_of_pin") || ""; } catch (e) { return ""; } }
+  function showHaulPin(name, msg) {
+    if (!overlay) return;
+    haulDone();
+    overlay.innerHTML = haulWrap("haul/pin",
+      haulHead(name, "HAULING", "Pon tu clave de oficina. Se pide una vez cada que abres el app.") +
+      '<form id="mz-haul-pinf" autocomplete="off" style="margin-top:24px;display:flex;flex-direction:column;gap:12px">' +
+        '<input id="mz-haul-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" aria-label="Clave de oficina" style="width:100%;box-sizing:border-box;height:64px;border-radius:14px;border:3px solid #7A4E1D;background:#fff;color:#1C1C1E;text-align:center;font:900 30px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em">' +
+        '<div id="mz-haul-pinmsg" role="alert" style="min-height:20px;font:700 15px/1.35 -apple-system,system-ui,sans-serif;color:#D70015">' + fEsc(msg || "") + '</div>' +
+        '<button id="mz-haul-pinok" type="submit" style="width:100%;min-height:56px;border-radius:14px;border:0;background:#7A4E1D;color:#fff;font:800 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer">SEGUIR</button>' +
+      '</form>');
+    overlay.querySelector("#mz-haul-back").onclick = function () { hide(); show(name); };
+    overlay.mzT0 = Date.now();
+    var mine = overlay.querySelector("#mz-haul"), inp = mine.querySelector("#mz-haul-pin"), out = mine.querySelector("#mz-haul-pinmsg"), ok = mine.querySelector("#mz-haul-pinok"), busy = false;
+    mine.querySelector("#mz-haul-pinf").onsubmit = function (e) {
+      try { e.preventDefault(); } catch (x) { }
+      if (busy) return;
+      var v = String(inp.value || "").replace(/\D/g, "");
+      if (!v) { out.textContent = "Escribe tu clave de oficina."; try { inp.focus(); } catch (x) { } return; }
+      busy = true; ok.disabled = true; ok.textContent = "REVISANDO\u2026"; out.textContent = "";
+      var go = function (who) {
+        if (!overlay || overlay.querySelector("#mz-haul") !== mine) return;
+        busy = false; ok.disabled = false; ok.textContent = "SEGUIR";
+        if (who && haulPin()) { showHaul(name); return; }
+        inp.value = ""; out.textContent = window.__mzOfPinMsg || "Clave incorrecta. Intenta otra vez."; try { inp.focus(); } catch (x) { }
+      };
+      if (window.__mzOfPin) window.__mzOfPin(upk(name), v).then(go, function () { go(""); });
+      else { try { sessionStorage.setItem("muniz_of_pin", v); } catch (x) { } go("ok"); }   // pedidos_db.js viejo: el servidor la revisa al pedir el PO
+    };
+    try { inp.focus(); } catch (e) { }
+  }
   function showHaul(name) {
     if (!overlay) return;
+    if (!haulPin()) { showHaulPin(name); return; }     // v2.20 (8)
     haulDone();
     overlay.innerHTML = haulWrap("haul/yard",
       haulHead(name, "HAULING", "¿A qué patio va? Toca uno y después el camión.") +
@@ -667,7 +709,7 @@
     haulDone();
     var y = haulYard(yard);
     overlay.innerHTML = haulWrap("haul/truck",
-      haulHead(name, "HAULING · " + fEsc(y.t), "¿Qué camión va? El PO toma el trabajo del GPS del camión.") +
+      haulHead(name, "HAULING · " + fEsc(y.t), "¿Qué camión va? El PO toma la obra del GPS del camión.") +
       '<div style="display:flex;flex-direction:column;gap:12px;margin-top:20px">' +
       haulCamiones().map(function (c) {
         var fuera = c.id === "RENTADO", col = fuera ? "#3A3A3C" : "#7A4E1D";
@@ -687,6 +729,7 @@
   }
   function haulAsk(name, yard, truck, ref) {
     if (!overlay) return;
+    if (!haulPin()) { showHaulPin(name); return; }     // v2.20 (8)
     var y = haulYard(yard), tk = haulTruck(truck);
     window.__mzBusy = true;                                // no recargar el app mientras se pide el PO
     overlay.innerHTML = haulWrap("haul/po",
@@ -711,7 +754,11 @@
       if (window.__mzFlushReload) window.__mzFlushReload();
     }
     if (!url || !key) { fail("No hay conexión con la base de datos. Cierra el app y ábrelo otra vez."); return; }
-    if (!pin) { fail("Falta tu clave de oficina: regresa a los nombres, toca tu nombre y pon tu clave."); return; }
+    var badPin = function (m) {                         // v2.20 (8): el servidor no aceptó la clave: se pide otra vez
+      if (!still() || !/clave|\bpin\b/i.test(String(m || ""))) return false;
+      try { sessionStorage.removeItem("muniz_of_pin"); } catch (e) { }
+      showHaulPin(name, "Clave incorrecta. Pon tu clave de oficina otra vez."); return true;
+    };
     fetch(url + "/rest/v1/rpc/create_haul_po", {
       method: "POST", signal: ac ? ac.signal : undefined,
       headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" },
@@ -719,7 +766,7 @@
     })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } if (!r.ok) throw new Error((j && (j.message || j.hint)) || "La base de datos no lo aceptó"); return j; }); })
       .then(function (j) {
-        if (!j || !j.ok || !j.po) { fail((j && j.error) || "La base de datos no lo aceptó"); return; }
+        if (!j || !j.ok || !j.po) { if (!badPin(j && j.error)) fail((j && j.error) || "La base de datos no lo aceptó"); return; }
         if (!j.truck && truck) j.truck = truck;            // patch252 (sin camión todavía): el teléfono lo recuerda igual
         var tj = haulTruck(j.truck);
         haulSave(name, j);
@@ -768,6 +815,7 @@
       })
       .catch(function (e) {
         var m = (e && e.message) || "";
+        if (badPin(m)) return;
         fail(/fetch|network|load|abort|failed/i.test(m) || !m ? "Sin señal. Intenta otra vez: sale el mismo PO, no uno nuevo." : m);
       });
   }
@@ -865,8 +913,8 @@ function openFuel(name, por) {
   }, true);
 
   /* ---------- ¿en qué pantalla está el app? ---------- */
-  function hasText(re, sel) {
-    var els = document.querySelectorAll(sel);
+  function hasText(re, sel) {                         // v2.20 (8): solo la pantalla del app (#root), nunca lo nuestro encima
+    var els = (document.getElementById("root") || document).querySelectorAll(sel);
     for (var i = 0; i < els.length; i++) { if (els[i].children.length === 0 && re.test(els[i].textContent || "")) return true; }
     return false;
   }

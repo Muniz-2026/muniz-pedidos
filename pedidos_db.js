@@ -5,7 +5,10 @@
          (en un teléfono chico tapaba NO — ABRIR MENSAJES OTRA VEZ). (2) En PEDIDO ENVIADO la pastilla MIS PEDIDOS sube a la
          orilla de arriba: tapaba la palomita grande. (3) Nadie aprueba su propio pedido: el APROBAR de un pedido que salió
          de este mismo teléfono no registra ni abre Mensajes (el teléfono de la oficina sí puede). (4) Clave equivocada:
-         "Clave incorrecta", no "Nombre o PIN incorrecto" (nadie escribió un nombre).
+         "Clave incorrecta", no "Nombre o PIN incorrecto" (nadie escribió un nombre). (5) Segunda vuelta (9 dic): "ya está
+         registrado" y "ya va en camino" también esperan la tarjeta CASI LISTO (el toque de MANDAR llega antes de que se
+         pinte) y salen como su renglón; si la tarjeta ya tiene renglón (con el S####) se queda ese. (6) RECHAZAR de un
+         pedido que salió de este teléfono tampoco se registra (como APROBAR).
    v2.6 (v299): el aviso es una tarjeta chica abajo (encima de la barra de abajo), ya no una franja verde arriba que tapaba
          la cabecera y la búsqueda. Se va sola, se quita deslizándola o con la ✕. El "ya lo tiene · pasa a recoger" sale
          una vez por PO (6 s) y no sale en un teléfono de oficina que entra como mayordomo.
@@ -198,8 +201,8 @@
     var out = ls(K_OUT, []);
     var id = stage + "|" + (payload.f || "") + "|" + (payload.ts || payload.po || "") + "|" + (payload.p || "");
     if (stage !== "TICKET") {
-      if (wasSent(id)) { if (!(notify && note({ id: id, state: "dup" })) && showToast && !casiOpen()) toast(stage === "SOLICITADO" ? "\u2713 Este pedido ya est\u00e1 registrado \u2014 no se manda dos veces" : "\u2713 Ya estaba registrado", "gray", 4000); return; }
-      if (out.some(function (i) { return i.id === id; })) { if (!(notify && note({ id: id, state: "queued" })) && showToast && !casiOpen()) toast("\u23f3 Ese pedido ya va en camino", "gray", 3000); return; }   // en la cola, esperando se\u00f1al
+      if (wasSent(id)) { if (!(notify && note({ id: id, state: "dup" })) && showToast) casiKeep(stage === "APROBADO" ? "\u2713 La oficina ya tiene tu aprobaci\u00f3n. Falta que mandes el mensaje." : YA_LO_TIENE + ". Falta que mandes el mensaje.", "green", function () { toast(stage === "SOLICITADO" ? "\u2713 Este pedido ya est\u00e1 registrado \u2014 no se manda dos veces" : "\u2713 Ya estaba registrado", "gray", 4000); }); return; }
+      if (out.some(function (i) { return i.id === id; })) { if (!(notify && note({ id: id, state: "queued" })) && showToast) casiKeep("\u23f3 Tu pedido ya va en camino a la oficina.", "amber", function () { toast("\u23f3 Ese pedido ya va en camino", "gray", 3000); }); return; }   // en la cola, esperando se\u00f1al
     }
     payload.client_ref = id;                                          // para que el servidor tambi\u00e9n pueda deduplicar
     out.push({ id: id, stage: stage, payload: payload, dev: deviceId(), t: Date.now(), toast: !!showToast, ev: !!notify, tries: 0 });
@@ -408,6 +411,8 @@
   /* sin señal, el registro se intenta en el mismo instante del toque, antes de que se pinte CASI LISTO: se espera la tarjeta
      hasta 1.2 s y solo si no aparece sale el aviso de siempre. Un renglón más nuevo (casiSeq) gana: el viejo ya no se pone. */
   var casiSeq = 0;
+  /* v2.7 (5): un pedido repetido o en la cola: si la tarjeta ya tiene su renglón (con el S####), ese se queda */
+  function casiKeep(msg, tone, fb) { var d = casiOpen(); if (d && d.querySelector("#mz-casi-ok")) return; casiOr(msg, tone, fb); }
   function casiOr(msg, tone, fb) {
     var my = ++casiSeq, n = 0; if (casiLine(msg, tone)) return;
     var iv = setInterval(function () {
@@ -426,7 +431,7 @@
       return wasSent(id) || ls(K_OUT, []).some(function (i) { return i && i.id === id; });
     } catch (e) { return false; }
   }
-  var SELF_MSG = "\u26d4 Este pedido sali\u00f3 de este tel\u00e9fono. Lo aprueba tu supervisor desde el suyo.";
+  var SELF_MSG = "\u26d4 Este pedido sali\u00f3 de este tel\u00e9fono. Lo aprueba o lo rechaza tu supervisor desde su tel\u00e9fono.";
   function selfCheck() { try { var h = hashToken(); if (h && h.kind === "r" && selfOrder(h.tok)) toast(SELF_MSG, "red", 9000); } catch (e) { } }
   window.addEventListener("hashchange", selfCheck);
   setTimeout(selfCheck, 1200);
@@ -454,6 +459,7 @@
     // RECHAZAR: el link va al mayordomo sin código; el pedido es el que está abierto en la pantalla (#r=)
     if (!sms.tok && /RECHAZ/.test(txt + " " + sms.body)) {
       var h = hashToken();
+      if (h && h.kind === "r" && selfOrder(h.tok)) { ev.preventDefault(); ev.stopPropagation(); toast(SELF_MSG, "red", 9000); return; }   // v2.7 (6)
       if (h && h.kind === "r" && h.tok && h.tok.f) enqueue("RECHAZADO", { f: h.tok.f, ts: h.tok.ts, p: h.tok.p, j: h.tok.j, s: whoAmI() || null }, true);
       return;
     }

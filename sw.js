@@ -8,6 +8,12 @@
        goes last and says the office orders it; chips in one order with accents; "Toca el material para agregarlo". New name
        needs first and last name. Spanish labels (SUPERVISORES, GERENTES DE PROYECTO, + INGLÉS), "Clave incorrecta", one time
        format, no colored dots on the fuel cards. The phone's BACK button does what the screen's ← does (it left the app).
+       After a rerun of the 5 users (Dec 9): the catalog no longer jumps under a second tap; a double tap on SÍ, YA LO MANDÉ
+       no longer opens "add to the previous order"; the same items ordered again later the same day are a new order (they were
+       dropped as a repeat); a fuel request still in the air plus SACAR OTRO no longer makes a second PO; a fuel badge picks
+       that fuel only; Hauling asks for the office PIN itself after the app was closed (the tap did nothing) and keeps the
+       same H PO across a restart; names are letters only; "1 pieza", "obra"; the cart's − at 1 offers DESHACER; nobody
+       rejects their own order either.
      · v306: Pedidos HAULING: after the yard, "¿Qué camión va?" (V-FEC, V-JCE, V-JLI, V-RLO or CAMIÓN RENTADO); the PO carries
        the truck (patch253), whose GPS gives the job: Marcelo's = the job site it unloads at next, Pilot Knob = the one it came
        from. Command Center HAUL gets a fifth side, POs: the H POs with truck, job and cost code, SET CODE (the office's code

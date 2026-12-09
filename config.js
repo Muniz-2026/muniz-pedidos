@@ -41,8 +41,9 @@ window.MUNIZ_CONFIG = {
      sale un PO H####. El PO lo pide la clave de oficina (create_haul_po).
      PATIOS: id = lo que guarda la base de datos (MARCELOS o PILOTKNOB), t = el
      boton, sub = el nombre. CAMIONES (v306): id = la unidad como en la flota
-     (el servidor saca el trabajo del GPS de ese camion), sub = el chofer.
-     RENTADO = un camion de fuera, sin GPS nuestro: la oficina pone el trabajo. */
+     (el servidor saca la obra del GPS de ese camion), sub = el chofer.
+     RENTADO = un camion de fuera, sin GPS nuestro: la oficina pone la obra.
+     v307: "obra", no "trabajo" (un lector literal leia "trabajo" como su chamba). */
   HAULING: {
     PERFILES: ["TITO CUETO"],
     PATIOS: [
@@ -54,7 +55,7 @@ window.MUNIZ_CONFIG = {
       { id: "V-JCE",   t: "V-JCE",          sub: "Jose de la Cerda" },
       { id: "V-JLI",   t: "V-JLI",          sub: "Jose Antonio Licea" },
       { id: "V-RLO",   t: "V-RLO",          sub: "Rogelio Lopez" },
-      { id: "RENTADO", t: "CAMIÓN RENTADO", sub: "No es de Muñiz: la oficina pone el trabajo" },
+      { id: "RENTADO", t: "CAMIÓN RENTADO", sub: "No es de Muñiz: la oficina pone la obra" },
     ],
   },
 
