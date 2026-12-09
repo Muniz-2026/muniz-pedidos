@@ -1,6 +1,9 @@
 /* =====================================================================
-   MUÑIZ · ACTIVIDAD EN VIVO  ·  mz_track.js  ·  v1.6
-   v1.6 (v306): HAULING tiene una pantalla más, ¿QUÉ CAMIÓN? (haul/truck), entre el patio y el PO. updater.js recarga
+   MUÑIZ · ACTIVIDAD EN VIVO  ·  mz_track.js  ·  v1.7
+   v1.7 (v307): MATERIALES de un nombre de oficina sin la clave en esta sesión la pide en su propia pantalla
+         (pedidos_menu.js 2.20, #mz-ofpin): se llama mat/pin. No está en SAFE de updater.js: no se recarga a la mitad de
+         la clave (antes de esto la pantalla se veía como la tienda de abajo, que sí es segura).
+   v1.6 (v306):HAULING tiene una pantalla más, ¿QUÉ CAMIÓN? (haul/truck), entre el patio y el PO. updater.js recarga
          ahí también (todavía no se pide nada).
    v1.5 (v304): la pantalla HAULING (pedidos_menu.js 2.17, #mz-haul) se llama haul/yard (escoger el patio) o haul/po
          (pidiendo el PO o el número en pantalla). updater.js recarga en haul/yard, nunca en haul/po.
@@ -108,6 +111,7 @@
       if (cam) { var cs = cam.getAttribute("data-scr") || ""; return /^camion\/(parada|pedir)$/.test(cs) ? cs : "camion/pedir"; }
       var hl = d.getElementById("mz-haul");            // v1.5: HAULING (encima del menú)
       if (hl) { var hs = hl.getAttribute("data-scr") || ""; return hs === "haul/yard" || hs === "haul/truck" ? hs : "haul/po"; }   // v1.6: haul/truck
+      if (d.getElementById("mz-ofpin")) return "mat/pin";   // v1.7: la clave de oficina antes de MATERIALES
       if (d.getElementById("mz-fpara-q")) return "fuel/para";
       if (d.getElementById("mz-para-back")) return "para";
       if (d.getElementById("mz-mat")) return "menu";

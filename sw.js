@@ -18,6 +18,11 @@
        that fuel only; Hauling asks for the office PIN itself after the app was closed (the tap did nothing) and keeps the
        same H PO across a restart; names are letters only; "1 pieza", "obra"; the cart's − at 1 offers DESHACER; nobody
        rejects their own order either.
+       After a third run (Dec 9): a double tap no longer lands on the next screen (VER MI PEDIDO, ENTRAR, MATERIALES, the
+       office PIN pad, Hauling); closing the app at ¿ERES TÚ? asks again; MATERIALES on an office name asks for the office PIN
+       first; PEDIDO ENVIADO shows the S number and updates in place, with MIS PEDIDOS and VOLVER AL MENÚ; a fuel PO still in
+       the air after a restart shows PO PENDIENTE (same request again); fuel chips 44 px, odometer tenths dropped, "millas";
+       store list ← goes to the menu; long text wraps; Spanish wording fixes.
      · v306: Pedidos HAULING: after the yard, "¿Qué camión va?" (V-FEC, V-JCE, V-JLI, V-RLO or CAMIÓN RENTADO); the PO carries
        the truck (patch253), whose GPS gives the job: Marcelo's = the job site it unloads at next, Pilot Knob = the one it came
        from. Command Center HAUL gets a fifth side, POs: the H POs with truck, job and cost code, SET CODE (the office's code
