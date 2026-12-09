@@ -1868,6 +1868,15 @@ html[data-theme] .mz-mapf{background:var(--pop-glass2);border:0;border-radius:99
   text-transform:none;color:var(--ink2);padding:5px 5px 5px 12px}
 html[data-theme] .mz-mapf-t b{color:var(--ink);font-weight:650}
 html[data-theme] .mz-mapf .lv-act{border-radius:999px}
+/* v308 · map: units far from the office, left out of the zoom (bottom left; the Nearmap meter moves up above it) */
+.mz-far{position:absolute;left:10px;bottom:10px;z-index:800;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 74px);
+  font:600 10px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);background:var(--panel);border:1px solid var(--line2);padding:4px 4px 4px 10px}
+.mz-far .lv-act{flex:0 0 auto}
+.mz-far~.nmu{bottom:58px}
+html[data-theme] .mz-far{background:var(--pop-glass2);border:0;border-radius:16px;box-shadow:var(--pop-shadow);font:500 12px/1.2 var(--sans);letter-spacing:0;
+  text-transform:none;color:var(--ink2);padding:5px 5px 5px 12px}
+html[data-theme] .mz-far .lv-act{border-radius:999px}
+@media (max-width:640px){html[data-theme] .mz-far{font-size:13px;max-width:calc(100% - 64px)}html[data-theme] .mz-far .lv-act{min-height:44px;font-size:13px}}
 /* v246 · five tabs on the Live board (All first): each as wide as its words, a little tighter, never on top of each other */
 .lv-board .lv-tab{flex:1 1 auto}
 html[data-theme] .lv-board .lv-tabs{gap:6px}
