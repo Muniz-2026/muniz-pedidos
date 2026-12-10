@@ -1,9 +1,4 @@
-/* MUÑIZ Pedidos - service worker  ·  v310
-     · v310: Pedidos: phones no longer get catalog prices (foremen never see them, office only). The live catalog asks for no
-       price, the built-in list and the catalog files carry none, and the copy saved on a phone loses its prices the first time
-       it opens; orders go out with no price (the server prices each line itself, patch264, which must run first). The supplier
-       email's NTE price comes from the office price list after the office PIN; the supervisors' tray hides $ when the server
-       sends none.
+/* MUÑIZ Pedidos - service worker  ·  v307
      · v307: Pedidos, fixes from a test with 5 first-time users (Dec 8). CASI LISTO says inside the card that the office already
        has the order (S####) or that there is no signal, with no notice over its buttons. ¿ERES TÚ? the first time a phone uses a
        name or switches names. Taps in the first instant of a screen don't count. Fuel step 3: tapping the grey GENERAR PO says
@@ -182,7 +177,7 @@
        an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v310";
+const CACHE = "muniz-pedidos-v307";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"

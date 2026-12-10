@@ -115,35 +115,12 @@
     return fetch(URL_ + "/rest/v1/rpc/office_unlock", { method: "POST", signal: ac ? ac.signal : undefined, headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_name: String(name || ""), p_pin: String(pin || "") }) })
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) { } if (!r.ok) throw new Error(errText(t)); return j; }); })
       .then(function (j) {
-        if (j && j.ok && j.name) { try { sessionStorage.setItem("muniz_of_pin", String(pin || "")); sessionStorage.setItem("muniz_of_name", String(j.name)); } catch (e) { } ofPrices(String(j.name), String(pin || "")); return String(j.name); }
+        if (j && j.ok && j.name) { try { sessionStorage.setItem("muniz_of_pin", String(pin || "")); } catch (e) { } return String(j.name); }
         window.__mzOfPinMsg = pinMsg(j && j.error);
         return "";
       })
       .catch(function (e) { var m = (e && e.message) || ""; window.__mzOfPinMsg = /fetch|network|load|abort/i.test(m) || !m ? "Sin se\u00f1al. Intenta otra vez." : /timeout|statement|function|schema|permission|jwt|pgrst|syntax|column|relation|undefined/i.test(m) ? "La oficina no contest\u00f3. Intenta otra vez." : m; return ""; });
   };
-  /* v310 · precios del catálogo sólo para la oficina (Tito, 9 dic: "the foreman should never see the catalog prices").
-     Después de la clave de oficina se pide la lista de precios (office_catalog_prices, patch264, revisa nombre y clave);
-     se guarda sólo en esta sesión (sessionStorage) para el NTE del correo al proveedor. Sin clave no hay precios. */
-  function ofPrices(name, pin) {
-    if (!name || !pin) return;
-    try {
-      fetch(URL_ + "/rest/v1/rpc/office_catalog_prices", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_name: name, p_pin: pin }), cache: "no-store" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (j) {
-          if (!j || typeof j !== "object" || Array.isArray(j) || j.error) return;
-          window.__MZOFP = j;
-          try { sessionStorage.setItem("muniz_of_prices", JSON.stringify(j)); } catch (e) { }
-          try { window.dispatchEvent(new Event("mz-cat")); } catch (e) { }
-        }).catch(function () { });
-    } catch (e) { }
-  }
-  (function () {   // al abrir: con clave de oficina en esta sesión se refresca la lista; sin clave se borra
-    try {
-      var pin = ofPin(), name = sessionStorage.getItem("muniz_of_name") || "";
-      if (pin && name && officePhone()) ofPrices(name, pin);
-      else { sessionStorage.removeItem("muniz_of_prices"); window.__MZOFP = null; }
-    } catch (e) { }
-  })();
   // v2.7: la pantalla de la clave no pide nombre: "Nombre o PIN incorrecto" (office_unlock) se dice "Clave incorrecta"
   function pinMsg(e) { e = String(e || ""); return !e || /nombre o pin incorrecto/i.test(e) ? "Clave incorrecta. Intenta otra vez." : e; }
   // la clave se agrega al mandar (sessionStorage), nunca se guarda con la cola en localStorage
@@ -184,21 +161,21 @@
     if (CAT[prov]) return Promise.resolve(CAT[prov]);
     if (CAT_P[prov]) return CAT_P[prov];
     CAT_P[prov] = fetch("./catalog_" + prov.toLowerCase() + ".json").then(function (r) { return r.json(); }).then(function (j) {
-      var m = {}; ((j && j.items) || []).forEach(function (it) { if (it && it.c) m[String(it.c).trim()] = { es: String(it.es || it.en || "").slice(0, 110), en: String(it.en || it.es || "").slice(0, 140) }; });
+      var m = {}; ((j && j.items) || []).forEach(function (it) { if (it && it.c) m[String(it.c).trim()] = { es: String(it.es || it.en || "").slice(0, 110), en: String(it.en || it.es || "").slice(0, 140), p: (it.p != null && isFinite(Number(it.p))) ? Number(it.p) : null }; });
       CAT[prov] = m; return m;
     }).catch(function () { CAT_P[prov] = null; return {}; });
     return CAT_P[prov];
   }
   function enrich(tok) {
     var prov = PROVS[tok.p] ? tok.p : "ACE";
-    // si el catálogo tarda (primera vez sin caché), no detenemos el registro. v310: nunca se manda precio (patch264 lo pone)
+    // si el catálogo tarda (primera vez sin caché), no detenemos el registro: se manda sin precio
     var withTimeout = Promise.race([loadCat(prov), new Promise(function (res) { setTimeout(function () { res({}); }, 800); })]);
     return withTimeout.then(function (m) {
       var look = function (c) { return m[String(c || "").trim()] || null; };
       var o = (tok.o || []).map(function (l) {
         var code = String(l[0] || ""), qty = Number(l[1]) || 0;
         if (code.charAt(0) === "*") return [code, qty, String(l[2] || ""), null];           // fuera de catálogo
-        var it = look(code); return [code, qty, it ? it.es : String(l[2] || ""), null, it ? it.en : ""];   // [código, cant, español, precio (v310: ya no; el servidor lo pone), inglés para el correo a ACE]
+        var it = look(code); return [code, qty, it ? it.es : String(l[2] || ""), it ? it.p : null, it ? it.en : ""];   // [código, cant, español, precio, inglés para el correo a ACE]
       });
       var x = (tok.x || []).map(function (l) {                                                  // quitadas / no autorizadas
         var code = String(l[0] || ""), qty = Number(l[1]) || 0; var it = look(code);
