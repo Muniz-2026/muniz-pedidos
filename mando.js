@@ -3758,7 +3758,8 @@ function PYoffice(aid,day,s,e){if(!s||!s.main)return s;var C=e.dayCodes||[],r=nu
 /* who drove Foreman truck u on day d: its dated driver record (truck_drivers) that day; else its registered person, unless he
    drove another truck that day by a dated record (then nobody known drove u) — except on that record's first and last day: the
    day he changed trucks, both were his — or he is no longer active in People (a name with no dates: never put a person who
-   left on a truck's work; Spare 1 V-PRE is registered to Pablo Reynaga) */
+   left on a truck's work; Spare 1 V-PRE has no registered driver from Dec 9 (patch263): a Foreman truck with none is still read,
+   its days go to its dated driver, else to its own "No driver" line) */
 var PYOFF={p:null,m:{}};
 function PYgone(n,e){if(PYOFF.p!==e.ppl){var m={};(e.ppl||[]).forEach(function(q){if(q.active===!1)m[MK(q.name)||q.name]=1});PYOFF={p:e.ppl,m:m}}return !!PYOFF.m[MK(n)||n]}
 function PYown(u,d,e){if(!u)return null;var r=PYdrv(u.actsoft_id,d,d,e);if(r)return r.person;var p=u.person;if(!p||PYgone(p,e))return null;
@@ -3770,11 +3771,11 @@ function PYown(u,d,e){if(!u)return null;var r=PYdrv(u.actsoft_id,d,d,e);if(r)ret
 var PYONC={f:null,d:null,m:{}};
 function PYon(x,d,e){if(!x)return[];if(x.wk&&x.wk[d])return x.wk[d];if(PYONC.f!==e.fleet||PYONC.d!==e.truckDrivers)PYONC={f:e.fleet,d:e.truckDrivers,m:{}};
   var k=x.n+"|"+d;if(PYONC.m[k])return PYONC.m[k];var o=[];
-  if(x.nod){if(PYown(x.u,d,e)==null)o.push(x.aid)}else(e.fleet||[]).forEach(function(u){if(u.group_name==="Foreman"&&u.person&&PJsame(PYown(u,d,e),x.n))o.push(u.actsoft_id)});
+  if(x.nod){if(PYown(x.u,d,e)==null)o.push(x.aid)}else(e.fleet||[]).forEach(function(u){if(u.group_name==="Foreman"&&PJsame(PYown(u,d,e),x.n))o.push(u.actsoft_id)});
   return PYONC.m[k]=o}
 var PYMEN={f:null,p:null,d:null,w:"",t:"",out:[]};
 function PYmen(e,wk){var today=qt(Date.now());wk=wk||PYmon(today);if(PYMEN.f===e.fleet&&PYMEN.p===e.ppl&&PYMEN.d===e.truckDrivers&&PYMEN.w===wk&&PYMEN.t===today)return PYMEN.out;
-  var ppl=e.ppl||[],days=PYdays(wk),L={},out=[],us=(e.fleet||[]).filter(function(u){return u.group_name==="Foreman"&&u.person});
+  var ppl=e.ppl||[],days=PYdays(wk),L={},out=[],us=(e.fleet||[]).filter(function(u){return u.group_name==="Foreman"});
   us.forEach(function(u){days.forEach(function(d){var n=PYown(u,d,e),k=n?"P|"+(MK(n)||n):"T|"+u.actsoft_id;
     var x=L[k]||(L[k]=n?{n:n,wk:{},us:[]}:{n:"NO DRIVER \u00B7 "+(u.vehicle_id||u.actsoft_id),nod:!0,opt:!0,u:u,aid:u.actsoft_id,wk:{},us:[]});
     (x.wk[d]=x.wk[d]||[]).push(u.actsoft_id);if(x.us.indexOf(u)<0)x.us.push(u)})});
@@ -3783,13 +3784,13 @@ function PYmen(e,wk){var today=qt(Date.now());wk=wk||PYmon(today);if(PYMEN.f===e
     var span=function(a){var ds=past.filter(function(d){return x.wk[d].indexOf(a)>=0}),o=[],s=null,p=null,put=function(){if(s)o.push(PJdow(s)+(p!==s?"\u2013"+PJdow(p):""))};
       ds.forEach(function(d){if(p&&PYadd(p,1)===d){p=d;return}put();s=p=d});put();return o.join(", ")};
     x.us.sort(function(a,b){return at(a)-at(b)});x.vids=x.us.map(function(u){return u.vehicle_id||String(u.actsoft_id)});x.role="Foreman";
-    if(x.nod){x.phone="";x.reg=x.u.person;x.drv=null;x.tip="Nobody known drove "+x.vids[0]+" "+span(x.aid)+": it is registered to "+z(x.u.person)+(PYgone(x.u.person,e)?", no longer active in People":", who drove another truck then (driver record in Haul)");out.push(x);return}
+    if(x.nod){x.phone="";x.reg=x.u.person;x.drv=null;x.tip="Nobody known drove "+x.vids[0]+" "+span(x.aid)+(x.u.person?": it is registered to "+z(x.u.person)+(PYgone(x.u.person,e)?", no longer active in People":", who drove another truck then (driver record in Haul)"):": it has no registered driver (a spare); a driver record in Haul says who drove it");out.push(x);return}
     var A=x.wk[ld]||[],nx=PYadd(ld,1),cur=A.filter(function(a){return PJsame(PYown(x.us.find(function(v){return v.actsoft_id===a}),nx,e),x.n)})[0];
     if(cur==null)cur=A[A.length-1];x.u=x.us.find(function(v){return v.actsoft_id===cur})||x.us[0];x.aid=x.u.actsoft_id;
     var p=ppl.find(function(q){return PJsame(q.name,x.n)})||{};x.phone=p.phone||"";x.reg=x.u.person;x.drv=PYdrv(x.aid,ld,ld,e);x.opt=p.active===!1;
     var parts=x.us.map(function(u){var s=span(u.actsoft_id);return s?(u.vehicle_id||u.actsoft_id)+" "+s:""}).filter(Boolean);
     x.tip=parts.length>1?z(x.n)+" this week: "+parts.join(", then ")+" (driver record in Haul)"
-      :x.drv?z(x.n)+" drives "+(x.u.vehicle_id||"this truck")+" since "+PJday(x.drv.from_day)+(x.drv.to_day?" until "+PJday(x.drv.to_day):"")+" (registered to "+z(x.reg)+")":"";
+      :x.drv?z(x.n)+" drives "+(x.u.vehicle_id||"this truck")+" since "+PJday(x.drv.from_day)+(x.drv.to_day?" until "+PJday(x.drv.to_day):"")+(x.reg?" (registered to "+z(x.reg)+")":" (a spare: no registered driver)"):"";
     out.push(x)});
   out.sort(function(a,b){return(a.nod?2:a.opt?1:0)-(b.nod?2:b.opt?1:0)||PYnm(a).localeCompare(PYnm(b))});
   out.forEach(function(x,i){x.color=PJCOL[i%PJCOL.length]});PYMEN={f:e.fleet,p:e.ppl,d:e.truckDrivers,w:wk,t:today,out:out};return out}
