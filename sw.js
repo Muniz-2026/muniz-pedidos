@@ -1,4 +1,9 @@
-/* MUÑIZ Pedidos - service worker  ·  v308
+/* MUÑIZ Pedidos - service worker  ·  v309
+     · v309: Command Center Ledger: "fed through" (the feeder's last check, amber when late) and the files it could not add
+       (NEEDS A LOOK); BILLED for a month still filling compares the same days of the month before (also Projects);
+       English for the station-ticket codes in Fuel. Fuel: a PO's gallons and $ from its station tickets are rounded
+       (no 107.69000000000001), and gas or dyed diesel the PO declared no longer flags "Statement says REGULAR, PO says
+       DIESEL" (the server's fuel bill check flags undeclared gas since Sep 17; diesel on a gas PO still flags).
      · v308: Command Center, after the Dec 9 demo check: every number with something behind it opens that list in every room,
        Haul's sides and dossiers included (a chip says what is showing; the chip's ✕ or the same tile again clears it). Fuel:
        FLAGGED counts real problems (roster flags and notes counted apart; a flag it does not know, like the fuel bill check's,
@@ -44,9 +49,6 @@
        file; WHO, UNIT, FUEL, JOBSITE and STATION open a checklist with search, OK and Clear. Phones get the same buttons above the list.
        Orders gets the same: WHEN, FOREMAN, PROV, JOBSITE, SUPERVISOR, STATUS and LANE.
      · v300: Pedidos: Hector Segura left Muniz. Off the built-in name list (PERSONAL) and the office PO screen's "who picks it up" list (CHOFERES).
-     · v299: Pedidos: the "PO … ya lo tiene · pasa a recoger" notice is a small dark card at the bottom (above any bottom bar), not a
-       green band over the header and search. It hides after 6 s, goes away with a swipe in any direction or the ✕, and tapping it
-       opens MIS PEDIDOS. Once per PO per phone, and an office phone viewing as a foreman does not get it.
    Two jobs: (1) load instantly and work offline in the field, (2) make sure
    nobody is stuck on an old version. Rules:
      · Same-origin app files (html/js/css/json) are NETWORK-FIRST with a short
@@ -71,7 +73,7 @@
        older version than the one published (v213).
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v308";
+const CACHE = "muniz-pedidos-v309";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
