@@ -1,8 +1,13 @@
 /* MUÑIZ Pedidos - service worker  ·  v308
-     · v308: Command Center: every number tile with something behind it opens that list (Fuel FLAGGED 35 opens those 35 POs,
-       a "Flagged ✕" chip clears it; Fleet, People, Ledger and the rest too). Fuel has no BY UNIT tab. Bar charts: labels on one
-       line under the bars (Fuel, Idle, Ledger). The Fleet / Live map has a star at the office. Pedidos: ABRAHAM GONZALEZ
-       spelled with Z; Omar Alfredo Hernandez off the built-in name lists. This header keeps the 10 newest notes (git has the rest).
+     · v308: Command Center, after the Dec 9 demo check: every number with something behind it opens that list in every room,
+       Haul's sides and dossiers included (a chip says what is showing; the chip's ✕ or the same tile again clears it). Fuel:
+       FLAGGED counts real problems (roster flags and notes counted apart), the odometer shows the reading the check used, no BY
+       UNIT tab. Live / Fleet: silent trackers alike, pickup miles on 7 days, far units out of the map fit, a star at the office.
+       Bar charts labeled under the bars. Catalog NO PHOTO counts what the phones show. Rules: an English label and meaning for
+       every knob. Orders: an automatic PO reads "the approver · PO issued automatically". Projects: "Roster from the
+       look-ahead", fixed in place. Haul FOREMEN reads a spare truck with no registered driver. Permits: PAST EXPIRY is its own
+       number; "N of the last 7 days". Ledger tiles in ink. Activity: the office order button in English. Pedidos: the built-in
+       name lists corrected. This header keeps the 10 newest notes (git has the rest).
      · v307: Pedidos, fixes from a test with 5 first-time users (Dec 8). CASI LISTO says inside the card that the office already
        has the order (S####) or that there is no signal, with no notice over its buttons. ¿ERES TÚ? the first time a phone uses a
        name or switches names. Taps in the first instant of a screen don't count. Fuel step 3: tapping the grey GENERAR PO says
