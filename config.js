@@ -1,10 +1,12 @@
 /* =====================================================================
-   MUÑIZ PEDIDOS - CONFIGURACION (editar SOLO este archivo)
-   Como editar en GitHub: abre config.js -> icono del lapiz ->
-   cambia el numero -> Commit changes. Los telefonos se actualizan solos.
+   MUÑIZ PEDIDOS - CONFIGURACION
+   No se edita directo en GitHub (nada de lapiz). Cada cambio aqui sale
+   en una version, igual que el resto del app: rama nueva -> PR ->
+   "Push it" -> sw.js sube de version. Sin ese ultimo paso los telefonos
+   se quedan con la copia vieja.
    Formato de telefono: 1 + codigo de area + numero, SIN espacios ni
-   guiones. Ejemplo: "15125551234". Si se deja "" (vacio), el mensaje
-   se abre sin destinatario y la persona escoge el contacto.
+   guiones. Si se deja "" (vacio), el mensaje se abre sin destinatario
+   y la persona escoge el contacto.
    ===================================================================== */
 window.MUNIZ_CONFIG = {
 
@@ -76,7 +78,7 @@ window.MUNIZ_CONFIG = {
      el app reconoce a la persona igual. Tampoco importa si aqui esta escrito de
      una forma y en FLOTA de otra - se enlazan solos. */
   PERSONAL: [
-    "ABRAHAM GONZALES",
+    "ABRAHAM GONZALEZ",
     "ULISES LARA",
     "ENRIQUE CHAPA",          /* coordinador de operaciones */
     "JULIO MARTINEZ",         /* mayordomo · cubre a Ruben Cano */
@@ -183,7 +185,7 @@ window.MUNIZ_CONFIG = {
 
     /* Gente que pide combustible y NO esta en la lista de mayordomos (del registro de POs). */
     USUARIOS_EXTRA: [
-      "ABRAHAM GONZALES","ULISES LARA","JOSE ANTONIO LICEA","ISIDRO GARCIA","ENRIQUE CHAPA",
+      "ABRAHAM GONZALEZ","ULISES LARA","JOSE ANTONIO LICEA","ISIDRO GARCIA","ENRIQUE CHAPA",
       "RAFAEL PEREZ","JOSE DE LA CERDA","JESUS G RODRIGUEZ","FRANCIS ECHEVESTRE","AVISAI JIMENEZ",
       "ROGELIO LOPEZ","ALEJANDRO ESQUIVEL","ANDY HERNANDEZ","MARTIN JUAREZ","JOSE GERARDO GARCIA",
       "MARCELA CASTANEDA","IVAN MUNIZ","FERNANDO ARELLANO","ALEXANDER ROSALES","URIEL SOTO",
@@ -235,7 +237,7 @@ window.MUNIZ_CONFIG = {
       { id:"P-LPE", placa:"", desc:"Camioneta gasolina", tipo:"CAMIONETA", comb:"GASOLINA", de:"LUIS PEREZ" },
       /* --- choferes y otros (revisar tipo de combustible) --- */
       { id:"V-HSE", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL", de:"HECTOR SEGURA" },
-      { id:"V-AGO", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL", de:"ABRAHAM GONZALES" },
+      { id:"V-AGO", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL", de:"ABRAHAM GONZALEZ" },
       { id:"V-ULA", placa:"", desc:"Camioneta diésel", tipo:"CAMIONETA", comb:"DIESEL", de:"ULISES LARA" },
       { id:"V-ECH", placa:"", desc:"Camioneta gasolina", tipo:"CAMIONETA", comb:"GASOLINA", de:"ENRIQUE CHAPA" },   /* coordinador de operaciones */
       { id:"V-TCU", placa:"", desc:"Camioneta gasolina", tipo:"CAMIONETA", comb:"GASOLINA", de:"TITO CUETO" },       /* oficina */

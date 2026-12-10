@@ -395,6 +395,23 @@ html[data-theme] .bars .bv{width:58%;max-width:64px}
 html[data-theme] .bar:hover .bv{filter:brightness(1.06) saturate(1.05)}
 html[data-theme] .bnum{font:600 11px var(--sans);color:var(--dim);top:-17px}
 html[data-theme] .bar .bl,html[data-theme] .dcol .bl{font:500 10.5px var(--sans);color:var(--faint);margin-top:7px}
+/* v308 · bar charts (Ud): the labels sit in their own row under the bars, on one line (the bar_labels kit of Nov 20, "Yes, build
+   v278", never shipped until now). Before, each label sat inside its bar's column: at 30 days it wrapped after its dash ("10-" over
+   "22") and took 35 of the 90 px, so no bar passed 55 px (7 to 11 fuel POs a day drew the same height), while 11-11, narrow enough
+   for one line, dropped its bar 14 px; on a phone the labels made the chart wider than its card (the last 12 days cut off). Now a
+   bar's height is its value against the busiest one over the chart's full height, every bar stands on the same line, a column may
+   be narrower than its label. .bmo = the month under the first day and each 1st (Fuel). Under 560 px wide, a chart with more than
+   16 bars keeps every other label (.minor hides) and narrows its gaps. */
+.barsw{container:mzbars/inline-size}
+.bars{margin-bottom:21px}.bars.mon{margin-bottom:36px}.bar{min-width:0}
+.bar .bl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:7px;white-space:nowrap;line-height:14px;font-variant-numeric:tabular-nums}
+html[data-theme] .bars .bar .bl{line-height:14px}
+.bar .bmo{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:23px;white-space:nowrap;font:600 10px/13px var(--sans);letter-spacing:.06em;color:var(--dim)}
+@container mzbars (max-width:560px){
+  .bars.many,html[data-theme] .bars.many{gap:2px}
+  html[data-theme] .bars.many .bv{width:72%}
+  .bars.many .bar.minor .bl{visibility:hidden}
+}
 html[data-theme] .dual{gap:8px}
 html[data-theme] .dstk{border-radius:5px 5px 2px 2px;overflow:hidden}
 html[data-theme] .split .sb{height:8px;border-radius:999px;background:var(--track)}
@@ -1143,7 +1160,8 @@ html.mz-motion .mz-num{transition:opacity .4s ease}
 html.mz-motion .mz-hold{opacity:0}
 
 /* ---------- charts draw themselves ---------- */
-html.mz-motion .bv{transform-origin:50% 100%;animation:mzGrowY .95s var(--ease-out) both;transition:height .6s var(--ease-out),filter .2s ease}
+/* v308 · backwards, not both: a held end transform kept each bar on its own GPU layer, snapped one by one (bottoms 1 px apart) */
+html.mz-motion .bv{transform-origin:50% 100%;animation:mzGrowY .95s var(--ease-out) backwards;transition:height .6s var(--ease-out),filter .2s ease}
 html.mz-motion .bar:nth-child(1) .bv{animation-delay:0.050s}
 html.mz-motion .bar:nth-child(2) .bv{animation-delay:0.072s}
 html.mz-motion .bar:nth-child(3) .bv{animation-delay:0.094s}
@@ -1850,6 +1868,15 @@ html[data-theme] .mz-mapf{background:var(--pop-glass2);border:0;border-radius:99
   text-transform:none;color:var(--ink2);padding:5px 5px 5px 12px}
 html[data-theme] .mz-mapf-t b{color:var(--ink);font-weight:650}
 html[data-theme] .mz-mapf .lv-act{border-radius:999px}
+/* v308 · map: units far from the office, left out of the zoom (bottom left; the Nearmap meter moves up above it) */
+.mz-far{position:absolute;left:10px;bottom:10px;z-index:800;display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100% - 74px);
+  font:600 10px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);background:var(--panel);border:1px solid var(--line2);padding:4px 4px 4px 10px}
+.mz-far .lv-act{flex:0 0 auto}
+.mz-far~.nmu{bottom:58px}
+html[data-theme] .mz-far{background:var(--pop-glass2);border:0;border-radius:16px;box-shadow:var(--pop-shadow);font:500 12px/1.2 var(--sans);letter-spacing:0;
+  text-transform:none;color:var(--ink2);padding:5px 5px 5px 12px}
+html[data-theme] .mz-far .lv-act{border-radius:999px}
+@media (max-width:640px){html[data-theme] .mz-far{font-size:13px;max-width:calc(100% - 64px)}html[data-theme] .mz-far .lv-act{min-height:44px;font-size:13px}}
 /* v246 · five tabs on the Live board (All first): each as wide as its words, a little tighter, never on top of each other */
 .lv-board .lv-tab{flex:1 1 auto}
 html[data-theme] .lv-board .lv-tabs{gap:6px}
@@ -1862,7 +1889,7 @@ html[data-theme] .lv-board .lv-tc{padding:3px 5px}
 html[data-theme] .lc-room{display:grid;gap:14px;min-width:0}
 html[data-theme] .lc-head{padding:18px 20px 14px;display:grid;gap:12px}
 html[data-theme] .lc-eyebrow{font:650 11px/1 var(--sans);letter-spacing:.18em;color:var(--dim)}
-html[data-theme] .lc-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-theme] .lc-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}   /* v308 · five numbers: PAST EXPIRY has its own */
 html[data-theme] .lc-num{--nc:var(--ink);display:grid;gap:5px;align-content:start;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;min-width:0}
 html[data-theme] .lc-num b{font:750 44px/.95 var(--sans);letter-spacing:-.03em;color:var(--nc);font-variant-numeric:tabular-nums}
 html[data-theme] .lc-num span{font:650 12.5px/1.2 var(--sans);letter-spacing:.06em;color:var(--ink2)}
@@ -1966,6 +1993,7 @@ html[data-theme] .lc-ext{width:100%;font:500 12.5px/1.45 ui-monospace,Consolas,m
   html[data-theme] .lc-nums{gap:8px}
   html[data-theme] .lc-num{padding:11px 12px}
   html[data-theme] .lc-num b{font-size:36px}
+  html[data-theme] .lc-num :is(span,i){font-size:13px}   /* v308 · nothing under 13 px on a phone */
   html[data-theme] .lc-act{flex-direction:column;align-items:stretch}
   html[data-theme] .lc-ab{justify-content:flex-start}
   html[data-theme] .lc-tools .inp{min-width:0;width:100%}
@@ -2614,6 +2642,21 @@ html[data-theme] .sc-entry>b{font:650 17px/1.25 var(--sans);letter-spacing:-.01e
 html[data-theme] .sc-entry>.dim{font-variant-numeric:tabular-nums}
 html[data-theme] .sc-entry .sc-bar{width:min(360px,100%)}
 html[data-theme] .sc-entry .pj-go{margin-top:2px}
+/* v308 · Projects → Roster from the look-ahead (under the look-ahead's card): the same card, not a button (its lines open the look-ahead) */
+html[data-theme] .la-rost{cursor:default}
+html[data-theme] .la-rost:hover{border-color:var(--card-line)}
+html[data-theme] .la-rost>.sc-scroll,html[data-theme] .la-rost>.mz-fb{justify-self:stretch;width:100%}
+html[data-theme] .la-rost .tbl tr>:first-child{padding-left:0}
+html[data-theme] .la-rost .tbl tr>:last-child{padding-right:0}
+html[data-theme] .la-rost .tbl td.r{white-space:nowrap;text-align:right}
+html[data-theme] .la-rost .tbl td.r button+button{margin-left:6px}
+/* phones: each line as crew + status, then the job, then the weeks (no sideways scrolling to reach the status) */
+@media (max-width:640px){html[data-theme] .la-rost .tbl thead{display:none}
+  html[data-theme] .la-rost .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+  html[data-theme] .la-rost .tbl tbody tr:last-child{border-bottom:0}
+  html[data-theme] .la-rost .tbl td{display:block;padding:0!important;border:0}
+  html[data-theme] .la-rost .tbl td:nth-child(4){grid-column:2;grid-row:1;text-align:right}
+  html[data-theme] .la-rost .tbl td:nth-child(2),html[data-theme] .la-rost .tbl td:nth-child(3){grid-column:1/-1}}
 /* BRING IN NEARMAP FILES */
 html[data-theme] .sc-how{font:500 13.5px/1.5 var(--sans);color:var(--ink2)}
 html[data-theme] .sc-drop{display:grid;justify-items:center;gap:8px;padding:22px 16px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel2);text-align:center}
@@ -2941,3 +2984,38 @@ html[data-theme] .hp-tbl tr.dead{cursor:default}
 }
 /* v306 · the Haul switch has a fifth side (POs): on phones its buttons are 44 px tall and 13 px, like every tap there */
 @media (max-width:560px){html[data-theme] .sd-switch .sd-sw{min-height:44px;font-size:13px}}
+/* v308 · Command Center: every number tile with a list behind it opens that list (K with go: .mz-kgo). It looks like the Live tiles
+   (.lv-tile.lv-go: pointer, hover, the › arrow); the tile whose list is showing keeps the Activity ring (.ac-k.on) until its chip's ✕
+   or the tile itself is clicked again. On a phone its label and sub-line are 13 px and each link in the sub-line is a 44 px tap. */
+html[data-theme] .metric.mz-kgo{transition:border-color .15s ease,background-color .15s ease,box-shadow .15s ease,transform .15s ease}
+html[data-theme] .metric.mz-kgo:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+html[data-theme] .metric.mz-kgo.mz-on,html[data-theme] .metric.mz-kgo.mz-on:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+html[data-theme] .metric.mz-kgo .lv-sub.lv-go:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:3px}
+/* the chip bar a tile leaves in rooms without column filters (MZkbar: Fleet, People, Ledger) is the Fuel filter bar's .mz-fb */
+html[data-theme] .mz-ppk>div>.mz-fb{border-bottom:0}
+/* Haul (TRUCKERS, SMALL DUMPS, FOREMEN): the chip over the console's list sits in the console, dark in both themes (its own inks) */
+html[data-theme] .hl-tele>.mz-fb.mz-kb{grid-column:1/-1;padding:0 0 2px;border-bottom:0}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-n{color:#E8ECF2}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-c{border-color:rgba(255,255,255,.22);color:#E8ECF2}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-c span{color:rgba(232,236,242,.6)}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-c:hover{background:rgba(255,255,255,.08)}
+/* a dossier's number is a button that opens the tab listing what it adds up (HLkgo); on a phone its label is 13 px */
+html[data-theme] .hl-kpis>.hl-kgo{cursor:pointer;transition:box-shadow .15s ease}
+html[data-theme] .hl-kpis>.hl-kgo:hover{box-shadow:inset 0 0 0 1px var(--btn-line-hover)}
+html[data-theme] .hl-kpis>.hl-kgo:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:640px){html[data-theme] .hl-kpis span{font-size:13px}}
+@media (max-width:640px){
+  html[data-theme] .metric.mz-kgo :is(.ml,.ms){font-size:13px}
+  html[data-theme] .metric.mz-kgo .lv-sub.lv-go{display:inline-flex;align-items:center;min-height:44px}
+  html[data-theme] .mz-fb.mz-kb .mz-fb-on{margin-top:0}
+  html[data-theme] .mz-fb-c,html[data-theme] .mz-fb-x{min-height:44px}
+}
+/* v308 · HQ star on the Fleet / Live map (MZhq), ported from the Nov 11 kit */
+.leaflet-marker-icon.mz-hq{background:none;border:0}
+.mz-hq svg{display:block;width:30px;height:30px;fill:var(--amber-f);stroke:var(--bg);stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+/* v308 · Fuel FLAGS: an information note ("Red diesel · equipment") is a line of text, not a flag; roster flags are grey tags (the
+   roster's data, not the PO); more tags than fit = "+N" (hover lists them). An odometer the check read as no reading is dim text. */
+html[data-theme] .mz-fnote{display:block;font:500 12px/1.35 var(--sans);color:var(--dim);margin:3px 0 1px;white-space:normal}
+html[data-theme] .mz-fmore{display:inline-block;font:600 11px/20px var(--sans);color:var(--dim);margin-right:6px;vertical-align:middle;cursor:default}
+html[data-theme] .tbl .mz-nr{font-family:var(--sans);font-weight:500}
+@media (max-width:640px){html[data-theme] .mz-fnote,html[data-theme] .mz-fmore{font-size:13px}}

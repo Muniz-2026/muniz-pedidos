@@ -1,4 +1,14 @@
-/* MUÑIZ Pedidos - service worker  ·  v307
+/* MUÑIZ Pedidos - service worker  ·  v308
+     · v308: Command Center, after the Dec 9 demo check: every number with something behind it opens that list in every room,
+       Haul's sides and dossiers included (a chip says what is showing; the chip's ✕ or the same tile again clears it). Fuel:
+       FLAGGED counts real problems (roster flags and notes counted apart; a flag it does not know, like the fuel bill check's,
+       counts), the odometer shows the reading the check used, no BY UNIT tab. Live / Fleet: silent trackers alike, pickup miles
+       on 7 days, far units out of the map fit, a star at the office.
+       Bar charts labeled under the bars. Catalog NO PHOTO counts what the phones show. Rules: an English label and meaning for
+       every knob. Orders: an automatic PO reads "the approver · PO issued automatically". Projects: "Roster from the
+       look-ahead", fixed in place. Haul FOREMEN reads a spare truck with no registered driver. Permits: PAST EXPIRY is its own
+       number; "N of the last 7 days". Ledger tiles in ink. Activity: the office order button in English. Pedidos: the built-in
+       name lists corrected. This header keeps the 10 newest notes (git has the rest).
      · v307: Pedidos, fixes from a test with 5 first-time users (Dec 8). CASI LISTO says inside the card that the office already
        has the order (S####) or that there is no signal, with no notice over its buttons. ¿ERES TÚ? the first time a phone uses a
        name or switches names. Taps in the first instant of a screen don't count. Fuel step 3: tapping the grey GENERAR PO says
@@ -37,51 +47,6 @@
      · v299: Pedidos: the "PO … ya lo tiene · pasa a recoger" notice is a small dark card at the bottom (above any bottom bar), not a
        green band over the header and search. It hides after 6 s, goes away with a swipe in any direction or the ✕, and tapping it
        opens MIS PEDIDOS. Once per PO per phone, and an office phone viewing as a foreman does not get it.
-     · v298: Command Center: type-to-search lists in forms (Add item, cost code, names, units, places) open a themed list that
-       matches the other dropdowns, in place of the browser's own popup; every typed word is searched, accents ignored.
-     · v297: Pedidos: every catalog photo shows the item itself. A content check of all 595 photos failed 107: 75 are replaced by
-       the exact part (62, checked by the number or size printed on it) or the same plain item, size or product line (13), and 20
-       with no right photo found are taken out (no photo is better than a wrong one); parche248 removes their web photo links.
-     · v296: Pedidos: the AI's matches in the catalog search no longer carry the black "✨ SUGERIDO" mark; they still go first
-       in the same list, and adding one still teaches the typed word to that item. When the search shows look-alike items
-       (the orange "No encontré … exacto" box), the box also says which store has the item when the AI names one ("Lo tiene …").
-     · v295: Pedidos: 143 catalog photos that were blurry, soft, missing or wrong are replaced by sharp ones from the maker, the
-       distributor or a store that sells the same item (the exact brand and part where the name has one). Command Center product
-       editor: a new photo needs at least 800 px on its long side once its white border is cut, and a blown-up photo is refused.
-     · v294: Pedidos: the catalog search understands the foremen's words: the store's best matches by meaning (Claude, the catalog-ai Edge
-       Function, parche242) go first in the same list, marked SUGERIDO; adding one teaches the word to that item; whole words and word starts
-       rank above letters inside another word ("drill" no longer finds "ladrillo" first). Same search box, nothing new to tap.
-     · v293: Command Center Projects → 6-WEEK LOOK-AHEAD: the Friday look-ahead workbook brought in (read on the office computer: crews by week, each with its job and contract) as a grid of the next six weeks, and the picked job's scope on the map beside it with SET STATUS, so the Friday meeting stays on one screen (parche239).
-     · v292: Command Center Projects → SCOPE: every project's Nearmap scope lines, areas and pins on the map in red / blue / green (not started / in progress / done); click them (or drag a box) and set the status; BRING IN NEARMAP FILES brings each project's export in once, checked first (parche238); the 811 ticket window's map shows the scope near the ticket.
-     · v291: Command Center People: DELETE PERSON on one of two names for the same person moves everything to the other name, then deletes it (merge_person, parche212); RESTORE moves it back.
-     · v290: Pedidos: CRISTIAN ALEXIS SANCHEZ on the home name list in place of Omar Alfredo Hernandez (approved by José Luis Zamarripa, truck V-OHE); with parche237 a person inactive in People leaves the phones' list.
-     · v289: Command Center Haul → DISPATCH → REQUESTS fits a laptop window: beside the map the table no longer scrolls sideways (every ⋯ in sight) and its cells break only between words.
-     · v288: Command Center Haul → DISPATCH: REQUESTS is one table (a row per request, the truck it goes on in that truck's color, Unassigned with the reason) beside the map of the trucks' routes; what the office can do is in each row's ⋯ menu.
-     · v287: Command Center Haul → DISPATCH: a route opens on a page of its own (its stops as a timeline with planned vs actual, the map of its road driven and still planned, Planned vs Actual by week and month).
-     · v286: Command Center Haul → DISPATCH: on a phone the toolbar's "Rule ran …" lines up with the mode and the GPS age.
-     · v285: Command Center Haul → DISPATCH opens on ROUTES: one table of the four big dump trucks (route, driver, start time, its stops as boxes, deviation, stop status, current stop), every stop from the truck's own GPS in every mode (parche231); a row opens the truck's day with its map; the rest of the board one click away.
-     · v284: Pedidos: a truck driver whose phone reloads the page (the phone bringing it back, or a new version arriving while he chooses the station) comes back on fuel, not on the material stores; if fuel cannot open he goes back to the names with a message instead of a blank screen; the menu's three "no abrió" messages now show (pedidos_menu.js 2.16).
-     · v283: Pedidos: CAMIÓN — a big-truck driver sees his next stop and a foreman can ask for a truck (dispatch); while the dispatch mode is off nothing changes on any phone.
-     · v282: Command Center Haul → Foremen / Truckers payroll: a job with several job numbers (CAUDI) takes the one the office's dated list has in force that day (parche227).
-     · v281: Fuel: when the miles typed fit another truck, one tap puts that truck's plate in (the phone's plate memory after a truck swap).
-     · v280: Command Center fuel PO odometer: TENTHS (tenths digit typed) and NO_READING shown; red only for a real mismatch (parche226).
-     · v279: Command Center Orders: EDIT ITEMS — change quantities or remove items on an order after its PO (office; parche224).
-     · v278: Command Center Haul → Foremen / Truckers payroll: a day is the truck's whole day (it stopped counting at 5 PM) and first / last on a job site are real GPS times (parche221).
-     · v277: Haul → Small dumps: each truck's route today on the map, like Truckers (its own color, on its label and tile).
-     · v276: Haul → Foremen: on a day a foreman changed trucks, the trucks in the order he drove them.
-     · v275: Command Center Haul → Foremen: one line per foreman (a truck change no longer makes a second line).
-     · v274: Command Center Haul: click a stop in a day's list (foreman or trucker) and the map goes to that stop.
-     · v273: Command Center maps: the moving triangle points the way the truck is driving (GPS heading).
-     · v272: Command Center maps: the moving triangle is the same size as the circles.
-     · v271: Command Center maps: a moving unit is a triangle (Fleet / Live, Haul, Projects) + legends.
-     · v270: Command Center PERMITS: a live ticket's chip ("Live · N days left") is green.
-     · v269: Command Center PERMITS: "no live ticket" counted and listed by place (a truck and its machines at one spot = one line), the past-expiry list reads the days with no live ticket there, utilities that rarely answer are not flagged (parche216).
-     · v268: Command Center PERMITS: the 811 / ROW board (parche213's locate_board): renew today, crews without a ticket, permits ending, not marked; paste ticket numbers; ticket, permit and crew-place windows; search. Before parche213 the old room shows.
-     · v267: Command Center Haul → FOREMEN: a truck is named by who drove it that week (truck_drivers) and a truck-day can carry the office's cost code (payroll_day_codes), parche211.
-     · v266: Command Center Haul: UNKNOWN PLACES · TEACH THE SYSTEM moved to the bottom of the page.
-     · v265: Command Center Fleet / Live map: a click on empty map or the search box's ✕ clears a highlight and shows every unit again.
-     · v264: Command Center Fleet / Live map: full screen (corner button, Esc to leave) + find any unit inside it.
-     · v263: Command Center order window: the jobsite list = the scheduled jobs (jobsites table), not only past orders.
    Two jobs: (1) load instantly and work offline in the field, (2) make sure
    nobody is stuck on an old version. Rules:
      · Same-origin app files (html/js/css/json) are NETWORK-FIRST with a short
@@ -104,80 +69,9 @@
      · When code (html/js/css) has to come from the phone's copy, the page is
        told (MUNIZ_STALE, and in its MUNIZ_VERSION answer): it may be running an
        older version than the one published (v213).
-     · v214: the office PIN lives in the database (parche175): MODO OFICINA asks office_unlock,
-       the accepted PIN travels with PEDIR PARA and TICKET, config.js carries names only.
-     · v215: supervisors enter the bandeja by tapping their name (parche176); only the office types a PIN.
-     · v216: the Command Center's EDIT PO also changes a fuel PO's station (parche177).
-     · v217: the Command Center's ACTIVITY room fits an iPhone (phone cards, feed times).
-     · v218: the Command Center on a phone: rooms switch at once, ACTIVITY opens fast, search fits.
-     · v219: tapping a room tab leaves the search (the box clears, the room shows).
-     · v220: the fuel app no longer re-sends old failed attempts (they became ghost POs).
-     · v226: a page this device has no copy of waits for the network instead of opening as another page (Oct 27:
-       the Command Center opened as Pedidos). Only the phone pages fall back to the Pedidos home.
-     · v227: the Command Center's browser tab shows its plain name (no badge count in front).
-     · v234: the Command Center's Fleet room has no TRUCK IDLE tile (it counted 8 days and skid steers' work as truck idle).
-     · v235: the Command Center's Fuel → IDLE tab has no IDLE · TRUCKS & PICKUPS total tile.
-     · v236: the Command Center's ACTIVITY feed scrolls back through the whole day (it showed the newest 160 rows).
-     · v237: the Command Center's Permits room: a ROW permit turns amber 14 days before it expires (parche188), and
-       a permit replaced before its date reads "replaced · valid through <date>", not "expired".
-     · v238: the fuel app refuses an odometer that doesn't match Fleetio + the GPS miles since (parche189; the
-       office can still go ahead), and the Command Center's fuel PO window shows each PO's odometer check.
-     · v239: the odometer never stops a fuel PO (Tito, Oct 29: "do not block anyone from being able to fuel"):
-       a reading that doesn't match only warns, and the office sees the PO flagged (parche190).
-     · v240: a long order's approval text carries a short link (texts over ~1,000 characters reached Miguel's phone
-       without the order in the link): the supervisor's phone loads the order from the server (order_for_link,
-       parche192); a cut link is rescued the same way; a link that can't open tells Tito and offers the Bandeja.
-     · v241: the Command Center's Haul room has a FOREMEN side, and on it and on TRUCKERS the week of where each one
-       worked (the job site the truck sat at most of the day, from its GPS, and that job's cost code from the crew
-       emails), with an Excel of foremen and truckers for payroll (Claudia, Nov 6).
-     · v242: weeks on that grid open at once (the nightly payroll_days answers when parche193 has run, the week before
-       read ahead, GPS read eight trucks at a time otherwise), and the whole Command Center redraws and refreshes in the
-       background without blocking a click or a scroll (Tito, Nov 6: "laggy and not very smooth").
-     · v243: every map in the Command Center's Haul room has the Fleet / Live map's style switch (MAP, STREETS,
-       NEARMAP AERIAL, LABELS).
-     · v244: every Haul map zooms with the mouse wheel, like the Fleet map.
-     · v245: a fuel PO that meets a moment with no signal tries again by itself (same tap, up to 25 s) before SIN SEÑAL;
-       the Command Center shows such a blip in grey ("no signal for a moment · F#### went through 3 s later").
-     · v246: the Command Center's Live map shows only what the board's tab lists (All, Crews, Moving, Idling, Dark).
-     · v247: the phone app's iPhone pass (docs/DESIGN.md): readable sizes, 44 px taps, clear errors, undo, a page that
-       opened from the phone's copy takes its files from that same copy at once (no 3.5 s wait per file).
-     · v248: the OFICINA button and MODO OFICINA show only under an office name (Tito, Claudia). A phone where the office
-       PIN had been entered showed them under every name tapped after it.
-     · v249: tapping a notification opens the exact thing it is about: an order's push opens that order, a fuel PO's push
-       that PO, an idle truck's push the Live map on that truck (Tito, Nov 9). The push's tag carries the id.
-     · v250: speed, quick fixes after the Nov 9 audit: the pages connect to the database while they load, the catalog
-       files start with the scripts, the Command Center builds its number / time formatters once and reads its ten live
-       lists together on first load. Nothing changes in how phones cache or update.
-     · v251: the product photos are kept in their own copy ("muniz-fotos") under the hash of their content, and a release
-       no longer deletes or re-downloads them (it was 11 MB per phone per release). The catalog asks for a vendor's photos
-       when that vendor is opened, not for all of them on every open. Code files: exactly as before.
-     · v252: the Command Center's CREWS ON SITE comes from the foremen's trucks — where each has been working (payroll's
-       places) and where it is now — not from the crew email (Tito, Nov 10). Phones: nothing changes.
-     · v253: Pedidos' bottom bars end above the iPhone home indicator (index.html viewport-fit=cover: iOS answered
-       0 for the safe area, and the green PEDIR PARA / MANDAR button ran off the bottom of the screen, Nov 10).
-     · v254: Pedidos: the read-aloud buttons are gone for everyone (ESCUCHAR MI PEDIDO on the cart, ESCUCHAR EL
-       PEDIDO on the supervisor's review, the Bandeja's speaker): 0 taps since Oct 22 (Tito, Nov 10: "it is not being used").
-     · v255: Pedidos: the marking paint is ordered by the can (1–11) or by the box of 12, at most one box per order;
-       a box goes in the order as 12 cans of the same code, the way ACE bills it (Tito, Nov 10). Everything else is unchanged.
-     · v256: the Command Center's search opens the exact record: a fuel PO's window, an invoice's window (its lines),
-       a statement ticket, a person's card, not only the room (Tito, Nov 10). Phones: nothing changes.
-     · v257: Pedidos: the cart has no COPIAR TEXTO button (foremen's and supervisors' carts): MANDAR sends the order.
-       It was tapped once in 3,865 taps since Oct 22 (Tito, Nov 10: "I do not understand the purpose of that").
-     · v258: Pedidos: a short notice closes when the screen changes. "Pedido vaciado · DESHACER" stayed up
-       to 10 s on the next screens, the name list too (Tito, Nov 10: "that looks buggy").
-     · v259: the Command Center's fuel PO window gets NOTES, the same as an order's window: a running log,
-       office only, who and when on every note (Tito, Nov 10). Phones: nothing changes.
-     · v260: the Command Center's Fuel room has no STATION STATEMENTS tab or tile (Tito, Nov 10: "It is
-       irrelevant"). The station tickets still reconcile the fuel POs. Phones: nothing changes.
-     · v261: Pedidos: no screen flashes between a name and its menu. The menu showed for a frame before the office
-       PIN pad, and the store list showed for a moment before the menu (after the PIN) (Tito, Nov 10: "glitchy").
-     · v262: fixes from the Nov 10 audit. Command Center: three reads that the database cut at 1,000 rows (ODOMETER
-       vs GPS, the Haul truckers' live trails, the events list) read every page; Spanish that still showed is English;
-       duplicate orders have a tag and are not counted twice. Phones: ACTIVITY sees the real screen after IR AL INICIO on
-       an approval link (and updater.js can update that phone); the office PARA MÍ name line is 13 px.
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v307";
+const CACHE = "muniz-pedidos-v308";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
