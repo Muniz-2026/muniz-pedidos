@@ -1889,7 +1889,7 @@ html[data-theme] .lv-board .lv-tc{padding:3px 5px}
 html[data-theme] .lc-room{display:grid;gap:14px;min-width:0}
 html[data-theme] .lc-head{padding:18px 20px 14px;display:grid;gap:12px}
 html[data-theme] .lc-eyebrow{font:650 11px/1 var(--sans);letter-spacing:.18em;color:var(--dim)}
-html[data-theme] .lc-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-theme] .lc-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}   /* v308 · five numbers: PAST EXPIRY has its own */
 html[data-theme] .lc-num{--nc:var(--ink);display:grid;gap:5px;align-content:start;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;min-width:0}
 html[data-theme] .lc-num b{font:750 44px/.95 var(--sans);letter-spacing:-.03em;color:var(--nc);font-variant-numeric:tabular-nums}
 html[data-theme] .lc-num span{font:650 12.5px/1.2 var(--sans);letter-spacing:.06em;color:var(--ink2)}
@@ -1993,6 +1993,7 @@ html[data-theme] .lc-ext{width:100%;font:500 12.5px/1.45 ui-monospace,Consolas,m
   html[data-theme] .lc-nums{gap:8px}
   html[data-theme] .lc-num{padding:11px 12px}
   html[data-theme] .lc-num b{font-size:36px}
+  html[data-theme] .lc-num :is(span,i){font-size:13px}   /* v308 · nothing under 13 px on a phone */
   html[data-theme] .lc-act{flex-direction:column;align-items:stretch}
   html[data-theme] .lc-ab{justify-content:flex-start}
   html[data-theme] .lc-tools .inp{min-width:0;width:100%}
@@ -2992,6 +2993,17 @@ html[data-theme] .metric.mz-kgo.mz-on,html[data-theme] .metric.mz-kgo.mz-on:hove
 html[data-theme] .metric.mz-kgo .lv-sub.lv-go:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:3px}
 /* the chip bar a tile leaves in rooms without column filters (MZkbar: Fleet, People, Ledger) is the Fuel filter bar's .mz-fb */
 html[data-theme] .mz-ppk>div>.mz-fb{border-bottom:0}
+/* Haul (TRUCKERS, SMALL DUMPS, FOREMEN): the chip over the console's list sits in the console, dark in both themes (its own inks) */
+html[data-theme] .hl-tele>.mz-fb.mz-kb{grid-column:1/-1;padding:0 0 2px;border-bottom:0}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-n{color:#E8ECF2}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-c{border-color:rgba(255,255,255,.22);color:#E8ECF2}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-c span{color:rgba(232,236,242,.6)}
+html[data-theme] .hl-tele>.mz-kb .mz-fb-c:hover{background:rgba(255,255,255,.08)}
+/* a dossier's number is a button that opens the tab listing what it adds up (HLkgo); on a phone its label is 13 px */
+html[data-theme] .hl-kpis>.hl-kgo{cursor:pointer;transition:box-shadow .15s ease}
+html[data-theme] .hl-kpis>.hl-kgo:hover{box-shadow:inset 0 0 0 1px var(--btn-line-hover)}
+html[data-theme] .hl-kpis>.hl-kgo:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:640px){html[data-theme] .hl-kpis span{font-size:13px}}
 @media (max-width:640px){
   html[data-theme] .metric.mz-kgo :is(.ml,.ms){font-size:13px}
   html[data-theme] .metric.mz-kgo .lv-sub.lv-go{display:inline-flex;align-items:center;min-height:44px}
