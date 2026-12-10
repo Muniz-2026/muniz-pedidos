@@ -2641,6 +2641,21 @@ html[data-theme] .sc-entry>b{font:650 17px/1.25 var(--sans);letter-spacing:-.01e
 html[data-theme] .sc-entry>.dim{font-variant-numeric:tabular-nums}
 html[data-theme] .sc-entry .sc-bar{width:min(360px,100%)}
 html[data-theme] .sc-entry .pj-go{margin-top:2px}
+/* v308 · Projects → Roster from the look-ahead (under the look-ahead's card): the same card, not a button (its lines open the look-ahead) */
+html[data-theme] .la-rost{cursor:default}
+html[data-theme] .la-rost:hover{border-color:var(--card-line)}
+html[data-theme] .la-rost>.sc-scroll,html[data-theme] .la-rost>.mz-fb{justify-self:stretch;width:100%}
+html[data-theme] .la-rost .tbl tr>:first-child{padding-left:0}
+html[data-theme] .la-rost .tbl tr>:last-child{padding-right:0}
+html[data-theme] .la-rost .tbl td.r{white-space:nowrap;text-align:right}
+html[data-theme] .la-rost .tbl td.r button+button{margin-left:6px}
+/* phones: each line as crew + status, then the job, then the weeks (no sideways scrolling to reach the status) */
+@media (max-width:640px){html[data-theme] .la-rost .tbl thead{display:none}
+  html[data-theme] .la-rost .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+  html[data-theme] .la-rost .tbl tbody tr:last-child{border-bottom:0}
+  html[data-theme] .la-rost .tbl td{display:block;padding:0!important;border:0}
+  html[data-theme] .la-rost .tbl td:nth-child(4){grid-column:2;grid-row:1;text-align:right}
+  html[data-theme] .la-rost .tbl td:nth-child(2),html[data-theme] .la-rost .tbl td:nth-child(3){grid-column:1/-1}}
 /* BRING IN NEARMAP FILES */
 html[data-theme] .sc-how{font:500 13.5px/1.5 var(--sans);color:var(--ink2)}
 html[data-theme] .sc-drop{display:grid;justify-items:center;gap:8px;padding:22px 16px;border-radius:12px;border:1.5px dashed var(--line2);background:var(--panel2);text-align:center}

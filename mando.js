@@ -1828,7 +1828,7 @@ function Pj({d:e,now:t,t:tok,onChanged:rf,onOrder:oo,onMap:om}){
         PJh("div",{className:"pj-kicker"},"PROJECTS"),PJh("div",{className:"pj-h1 xl"},"Your projects, all in one place."),
         PJh("div",{className:"pj-sub"},"Choose your name. Every crew you manage, every jobsite they work, every order, PO and invoice — and where each crew is right now.")),
       PJh("div",{className:"pj-pick"},pms.length?pms.map(function(n,i){var isCrew=PJcrewPred(e,t),c=ppl.filter(function(p){return isCrew(p)&&PJsame(p.pm,n)&&!(p.same_as&&ppl.some(function(q){return q.name===p.same_as}))}).length;
-        return PJh("button",{key:n,className:"pj-pm",style:{animationDelay:(i*0.05)+"s"},onClick:function(){choose(n,!0)}},PJh("span",{className:"pj-av"},PJini(n)),PJh("b",null,z(n)),PJh("span",{className:"dim"},c?c+" crew"+(c===1?"":"s"):"no crews yet"),PJh("span",{className:"pj-go"},"Enter →"))}):PJh(ve,null,"No project managers yet — in People, give them the role GERENTE.")),SCentry(e,function(){SCopen(!0);setScp(!0)}),LAentry(e,function(){LAopen(!0);setLah(!0)}))}
+        return PJh("button",{key:n,className:"pj-pm",style:{animationDelay:(i*0.05)+"s"},onClick:function(){choose(n,!0)}},PJh("span",{className:"pj-av"},PJini(n)),PJh("b",null,z(n)),PJh("span",{className:"dim"},c?c+" crew"+(c===1?"":"s"):"no crews yet"),PJh("span",{className:"pj-go"},"Enter →"))}):PJh(ve,null,"No project managers yet — in People, give them the role GERENTE.")),SCentry(e,function(){SCopen(!0);setScp(!0)}),LAentry(e,function(){LAopen(!0);setLah(!0)}),PJh(LArost,{d:e,t:tok,onOpen:function(){LAopen(!0);setLah(!0)}}))}
   var finOf=function(j,d){var k=pm+"|"+j;return fin[k]!==void 0?fin[k]:d||""};
   var hideJob=async function(j,on){if(on&&!(await MZconfirm("Remove "+j+" from "+z(pm)+"'s projects?\n\nIt comes off this board only. Orders, fuel and GPS history stay, and it can come back from the list below the jobsites.")))return;
     try{await Vr(vt+"/rest/v1/pm_projects?on_conflict=pm,jobsite",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({pm:pm,jobsite:j,hidden:!!on,updated_at:new Date().toISOString()})},tok.access_token);
@@ -6718,6 +6718,69 @@ function LAentry(e,open){var b=LAboard(e),l=b&&b.latest;
       b&&b.missing?"Not installed yet (parche239)":b?"Not brought in yet: bring in Friday's look-ahead workbook":"The Friday look-ahead: which crew is on which job, week by week, with the job's scope on the map"),
     PJh("span",{className:"pj-go"},"Open →"))}
 
+/* v308 · Projects → ROSTER FROM THE LOOK-AHEAD, under the look-ahead's card (patch262; demo check, Dec 9, item 23). Every
+   look-ahead brought in writes the weekly roster (which job each foreman is on), so orders get their jobsite again.
+   rpc/roster_lookahead_status says which look-ahead the roster follows, when it last ran, and each crew or job name it could
+   not match from this week on. The office fixes a name in place: a crew → a person in People (roster_lookahead_crews, every
+   week or from a Monday on; no person = the crew is left out), a job → a jobsite (roster_lookahead_jobs; none = not a job).
+   A trigger runs the roster again on every change and the status is read again. Before patch262 (404 / PGRST202) or after
+   any failed read: nothing at all (no line, no error). Phones read only (SCuseWide); a line opens the look-ahead. */
+var RLFIX={"crew not matched":"crew","crew skipped":"crew","person not active":"crew","person twice":"crew","job not matched":"job","job skipped":"job","job not active":"job"};
+function RLweeks(a){var w=(Array.isArray(a)?a:[]).filter(Boolean).map(String).sort(),o=[],i=0,j;
+  while(i<w.length){j=i;while(j+1<w.length&&LCdiff(w[j],w[j+1])===7)j++;o.push(j>i?LCdayS(w[i])+" – "+LCdayS(w[j]):LCdayS(w[i]));i=j+1}return o.join(", ")||"—"}
+function RLneed(r){return!!RLFIX[r.status]&&!/skipped$/.test(r.status)}
+function LArost(p){var tok=p.t,d=p.d,wide=SCuseWide(),lb=LAboard(d),li=lb&&lb.latest?String(lb.latest.id||"")+"|"+String(lb.latest.imported_at||lb.latest.as_of||""):"";
+  var a1=(0,M.useState)(null),st=a1[0],setSt=a1[1],a2=(0,M.useState)(0),n=a2[0],setN=a2[1],a3=(0,M.useState)(""),busy=a3[0],setBusy=a3[1],a4=(0,M.useState)(null),fk=a4[0],setFk=a4[1];
+  (0,M.useEffect)(function(){var ok=!0,no=function(){ok&&setSt(null)};
+    try{Gi("roster_lookahead_status",{},tok).then(function(v){var x=Array.isArray(v)?v[0]:v;ok&&setSt(x&&typeof x==="object"&&x.look_ahead&&typeof x.look_ahead==="object"?x:null)},no)}catch(x){no()}
+    return function(){ok=!1}},[n,li]);
+  if(!st)return null;
+  var la=st.look_ahead,lr=st.last_run&&typeof st.last_run==="object"?st.last_run:{},pr=(Array.isArray(st.problems)?st.problems:[]).filter(function(r){return r&&typeof r==="object"}),
+    mons=(Array.isArray(st.weeks)?st.weeks:[]).map(function(w){return w&&w.week}).filter(Boolean),
+    names=function(k){var u={};pr.forEach(function(r){var t=k==="crew"?r.crew:r.job;RLneed(r)&&RLFIX[r.status]===k&&t&&(u[String(t).toUpperCase()]=1)});return Object.keys(u).length},
+    nc=names("crew"),nj=names("job"),rows=fk?pr.filter(function(r){return RLneed(r)&&RLFIX[r.status]===fk}):pr,me=String(_e.cur&&_e.cur.email||"").toLowerCase();
+  var put=async function(tbl,row,msg){if(busy)return;setBusy(tbl);var b=Object.assign({},row,{set_at:new Date().toISOString()});me&&(b.set_by=me);
+    try{await Vr(vt+"/rest/v1/"+tbl+"?on_conflict="+(tbl==="roster_lookahead_crews"?"crew_key,from_week":"job_key"),{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(b)},tok.access_token);
+      MZtoast(msg,"ok");setFk(null)}
+    catch(x){var q=String(x&&x.message||x);try{q=JSON.parse(q).message||q}catch(y){}MZtoast(q.slice(0,200),"err",8000)}
+    finally{setBusy("");setN(function(k){return k+1})}};
+  var fixCrew=async function(r,out){var c=String(r.crew||"").trim();if(!c||busy)return;
+    if(out){if(!(await MZconfirm("Leave crew "+z(c)+" out of the roster?\n\nIts weeks in the look-ahead ("+RLweeks(r.weeks)+") write no roster rows. Pick a person for it here to bring it back.",{ok:"Leave it out",danger:!1})))return;
+      return put("roster_lookahead_crews",{crew_text:c,person:null},"Crew "+z(c)+" left out of the roster")}
+    var pp=(d.ppl||[]).filter(function(x){return x&&x.name&&x.active!==!1}).sort(function(a,b){return(a.role==="MAYORDOMO"?0:1)-(b.role==="MAYORDOMO"?0:1)||String(a.name).localeCompare(String(b.name))});
+    var v=await MZform({title:"Crew "+z(c)+" · who is it?",sub:"The look-ahead names crew "+(r.slot!=null?r.slot+" ":"")+"“"+c+"”"+(r.job?" on "+r.job:"")+" ("+RLweeks(r.weeks)+"). Its roster rows go to the person you pick, and the roster is worked out again right away.",ok:"Save",
+      fields:[{k:"person",label:"Person in People",type:"list",required:!0,placeholder:"type a name",options:pp.map(function(x){return[z(x.name),[PProle(x.role),x.supervisor?"crew of "+z(x.supervisor):""].filter(Boolean).join(" · ")]})},
+        {k:"from",label:"From",type:"select",value:"",options:[["","Every week"]].concat(mons.map(function(w){return[w,"The week of "+LCdayS(w)+" on"]}))}]});
+    var who=v&&pp.find(function(x){return z(x.name)===v.person});if(!who)return;var row={crew_text:c,person:who.name};v.from&&(row.from_week=v.from);
+    return put("roster_lookahead_crews",row,"Crew "+z(c)+" → "+z(who.name)+(v.from?" from the week of "+LCdayS(v.from):""))};
+  var fixJob=async function(r,out){var j=String(r.job||"").trim();if(!j||busy)return;
+    if(out){if(!(await MZconfirm("“"+j+"” is not a job?\n\nIts weeks in the look-ahead ("+RLweeks(r.weeks)+") put no jobsite on the roster. Pick a jobsite for it here to bring it back.",{ok:"Not a job",danger:!1})))return;
+      return put("roster_lookahead_jobs",{job_text:j,jobsite:null},"“"+j+"” is not a job: left off the roster")}
+    var js=null;try{js=await $e("jobsites?select=name,contract&active=is.true&order=name",tok)}catch(x){}
+    if(!Array.isArray(js)||!js.length)js=d.jobList||[];
+    var v=await MZform({title:"“"+j+"” · which jobsite?",sub:"The look-ahead puts "+(r.crew?"crew "+z(r.crew):"a crew")+" on “"+j+"” ("+RLweeks(r.weeks)+"). Its weeks go to the jobsite you pick, and the roster is worked out again right away.",ok:"Save",
+      fields:[{k:"site",label:"Jobsite",type:"list",required:!0,placeholder:"type to search the jobsites",options:js.filter(function(x){return x&&x.name}).map(function(x){return[x.name,x.contract||""]})}]});
+    if(!v||!v.site)return;return put("roster_lookahead_jobs",{job_text:j,jobsite:v.site},"“"+j+"” → "+v.site)};
+  var bz=!!busy,sum=[nc?MZsubGo("c",LCplural(nc,"crew")+" to match",function(){setFk(fk==="crew"?null:"crew")},"Show the crews the roster could not match"):null,nc&&nj?" · ":null,
+    nj?MZsubGo("j",LCplural(nj,"job")+" to match",function(){setFk(fk==="job"?null:"job")},"Show the jobs the roster could not match"):null,(nc||nj?" · ":"")+LCplural(pr.length,"line")+" from this week on"];
+  return PJh("section",{className:"panel sc-entry la-rost","aria-label":"Roster from the look-ahead"},
+    PJh("span",{className:"sc-entry-k"},"ROSTER FROM THE LOOK-AHEAD"),
+    PJh("b",null,"Roster follows the look-ahead as of "+LCday(la.as_of)+" · last run "+LCwhen(lr.at,SCtoday())),
+    lr.error?PJh("span",{className:"dim"},PJh("span",{className:"red"},"The last run failed"),": "+String(lr.error).slice(0,200)):null,
+    PJh("span",{className:"dim"},pr.length?sum:"Every crew and job from this week on is on the roster"),
+    fk?PJh(MZkbar,{n:rows.length,of:pr.length,noun:"lines",label:fk==="crew"?"Crews to match":"Jobs to match",clear:function(){setFk(null)}}):null,
+    rows.length?PJh("div",{className:"sc-scroll"},PJh("table",{className:"tbl"},
+      PJh("thead",null,PJh("tr",null,PJh("th",null,"CREW"),PJh("th",null,"JOB IN THE LOOK-AHEAD"),PJh("th",null,"WEEKS"),PJh("th",null,"STATUS"),wide?PJh("th",null,""):null)),
+      PJh("tbody",null,rows.map(function(r,i){var k=RLFIX[r.status],c=String(r.crew||"");
+        return PJh("tr",{key:String(r.slot)+"|"+(r.job||"")+"|"+r.status+"|"+i,onClick:p.onOpen,title:"Open the 6-week look-ahead"},
+          PJh("td",null,PJh("b",null,c?z(c):"No foreman"),r.person&&MK(r.person)!==MK(c)?PJh("span",{className:"dim"}," · "+z(r.person)):null,r.slot!=null?PJh("span",{className:"dim"}," · crew "+r.slot):null),
+          PJh("td",null,r.job||"—"),
+          PJh("td",{className:"dim"},RLweeks(r.weeks)),
+          PJh("td",null,PJh("span",{className:/skipped$/.test(r.status||"")?"dim":"amber"},String(r.status||"—"))),
+          wide?PJh("td",{className:"r",onClick:function(v){v.stopPropagation()}},
+            k==="crew"&&c?[PJh("button",{key:"p",disabled:bz,onClick:function(){fixCrew(r,!1)},title:"Pick the person in People this crew is"},"Pick person"),r.status!=="crew skipped"?PJh("button",{key:"o",disabled:bz,onClick:function(){fixCrew(r,!0)},title:"Leave this crew out of the roster"},"Leave out"):null]:
+            k==="job"&&r.job?[PJh("button",{key:"p",disabled:bz,onClick:function(){fixJob(r,!1)},title:"Pick the jobsite this job is"},"Pick jobsite"),r.status!=="job skipped"?PJh("button",{key:"o",disabled:bz,onClick:function(){fixJob(r,!0)},title:"Not a job: leave it off the roster"},"Not a job"):null]:null):null)}))))
+    :null)}
 function LAroom(p){var b=LAboard(p.d),tok=p.t,wide=SCuseWide(),sb=SCboard(p.d),l=b&&b.latest;
   var m=(0,M.useMemo)(function(){return LAmodel(l)},[l]);
   var today=SCtoday(),w1=LAweek1(today),thisMon=LAmon(today);
