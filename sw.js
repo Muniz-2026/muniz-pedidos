@@ -1,4 +1,9 @@
-/* MUÑIZ Pedidos - service worker  ·  v309
+/* MUÑIZ Pedidos - service worker  ·  v310
+     · v310: Pedidos: phones no longer get catalog prices (foremen never see them, office only). The live catalog asks for no
+       price, the built-in list and the catalog files carry none, and the copy saved on a phone loses its prices the first time
+       it opens; orders go out with no price (the server prices each line itself, patch264, which must run first). The supplier
+       email's NTE price comes from the office price list after the office PIN; the supervisors' tray hides $ when the server
+       sends none.
      · v309: Command Center Ledger: "fed through" (the feeder's last check, amber when late) and the files it could not add
        (NEEDS A LOOK); BILLED for a month still filling compares the same days of the month before (also Projects);
        English for the station-ticket codes in Fuel. Fuel: a PO's gallons and $ from its station tickets are rounded
@@ -48,7 +53,6 @@
      · v301: Command Center Fuel: the PURCHASE ORDERS headers filter like Excel. WHEN takes a day or a from/to range, any date on
        file; WHO, UNIT, FUEL, JOBSITE and STATION open a checklist with search, OK and Clear. Phones get the same buttons above the list.
        Orders gets the same: WHEN, FOREMAN, PROV, JOBSITE, SUPERVISOR, STATUS and LANE.
-     · v300: Pedidos: Hector Segura left Muniz. Off the built-in name list (PERSONAL) and the office PO screen's "who picks it up" list (CHOFERES).
    Two jobs: (1) load instantly and work offline in the field, (2) make sure
    nobody is stuck on an old version. Rules:
      · Same-origin app files (html/js/css/json) are NETWORK-FIRST with a short
@@ -73,7 +77,7 @@
        older version than the one published (v213).
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v309";
+const CACHE = "muniz-pedidos-v310";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
