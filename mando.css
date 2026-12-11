@@ -3019,3 +3019,6 @@ html[data-theme] .mz-fnote{display:block;font:500 12px/1.35 var(--sans);color:va
 html[data-theme] .mz-fmore{display:inline-block;font:600 11px/20px var(--sans);color:var(--dim);margin-right:6px;vertical-align:middle;cursor:default}
 html[data-theme] .tbl .mz-nr{font-family:var(--sans);font-weight:500}
 @media (max-width:640px){html[data-theme] .mz-fnote,html[data-theme] .mz-fmore{font-size:13px}}
+/* v309 · Ledger NEEDS A LOOK (the files the feeder could not add): on a phone each reason gets its own full line at 13 px,
+   the file name hides (fx-hide-sm) and "+N more" is a 44 px tap */
+@media (max-width:640px){html[data-theme] .mz-fh-row{flex-wrap:wrap;row-gap:2px;font-size:13px}html[data-theme] .mz-fh-why{flex:1 0 100%;order:9;white-space:normal;overflow:visible}html[data-theme] .mz-feed-holds .mz-fh-more{min-height:44px;display:flex;align-items:center;font-size:13px}}
