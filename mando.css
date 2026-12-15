@@ -3022,3 +3022,12 @@ html[data-theme] .tbl .mz-nr{font-family:var(--sans);font-weight:500}
 /* v309 · Ledger NEEDS A LOOK (the files the feeder could not add): on a phone each reason gets its own full line at 13 px,
    the file name hides (fx-hide-sm) and "+N more" is a 44 px tap */
 @media (max-width:640px){html[data-theme] .mz-fh-row{flex-wrap:wrap;row-gap:2px;font-size:13px}html[data-theme] .mz-fh-why{flex:1 0 100%;order:9;white-space:normal;overflow:visible}html[data-theme] .mz-feed-holds .mz-fh-more{min-height:44px;display:flex;align-items:center;font-size:13px}}
+
+/* v310 · Live: the COMMITTED · 7 DAYS tile is hidden (office ask, Dec 15: not useful); the week's total stays in
+   SPEND · 14 DAYS further down. The hero (2 columns) and the other 6 tiles fill whole rows: 8 columns on a wide screen,
+   4 (two rows) below 1560 px, 2 on a phone. Other rooms' strips keep auto-fit. */
+html .strip.lv-strip>.lv-tile[title="Open the orders"]{display:none}
+html .strip.lv-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+html .strip.lv-strip>.metric:first-child{grid-column:span 2}
+@media (min-width:1560px){html .strip.lv-strip{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media (max-width:640px){html .strip.lv-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
