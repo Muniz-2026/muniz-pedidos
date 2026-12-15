@@ -3,7 +3,8 @@
        price, the built-in list and the catalog files carry none, and the copy saved on a phone loses its prices the first time
        it opens; orders go out with no price (the server prices each line itself, patch264, which must run first). The supplier
        email's NTE price comes from the office price list after the office PIN; the supervisors' tray hides $ when the server
-       sends none.
+       sends none. Command Center Live: the COMMITTED · 7 DAYS tile is hidden (the week's total stays in SPEND · 14
+       DAYS); the other tiles fill whole rows.
      · v309: Command Center Ledger: "fed through" (the feeder's last check, amber when late) and the files it could not add
        (NEEDS A LOOK); BILLED for a month still filling compares the same days of the month before (also Projects);
        English for the station-ticket codes in Fuel. Fuel: a PO's gallons and $ from its station tickets are rounded
