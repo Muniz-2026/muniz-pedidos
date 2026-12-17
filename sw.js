@@ -1,4 +1,7 @@
-/* MUÑIZ Pedidos - service worker  ·  v310
+/* MUÑIZ Pedidos - service worker  ·  v311
+     · v311: Catalog photos: RSS 100533 (UM12810 vibrator, 1-1/8" head) no longer shows a picture of the 1-1/2"
+       (38 mm) head. Its photo is out of fotos_rss.json and fotos_hd_rss.json (FOTOS hashes rewritten) and its picture
+       link is out of catalog_rss.json; patch271 clears the same link in the catalog table. No exact photo exists online.
      · v310: Pedidos: phones no longer get catalog prices (foremen never see them, office only). The live catalog asks for no
        price, the built-in list and the catalog files carry none, and the copy saved on a phone loses its prices the first time
        it opens; orders go out with no price (the server prices each line itself, patch264, which must run first). The supplier
@@ -78,7 +81,7 @@
        older version than the one published (v213).
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v310";
+const CACHE = "muniz-pedidos-v311";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
@@ -96,7 +99,7 @@ const PHONE_PAGES = SHELL.filter(u => u === "./" || /\.html$/.test(u)).map(u => 
    again (11 MB) after every release, and read 15 MB of them on every open. Each photo file is kept under the hash of its
    content (FOTOS): the same hash is answered from the phone with no request; a new hash is downloaded once.
    A release that changes a photo file rewrites FOTOS (tools/release/v251/fotos_map.js) — a stale hash = stale photos. */
-const FOTOS = {"fotos_ace.json":"c5703c1898c2aa80","fotos_cmc.json":"05b6f8bfffea2264","fotos_rss.json":"3138d7731753f8ee","fotos_whitecap.json":"de6bfcbec2fd7483","fotos_hd_ace.json":"659b6a19950089c9","fotos_hd_cmc.json":"1106d7e476e8478f","fotos_hd_rss.json":"55795a1dc0795620","fotos_hd_whitecap.json":"6d2985d4406f1921"};
+const FOTOS = {"fotos_ace.json":"c5703c1898c2aa80","fotos_cmc.json":"05b6f8bfffea2264","fotos_rss.json":"b8b3c634e881c122","fotos_whitecap.json":"de6bfcbec2fd7483","fotos_hd_ace.json":"659b6a19950089c9","fotos_hd_cmc.json":"1106d7e476e8478f","fotos_hd_rss.json":"6c44e790e1348497","fotos_hd_whitecap.json":"6d2985d4406f1921"};
 const FCACHE = "muniz-fotos";
 const THUMBS = ["fotos_ace.json","fotos_cmc.json","fotos_rss.json","fotos_whitecap.json"];
 const isFoto = n => Object.prototype.hasOwnProperty.call(FOTOS, n);
