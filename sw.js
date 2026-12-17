@@ -1,4 +1,11 @@
-/* MUÑIZ Pedidos - service worker  ·  v311
+/* MUÑIZ Pedidos - service worker  ·  v312
+     · v312: Command Center, the demo check of Dec 16: Live's "idling 45m+" counts the same units as Fleet's IDLING 45M+
+       (heard from in 3 h, engine on 45 min+, trucks and equipment; Fleet's tile says how many of each). Live's crews: a
+       workday is a day a third of the crew trucks worked (a weekend day one truck worked no longer pushes real days out),
+       "N active crews", and the tips name the foremen not counted. People, PM cards and Live's supervisors show the
+       person's truck, not equipment under their name. Haul's foreman card shows the job number in force today (the
+       office's dated list). GPS VERIFIED (Live, Fuel) names the POs with no GPS fix, which count against the %; Tie-out
+       says "no GPS fix" for them, not "no tracker".
      · v311: Catalog photos: RSS 100533 (UM12810 vibrator, 1-1/8" head) no longer shows a picture of the 1-1/2"
        (38 mm) head. Its photo is out of fotos_rss.json and fotos_hd_rss.json (FOTOS hashes rewritten) and its picture
        link is out of catalog_rss.json; patch271 clears the same link in the catalog table. No exact photo exists online.
@@ -81,7 +88,7 @@
        older version than the one published (v213).
    Publishing rule: EVERY push must change this file (bump the version below).
    The version line is what makes phones notice. */
-const CACHE = "muniz-pedidos-v311";
+const CACHE = "muniz-pedidos-v312";
 const SHELL = [
   "./","./index.html","./updater.js","./app.js","./styles.css","./pedidos-ui.css","./pedidos-motion.js","./manifest.json","./config.js","./link_rescue.js","./pedidos_db.js","./mz_track.js","./pedidos_menu.js","./camion.js","./camion.css","./catalog_ace.json","./catalog_cmc.json","./catalog_rss.json","./catalog_whitecap.json","./fuel.html","./fuel.js","./fuel.css","./bandeja.html","./bandeja.js","./bandeja.css",
   "./icon-192.png","./icon-512.png","./apple-touch-icon.png","./fuel.webmanifest"
